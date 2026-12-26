@@ -86,5 +86,5 @@ export function useToken(initial: string) {
 
   const select = useCallback((pairAddress: string) => setState((s) => ({ ...s, selected: pairAddress })), []);
 
-  return { ...state, hasToken: token.current !== null, scan, refresh: load, select };
+  return { ...state, address: token.current, hasToken: token.current !== null, scan, refresh: load, select };
 }

@@ -1,6 +1,7 @@
 {
-  // Static website. The name must differ from your API Worker (memescope-api).
+  // Website plus the /api/rugcheck route. The name must differ from your API Worker (memescope-api).
   "name": "memescope-web",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  "main": "worker/index.js",
+  "assets": { "directory": "./dist", "run_worker_first": ["/api/*"] }
 }
