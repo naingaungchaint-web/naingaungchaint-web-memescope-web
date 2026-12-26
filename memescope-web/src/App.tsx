@@ -3,6 +3,7 @@ import { Activity, Chart, MarketStats, PairSelector, PriceHeader } from './compo
 import { useToken } from './useToken';
 import { SafetyPanel } from './SafetyPanel';
 import { useSafety } from './safety';
+import { HolderPanel } from './HolderPanel';
 
 const TAPP = '2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
 
@@ -14,6 +15,7 @@ export default function App() {
   const recheck = () => setSafetyRun((n) => n + 1);
   const safety = useSafety(t.address, safetyRun);
   const safetyPanel = t.address && <SafetyPanel {...safety} onRetry={recheck} selectedPair={t.selected} />;
+  const holderPanel = t.address && <HolderPanel {...safety} onRetry={recheck} />;
 
   const status = t.loading
     ? 'Loading DexScreener data through your Worker…'
@@ -47,6 +49,7 @@ export default function App() {
         </div>
       )}
       {t.pairs.length === 0 && safetyPanel}
+      {t.pairs.length === 0 && holderPanel}
       {t.pairs.length > 0 && (
         <div id="dash" className="stack">
           {pair && <PriceHeader pair={pair} />}
@@ -55,6 +58,7 @@ export default function App() {
             <>
               <MarketStats pair={pair} />
               {safetyPanel}
+              {holderPanel}
               <Chart pair={pair} />
               <Activity pair={pair} />
             </>
@@ -62,6 +66,7 @@ export default function App() {
             <>
               <section className="panel"><h2>No primary pair</h2>No pair reports USD liquidity. Select a pair above to view it.</section>
               {safetyPanel}
+              {holderPanel}
             </>
           )}
         </div>
