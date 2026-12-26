@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { num } from './api';
+import { bondingCurveAddress, parseHolders, type HolderInfo } from './holders';
 
 export type Authority = { state: 'revoked' | 'enabled' | 'unknown'; address?: string };
 export interface Risk { name: string; level: string; description: string; value: string }
@@ -18,6 +19,7 @@ export interface Safety {
   markets: Market[] | null;
   problems: string[];
   checked: Date;
+  holders: HolderInfo | null;
 }
 
 type Obj = Record<string, unknown>;
@@ -63,7 +65,7 @@ function markets(report: Obj | null): Market[] | null {
     .sort((a, b) => (b.liquidityUsd ?? -1) - (a.liquidityUsd ?? -1));
 }
 
-export function parseSafety(summary: Obj | null, report: Obj | null, problems: string[]): Safety {
+export function parseSafety(summary: Obj | null, report: Obj | null, problems: string[], curve: string | null = null): Safety {
   const main = report ?? summary ?? {};
   const list = Array.isArray(report?.risks) ? report.risks : Array.isArray(summary?.risks) ? summary.risks : null;
   const risks =
@@ -94,6 +96,7 @@ export function parseSafety(summary: Obj | null, report: Obj | null, problems: s
     markets: markets(report),
     problems,
     checked: new Date(),
+    holders: report ? parseHolders(report, curve) : null,
   };
 }
 
@@ -144,7 +147,9 @@ export function useSafety(address: string | null, nonce: number) {
         report.status === 'rejected' ? `Full report unavailable: ${reason(report)}` : '',
       ].filter(Boolean);
       const value = (r: PromiseSettledResult<Obj>) => (r.status === 'fulfilled' ? r.value : null);
-      setResult({ key, data: parseSafety(value(summary), value(report), problems), error: '' });
+      const curve = await bondingCurveAddress(address).catch(() => null);
+      if (!live) return;
+      setResult({ key, data: parseSafety(value(summary), value(report), problems, curve), error: '' });
     })();
     return () => { live = false; };
   }, [address, key]);
