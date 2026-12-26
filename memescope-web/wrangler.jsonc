@@ -1,0 +1,6 @@
+{
+  // Static website. The name must differ from your API Worker (memescope-api).
+  "name": "memescope-web",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}
