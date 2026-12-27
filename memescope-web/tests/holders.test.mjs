@@ -23,7 +23,7 @@ const server = await createServer({
 after(async () => { await server.close(); delete globalThis.document; });
 
 const { parseHolders, bondingCurveAddress } = await server.ssrLoadModule('/src/holders.ts');
-const { parseSafety, parseRugCheckJson } = await server.ssrLoadModule('/src/safety.ts');
+const { parseSafety } = await server.ssrLoadModule('/src/safety.ts');
 const { HolderPanel } = await server.ssrLoadModule('/src/HolderPanel.tsx');
 const parse = (patch = {}) => parseHolders({ ...fixture, ...patch }, curve);
 const change = (patch) => parse({ topHolders: [{ ...sampleRows[0], ...patch }, ...sampleRows.slice(1)] });
@@ -187,10 +187,8 @@ test('raw units reject unsafe numbers and non-integers, accept exact u64 strings
   }
   assert.equal(parse({ token: { supply: String(supply) } }).coverage, parse().coverage);
   const max = String(2n ** 64n - 1n);
-  const large = parseRugCheckJson('{"supply":' + max + '}');
-  assert.equal(large.supply, max);
-  assert.ok(parse({ token: large }).coverage > 0);
-  assert.equal(parseRugCheckJson('not JSON'), null);
+  assert.ok(parse({ token: { supply: max } }).coverage > 0);
+  assert.equal(parse({ token: { supply: Number(max) } }).coverage, null);
 });
 
 test('creator and network fields cannot imply ownership from unsupported data', () => {
@@ -255,4 +253,11 @@ test('percentage-only reports disclose their basis and cannot produce a whale ra
   assert.equal(h.dominance, null);
   assert.equal(parse({ topHolders: [sampleRows[0], ...topHolders.slice(1)] }).basis, null);
   assert.equal(parse({ topHolders, markets: [], knownAccounts: {} }).largestAddress, null);
+});
+
+test('raw data needs a valid report mint and lossless balances', () => {
+  assert.equal(parse({ mint: undefined }).coverage, null);
+  assert.equal(parse({ mint: 'bad' }).coverage, null);
+  assert.equal(change({ amount: Number.MAX_SAFE_INTEGER + 1 }).dominance, null);
+  assert.equal(change({ amount: String(sampleRows[0].amount) }).coverage, parse().coverage);
 });

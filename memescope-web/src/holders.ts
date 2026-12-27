@@ -199,9 +199,10 @@ export function parseHolders(report: Obj, curveAddress: string | null): HolderIn
     result.top = [];
     return unavailable('RugCheck returned an empty list. Concentration is unknown.');
   }
-  if (report.mint !== undefined && !validAddress(str(report.mint))) return unavailable('Invalid report mint.');
-  if (!hasAmounts && token && 'supply' in token && !mintSupply) return unavailable('Invalid mint supply.');
-  if (!supply) return unavailable('Invalid or missing raw supply. Shares cannot be calculated.');
+  if (!legacy && !validAddress(str(report.mint))) return unavailable('Invalid or missing report mint.');
+  if (!supply || (token && 'supply' in token && !mintSupply)) {
+    return unavailable('Missing, invalid or imprecise mint supply. Exact balances are required to calculate shares.');
+  }
   const pct = (amount: bigint | null) => {
     if (amount === null) return null;
     if (amount === supply) return 100;
@@ -231,6 +232,7 @@ export function parseHolders(report: Obj, curveAddress: string | null): HolderIn
     const reported = pctValue(h?.pct);
     const amount = hasAmounts ? units(h?.amount)
       : reported === null ? null : BigInt(Math.round(reported * percentScale));
+    if (hasAmounts && amount === null) return unavailable('A raw balance is missing, invalid or imprecise. Rankings withheld.');
     if (!h || !id || !wallet || amount === null || (h.mint !== undefined && h.mint !== report.mint)) {
       return unavailable('A token account has an invalid address, owner, mint or balance. Rankings withheld.');
     }
