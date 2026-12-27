@@ -5,7 +5,12 @@ import { Icon } from './icons';
 import { Tiles } from './states';
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
-const percent = (v: number | null) => (v === null ? NA : `${v.toFixed(2)}%`);
+function percent(v: number | null) {
+  if (v === null) return NA;
+  if (v > 0 && v < 0.01) return '<0.01%';
+  if (v > 99.99 && v < 100) return '>99.99%';
+  return `${v.toFixed(2)}%`;
+}
 
 function Wallet({ address }: { address: string }) {
   return (
@@ -15,11 +20,14 @@ function Wallet({ address }: { address: string }) {
   );
 }
 
-function Item({ label, value, className = '' }: { label: string; value: string; className?: string }) {
+function Item({ label, value, className = '', address }: {
+  label: string; value: string; className?: string; address?: string | null;
+}) {
   return (
     <div className="tile">
       <h2>{label}</h2>
       <div className={`val ${className}`}>{value}</div>
+      {address && <Wallet address={address} />}
     </div>
   );
 }
@@ -43,68 +51,84 @@ export function HolderPanel({ loading, data, error, onRetry }: {
   return (
     <section className="panel" id="holders" aria-busy={loading}>
       <div className="row between">
-        <h2><Icon name="users" />Holder analysis · RugCheck</h2>
+        <h2><Icon name="users" />Holder analysis · RugCheck sample</h2>
         <button type="button" className="ghost" onClick={onRetry} disabled={loading}>Reload holders</button>
       </div>
       {loading && <div className="mut loading">Loading holder data…</div>}
-      {loading && !data && <Tiles n={4} />}
+      {loading && !data && <Tiles n={8} />}
       {!loading && (error || (data && !h)) && (
         <div className="msg" role="alert">Holder data unavailable. {error || data?.problems.find((p) => p.startsWith('Full report')) || 'The full RugCheck report did not load.'}</div>
       )}
       {data && h && (
         <div className="stack">
           <div className="grid">
-            <Item label="Total holders" value={count(h.total)} />
-            <Item label="Top 10, including pools" value={percent(h.includingPools)} />
-            <Item label="Top 10, excluding known pools/burn" value={percent(h.excludingPools)} />
-            <Item label="Top 20, including pools" value={percent(h.top20IncludingPools)} />
-            <Item label="Top 20, excluding known pools/burn" value={percent(h.top20ExcludingPools)} />
-            <Item label="Largest reported non-pool wallet" value={percent(h.largestWallet)} />
+            <Item label="Top 10 · filtered" value={percent(h.excludingPools)} className="cyan" />
+            <Item label="Top 20 · filtered" value={percent(h.top20ExcludingPools)} className="cyan" />
+            <Item label="Largest · filtered" value={percent(h.largestWallet)} address={h.largestAddress} />
             <Item label="Whale dominance" value={h.dominance ?? NA} className={h.dominance ? `badge ${tone || 'mut'}` : ''} />
+            <Item label="Top 10 · all" value={percent(h.includingPools)} />
+            <Item label="Top 20 · all" value={percent(h.top20IncludingPools)} />
+            <Item label="Supply in sample" value={percent(h.coverage)} />
+            <Item label="Holder accounts · total" value={count(h.total)} />
           </div>
-          <div className="note">
-            Whale dominance ignores identified pool, bonding curve and burn accounts. <b>High:</b> top 10 wallets hold {T.highTop10}% or more, or one
-            wallet holds {T.highSingle}% or more. <b>Moderate:</b> top 10 hold {T.moderateTop10}% or more, or one holds{' '}
-            {T.moderateSingle}% or more. <b>Lower:</b> below both. This is this app's rule of thumb, not an official rating,
-            and "Lower" does not mean safe.
+          <div className="note" role="status">
+            {h.top && h.top.length > 0 && (
+              <div><strong>{count(h.accountCount)} accounts · {count(h.ownerCount)} owners · {count(h.eligibleCount)} eligible</strong></div>
+            )}
+            <div>{h.basis === 'raw' ? 'Shares use raw balances divided by total mint supply.' :
+              h.basis === 'reported' ? 'Shares are provider percentages. Raw balances are unavailable.' : 'Shares unavailable.'}</div>
+            Filtered results exclude identified pools, bonding curves, burn addresses,
+            lockers and the system program. Unidentified accounts may remain.
+            {h.dataIssues.map(note => <div key={note} className="warn">{note}</div>)}
           </div>
           <div className="grid three">
-            <Special title="Creator holdings" holding={h.creator} />
-            <Special title="Bonding curve holdings" holding={h.curve} />
+            <Special title="Reported creator" holding={h.creator} />
+            <Special title="Pump.fun bonding curve" holding={h.curve} />
             <div className="tile">
-              <h2>Linked insiders (estimate)</h2>
+              <h2>Linked accounts · estimate</h2>
               <div className="val">{count(h.insiderCount)}</div>
-              <div className="mut">RugCheck's estimated linked insider count. It is not confirmed wrongdoing.</div>
+              <div className="mut">RugCheck groups · {count(h.networks?.count)}</div>
+              <div className="mut">Active in largest group · {count(h.networks?.largestActive)}</div>
             </div>
           </div>
-          <div>
-            <h2>Top 20 reported holders, pools included</h2>
-            {h.top === null && <div className="mut">{NA}. RugCheck did not return a usable holder list.</div>}
-            {h.top?.length === 0 && <div className="mut">RugCheck returned no holders.</div>}
-            {!!h.top?.length && (
+          {!!h.top?.length && (
+            <details>
+              <summary>View {h.top.length} listed owners and exclusions</summary>
               <div className="scroll">
-                <table>
-                  <thead><tr>{['#', 'Wallet', 'Share', 'Type'].map((c) => <th key={c}>{c}</th>)}</tr></thead>
+                <table aria-label="Reported owners by share of total supply">
+                  <thead><tr>{['#', 'Owner', 'All', 'Filtered', 'Classification'].map(c => <th key={c}>{c}</th>)}</tr></thead>
                   <tbody>
                     {h.top.map((x, i) => (
                       <tr key={x.wallet}>
                         <td>{i + 1}</td>
                         <td><Wallet address={x.wallet} /></td>
                         <td>{percent(x.pct)}</td>
-                        <td>{x.isPool ? x.label || 'Pool' : x.label || 'Wallet'}{x.insider ? ' · insider (RugCheck)' : ''}</td>
+                        <td>{x.eligiblePct === 0 ? 'Excluded' : percent(x.eligiblePct)}</td>
+                        <td>
+                          {x.excluded.length ? x.excluded.join(' / ') : x.label || 'Unclassified'}
+                          {x.excluded.includes('Pool') && x.label && x.label !== 'Pool' && ` · ${x.label}`}
+                          {x.excluded.length > 0 && x.eligiblePct !== null && x.eligiblePct > 0 && ' · partial'}
+                          {x.insider && ' · linked by RugCheck'}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            )}
-          </div>
-          {h.dataIssues.length > 0 && <div className="msg" role="status">
-            <b>Data quality:</b> {h.dataIssues.join(' ')}
-          </div>}
+            </details>
+          )}
+          <details className="note">
+            <summary>How to read these figures</summary>
+            <p>Ranks cover the reported token accounts grouped by owner. Each filtered ranking is calculated
+              again after exclusions. A shorter list counts only if the sample accounts for all supply.
+              Shares can miss unlisted accounts. An excluded address does not prove a token burn.</p>
+            <p>Whale dominance uses filtered shares. High means the top 10 reach {T.highTop10}% or a single
+              owner reaches {T.highSingle}%. Moderate starts at {T.moderateTop10}% or {T.moderateSingle}% respectively.
+              Lower means both are below those thresholds. These estimates cannot establish safety.</p>
+            <p>RugCheck groups can overlap. Links do not establish common ownership or wrongdoing.</p>
+          </details>
           <div className="mut">
-            Fetched {data.checked.toLocaleString()}. RugCheck does not say when the holder figures were measured. Based on its
-            largest token accounts, grouped by wallet. Shares use RugCheck's reported supply percentages, not a complete on-chain holder census. Insufficient or conflicting data is shown as unavailable. Excluding known pools takes the next reported non-pool/non-burn wallets.
+            Fetched {data.checked.toLocaleString()}. RugCheck may cache reports. Holder measurement time is unknown.
           </div>
         </div>
       )}
