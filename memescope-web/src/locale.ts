@@ -3,6 +3,24 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Watchlist": {"my":"စောင့်ကြည့်မည့် Coin များ","th":"รายการเฝ้าดู"},
+  "Save a pool for later research. Saved values are historical snapshots; revisit a pool to see fresh data. No background alerts or extra polling.": {"my":"နောက်မှ သုံးသပ်ရန် pool သိမ်းပါ။ သိမ်းထားသည့်တန်ဖိုးများမှာ ထိုအချိန်က ဒေတာဖြစ်သည်။ လတ်ဆတ်သောဒေတာအတွက် pool ကို ပြန်စစ်ပါ။ နောက်ကွယ်မှ အသိပေးချက် သို့မဟုတ် ထပ်တိုး API ခေါ်ဆိုမှု မရှိပါ။","th":"บันทึกพูลไว้ศึกษาภายหลัง ค่าที่บันทึกเป็นข้อมูล ณ เวลานั้น เปิดพูลอีกครั้งเพื่อดูข้อมูลล่าสุด ไม่มีการแจ้งเตือนหรือดึงข้อมูลเพิ่มเติมเบื้องหลัง"},
+  "Already saved": {"my":"သိမ်းပြီးပြီ","th":"บันทึกแล้ว"},
+  "Save selected pool": {"my":"ရွေးထားသော pool သိမ်းပါ","th":"บันทึกพูลที่เลือก"},
+  "Browser storage is unavailable. Watchlist may be lost on reload.": {"my":"Browser တွင် သိမ်းမရပါ။ ပြန်ဖွင့်လျှင် စာရင်းပျောက်နိုင်သည်။","th":"พื้นที่จัดเก็บเบราว์เซอร์ไม่พร้อม รายการอาจหายเมื่อโหลดใหม่"},
+  "Stored watchlist is invalid. Clear it explicitly to continue.": {"my":"သိမ်းထားသောစာရင်း မမှန်ကန်ပါ။ ဆက်သုံးရန် ရှင်းပစ်ပါ။","th":"รายการที่บันทึกไม่ถูกต้อง โปรดยืนยันการล้างก่อนดำเนินการ"},
+  "Reset watchlist": {"my":"စာရင်း ပြန်စပါ","th":"รีเซ็ตรายการเฝ้าดู"},
+  "Invalid watchlist entry.": {"my":"စာရင်းအချက်အလက် မမှန်ကန်ပါ။","th":"รายการเฝ้าดูไม่ถูกต้อง"},
+  "Watchlist limit reached. Remove a saved pool first.": {"my":"စာရင်းပြည့်နေပါပြီ။ သိမ်းထားသော pool တစ်ခုကို အရင်ဖယ်ပါ။","th":"รายการเต็มแล้ว โปรดลบพูลที่บันทึกไว้ก่อน"},
+  "No saved pools yet.": {"my":"သိမ်းထားသော pool မရှိသေးပါ။","th":"ยังไม่มีพูลที่บันทึก"},
+  "Saved at": {"my":"သိမ်းသည့်အချိန်","th":"เวลาที่บันทึก"},
+  "Saved price": {"my":"သိမ်းချိန်ဈေးနှုန်း","th":"ราคาที่บันทึก"},
+  "Saved liquidity": {"my":"သိမ်းချိန် Liquidity","th":"สภาพคล่องที่บันทึก"},
+  "Price change since save": {"my":"သိမ်းချိန်မှ ဈေးနှုန်းပြောင်းလဲမှု","th":"การเปลี่ยนแปลงราคาตั้งแต่บันทึก"},
+  "Liquidity change since save": {"my":"သိမ်းချိန်မှ Liquidity ပြောင်းလဲမှု","th":"การเปลี่ยนแปลงสภาพคล่องตั้งแต่บันทึก"},
+  "No fresh snapshot": {"my":"လတ်ဆတ်သောဒေတာ မရှိပါ","th":"ไม่มีข้อมูลล่าสุด ณ เวลาบันทึก"},
+  "Remove": {"my":"ဖယ်ရှားရန်","th":"ลบ"},
+  "Watchlist stored only in this browser. Changes are shown only for the selected pool with fresh data.": {"my":"စာရင်းကို ဤ browser တွင်သာ သိမ်းထားသည်။ လတ်ဆတ်သော ဒေတာရှိသော ရွေးထားသည့် pool အတွက်သာ ပြောင်းလဲမှု ပြသည်။","th":"รายการเก็บไว้ในเบราว์เซอร์นี้เท่านั้น แสดงการเปลี่ยนแปลงเฉพาะพูลที่เลือกและมีข้อมูลล่าสุด"},
   "Language": {
     "my": "ဘာသာစကား",
     "th": "ภาษา"
