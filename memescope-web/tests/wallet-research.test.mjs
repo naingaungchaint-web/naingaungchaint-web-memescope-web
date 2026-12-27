@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+import {parsePoolTrades} from '../worker/index.js';
+const src=await readFile(new URL('../src/walletResearch.ts',import.meta.url),'utf8');
+const compiled=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+const {walletSamples,parseBatch}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+const mint='2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump',other='So11111111111111111111111111111111111111112',wallet='11111111111111111111111111111111',now=Date.parse('2026-12-27T12:00:00Z');
+const raw=(ch,side,qty,usd,offset)=>({attributes:{tx_hash:ch.repeat(88),tx_from_address:wallet,from_token_address:side==='buy'?other:mint,to_token_address:side==='buy'?mint:other,from_token_amount:side==='buy'?'1':String(qty),to_token_amount:side==='buy'?String(qty):'1',volume_in_usd:String(usd),block_timestamp:new Date(now+offset).toISOString()}});
+const rows=[raw('2','buy',10,100,-3000),raw('3','sell',4,60,-2000),raw('4','sell',8,160,-1000)];
+test('sample partial FIFO matches only observed inventory',()=>{const b=parsePoolTrades({data:rows},mint,now),[s]=walletSamples(b.trades);assert.equal(s.matchedCost,100);assert.equal(s.matchedProceeds,180);assert.equal(s.pnl,80);assert.equal(s.roi,80);assert.equal(s.unmatchedSells,1);assert.equal(s.matchedSells,2);});
+test('same-second buy and sell cannot establish order',()=>{const [s]=walletSamples(parsePoolTrades({data:[raw('5','buy',10,100,-1000),raw('6','sell',10,500,-1000)]},mint,now).trades);assert.equal(s.roi,null);assert.equal(s.unmatchedSells,1);});
+test('ambiguous duplicate signatures are excluded, malformed addresses fail closed',()=>{const d=parsePoolTrades({data:[rows[0],rows[0],rows[1],{...rows[2],attributes:{...rows[2].attributes,tx_from_address:'bad'}}]},mint,now);assert.equal(d.received,4);assert.equal(d.excluded,3);assert.equal(d.trades.length,1);});
+test('wrong mint or anomalies are not included',()=>{assert.throws(()=>parsePoolTrades({data:[{attributes:{...rows[0].attributes,is_anomalous:true}}]},mint,now));assert.throws(()=>parsePoolTrades({data:[rows[0]]},wallet,now));});
+test('unknown or unmatched sells are not labeled profitable',()=>{const [s]=walletSamples(parsePoolTrades({data:[rows[1]]},mint,now).trades);assert.equal(s.pnl,null);assert.equal(s.roi,null);});
+test('batch envelope enforces matching pool mint and sample count',()=>{const b={source:'GeckoTerminal',pool:wallet,mint,fetchedAt:new Date(now).toISOString(),...parsePoolTrades({data:rows},mint,now)};assert.ok(parseBatch(b,wallet,mint,now));assert.equal(parseBatch(b,other,mint,now),null);assert.equal(parseBatch({...b,excluded:10},wallet,mint,now),null);});
+
+test('documented token-scoped kind works when both token addresses are absent',()=>{const a={...rows[0].attributes,kind:'buy'};delete a.from_token_address;delete a.to_token_address;assert.throws(()=>parsePoolTrades({data:[{attributes:a}]},mint,now));const b=parsePoolTrades({data:[{attributes:a}]},mint,now,true);assert.equal(b.trades[0].side,'buy');assert.equal(b.trades[0].qty,10);});
+test('one missing or wrong token address still fails closed when scoped',()=>{const a={...rows[0].attributes,kind:'buy'};delete a.from_token_address;assert.throws(()=>parsePoolTrades({data:[{attributes:a}]},mint,now,true));assert.throws(()=>parsePoolTrades({data:[rows[0]]},wallet,now,true));});

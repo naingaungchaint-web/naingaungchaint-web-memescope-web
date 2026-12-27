@@ -14,6 +14,7 @@ MemeScope combines public market and token-safety data, normalizes evidence, hig
 | New pool discovery | Data collection, deduplication, age/liquidity filtering, caching, cooldown, missing-data handling |
 | Holder & token safety | Distribution analysis, concentration percentages, pool/burn exclusions, source attribution, supply and LP validation |
 | Evidence-based risk | Explainable heuristics across six categories; distinct high/caution/unknown flags and coverage |
+| Wallet tracker and paper copy | On-demand recent Pump.fun/PumpSwap pool trade samples; conservative FIFO matching; manual separate virtual simulation, no actual wallet-wide profit or trade execution |
 | Local pool watchlist | Browser-persisted pool identity and timestamped price/liquidity baseline; revisit to compare fresh same-pool values |
 | Research brief | Reproducible, timestamped JSON snapshot; source lineage and missing-evidence labels |
 | Scenario calculator & paper trading | Hypothetical P&L and break-even arithmetic with fee/slippage assumptions; local virtual journal, closed-trade performance metrics and CSV export for independent SQL/Python/Power BI analysis |
@@ -36,7 +37,7 @@ Market + Holder + Risk dashboards → research JSON export
 The deployable application is in [memescope-web/](memescope-web/), with primary frontend sources in `memescope-web/src/` and the Cloudflare Worker in `memescope-web/worker/index.js`. The root Worker is kept synchronized by a regression test. The existing market API Worker endpoint is defined in `memescope-web/src/api.ts`; the embedded chart is supplied by DexScreener.
 
 - Market refresh: 30 seconds when visible; safety report on scan or manual refresh. Pool scanner starts on demand and normally refreshes every 60 seconds.
-- GeckoTerminal supplies **new pools, not necessarily new tokens**. Narrower age filters do not imply a faster provider feed; 5/10/15 minutes and longer windows filter reported pool timestamps.
+- GeckoTerminal also supplies a bounded recent selected-pool sample of transaction senders. Wallet sample ROI excludes unobserved transactions, other pools, transfers and fees; unmatched sales and ambiguous duplicate signatures are excluded from matched results. This is not a wallet leaderboard or a complete wallet P&L. Followed public addresses are local-only, and paper copy is manually confirmed against a fresh quote, separate from ordinary paper trading. GeckoTerminal supplies **new pools, not necessarily new tokens**. Narrower age filters do not imply a faster provider feed; 5/10/15 minutes and longer windows filter reported pool timestamps.
 - RugCheck and GeckoTerminal public API limits still apply; the Workers respect cooldown and cache eligible responses. GeckoTerminal's last successful response can be shown briefly with its original timestamp and an explicit stale warning. RugCheck's stale evidence is not substituted as fresh. Missing fields remain unknown.
 - Risk categories are checked independently. Coverage is not model accuracy, a calibrated probability of profit, or a machine-learning score. A high-risk finding remains visible even if some sources are missing.
 
