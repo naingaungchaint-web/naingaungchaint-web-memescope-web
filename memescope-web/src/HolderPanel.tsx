@@ -67,9 +67,9 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
             <Item label={tr("Largest reported non-pool wallet")} value={percent(h.largestWallet)} />
             <Item label={tr("Whale dominance")} value={h.dominance ?? NA} className={h.dominance ? `badge ${tone || 'mut'}` : ''} />
           </div>
-          <div className="note">
-            {tr("Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.",{highTop:T.highTop10,highSingle:T.highSingle,modTop:T.moderateTop10,modSingle:T.moderateSingle})}
-          </div>
+          <p className="mut">{tr("Whale dominance is a screening heuristic, not a safety rating.")}</p>
+          <details className="compact-details"><summary>{tr("Whale dominance methodology")}</summary><p>{tr("Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.",{highTop:T.highTop10,highSingle:T.highSingle,modTop:T.moderateTop10,modSingle:T.moderateSingle})}</p>
+          </details>
           <div className="grid three">
             <Special title={tr("Creator holdings")} holding={h.creator} />
             <Special title={tr("Bonding curve holdings")} holding={h.curve} />
@@ -79,8 +79,8 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
               <div className="mut">{tr("RugCheck's estimated linked insider count. It is not confirmed wrongdoing.")}</div>
             </div>
           </div>
-          <div>
-            <h2>{tr("Top 20 reported holders, pools included")}</h2>
+          <details className="compact-details">
+            <summary>{tr("Top 20 reported holders, pools included")}</summary>
             {h.top === null && <div className="mut">{tr(NA)}. {tr('RugCheck did not return a usable holder list.')}</div>}
             {h.top?.length === 0 && <div className="mut">{tr("RugCheck returned no holders.")}</div>}
             {!!h.top?.length && (
@@ -100,13 +100,14 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
                 </table>
               </div>
             )}
-          </div>
+          </details>
           {h.dataIssues.length > 0 && <div className="msg" role="status">
             <b>{tr("Data quality:")}</b> {tr('Provider details (original language)')}: {h.dataIssues.join(' ')}
           </div>}
-          <div className="mut">
+          <div className="mut">{tr("Provider fetched")} {data.checked.toLocaleString()}</div>
+          <details className="compact-details"><summary>{tr("Data source & limits")}</summary><div className="mut">
             {tr("Fetched {date}. RugCheck does not say when the holder figures were measured. Based on its largest token accounts, grouped by wallet. Shares use RugCheck's reported supply percentages, not a complete on-chain holder census. Insufficient or conflicting data is shown as unavailable. Excluding known pools takes the next reported non-pool/non-burn wallets.",{date:data.checked.toLocaleString()})}
-          </div>
+          </div></details>
         </div>
       )}
     </section>
