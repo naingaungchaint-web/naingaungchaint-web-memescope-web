@@ -38,8 +38,8 @@ function Special({ title, holding }: { title: string; holding: Holding }) {
   );
 }
 
-export function HolderPanel({ loading, data, error, onRetry }: {
-  loading: boolean; data: Safety | null; error: string; onRetry: () => void;
+export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
+  loading: boolean; data: Safety | null; error: string; onRetry: () => void; retryAt?:number|null;
 }) {
   const {tr}=useLocale();
   const h = data?.holders ?? null;
@@ -48,12 +48,13 @@ export function HolderPanel({ loading, data, error, onRetry }: {
     <section className="panel" id="holders" aria-busy={loading}>
       <div className="row between">
         <h2><Icon name="users" />{tr("Holder analysis · RugCheck")}</h2>
-        <button type="button" className="ghost" onClick={onRetry} disabled={loading}>{tr("Reload holders")}</button>
+        <button type="button" className="ghost" onClick={onRetry} disabled={loading||Boolean(retryAt&&retryAt>Date.now())}>{tr("Reload holders")}</button>
       </div>
+      {retryAt&&retryAt>Date.now()&&<div className="msg" role="status">{tr('RugCheck rate limit reached.')} {tr('Retry after {time}',{time:new Date(retryAt).toLocaleTimeString()})}</div>}
       {loading && <div className="mut loading">{tr("Loading holder data…")}</div>}
       {loading && !data && <Tiles n={4} />}
       {!loading && (error || (data && !h)) && (
-        <div className="msg" role="alert">{tr('Holder data unavailable.')} {error || data?.problems.find((p) => p.startsWith('Full report')) || tr('The full RugCheck report did not load.')}</div>
+        <div className="msg" role="alert">{tr('Holder data unavailable.')} {tr(error) || data?.problems.find((p) => p.startsWith('Full report')) || tr('The full RugCheck report did not load.')}</div>
       )}
       {data && h && (
         <div className="stack">
