@@ -60,7 +60,7 @@ export function useToken(initial: string) {
   }, []);
 
   const scan = useCallback(
-    (input: string) => {
+    (input: string, preferredPair?: string) => {
       const address = input.trim();
       seq.current++; // ignore any older response
       busy.current = false;
@@ -70,7 +70,7 @@ export function useToken(initial: string) {
         return;
       }
       token.current = address;
-      setState(EMPTY);
+      setState({ ...EMPTY, selected: preferredPair && isSolanaAddress(preferredPair) ? preferredPair : null });
       void load();
     },
     [load],

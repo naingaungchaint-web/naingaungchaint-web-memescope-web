@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+const src=await readFile(new URL('../src/watchlist.ts',import.meta.url),'utf8');
+const code=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+const {readWatch,addWatch,changeSince,validEntry,watchKey}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const mint='So11111111111111111111111111111111111111112',pool='11111111111111111111111111111111',other='2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
+const e={mint,pair:pool,symbol:'SOL',dex:'DEX',savedAt:1000,price:1,liquidity:100,fetchedAt:900};
+test('watchlist round trips and preserves baseline on duplicate',()=>{assert.deepEqual(readWatch(null),[]);const list=addWatch([],e);assert.deepEqual(readWatch(JSON.stringify(list)),[e]);assert.equal(addWatch(list,{...e,price:2}),list);});
+test('same token can have distinct pools',()=>{assert.equal(addWatch([e],{...e,pair:other}).length,2);assert.notEqual(watchKey(e),watchKey({...e,pair:other}));});
+test('invalid storage does not restore corrupted snapshots',()=>{for(const raw of ['bad','{}',JSON.stringify([e,e]),JSON.stringify([{...e,pair:'fake'}]),JSON.stringify([{...e,price:-1}]),JSON.stringify([{...e,fetchedAt:2000}])])assert.equal(readWatch(raw),null);});
+test('missing data is allowed only without a fake timestamp or value',()=>{assert.ok(validEntry({...e,price:null,liquidity:null,fetchedAt:null}));assert.equal(validEntry({...e,fetchedAt:null}),false);});
+test('changes require valid baseline and current value',()=>{assert.equal(changeSince(100,125),25);assert.equal(changeSince(100,0),-100);for(const [a,b] of [[0,100],[null,1],[1,null],[-1,1],[1,Infinity]])assert.equal(changeSince(a,b),null);});
+test('pool limit prevents silent eviction',()=>{assert.throws(()=>addWatch(Array.from({length:50},()=>e),{...e,pair:other}),/limit/);});
