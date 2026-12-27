@@ -1,5 +1,3 @@
-import { num } from './api';
-
 const PUMP_PROGRAM = '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
 const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
@@ -13,6 +11,9 @@ export interface HolderInfo {
   top: Holder[] | null;
   includingPools: number | null;
   excludingPools: number | null;
+  top20IncludingPools: number | null;
+  top20ExcludingPools: number | null;
+  dataIssues: string[];
   largestWallet: number | null;
   dominance: 'High' | 'Moderate' | 'Lower' | null;
   insiderCount: number | null;
@@ -22,7 +23,21 @@ export interface HolderInfo {
 
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : null);
-const str = (v: unknown) => (typeof v === 'string' ? v : '');
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const numeric = (v: unknown): number | null => {
+  if (typeof v !== 'number' && (typeof v !== 'string' || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()))) return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+const pctValue = (v: unknown): number | null => {
+  const n = numeric(v);
+  return n !== null && n <= 100 ? n : null;
+};
+const countValue = (v: unknown): number | null => {
+  const n = numeric(v);
+  return n !== null && Number.isSafeInteger(n) ? n : null;
+};
+const BURN_OWNER = '1nc1nerator11111111111111111111111111111111';
 
 // ---- Pump.fun bonding curve address, derived from the mint -------------------
 const P = 2n ** 255n - 19n;
@@ -61,6 +76,7 @@ function encode(bytes: Uint8Array): string {
 }
 
 export async function bondingCurveAddress(mint: string): Promise<string | null> {
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) || encode(new Uint8Array(decode(mint))) !== mint) return null;
   const text = new TextEncoder();
   for (let bump = 255; bump >= 0; bump--) {
     const input = new Uint8Array([
@@ -75,92 +91,118 @@ export async function bondingCurveAddress(mint: string): Promise<string | null> 
 
 // ---- RugCheck report ---------------------------------------------------------
 export function parseHolders(report: Obj, curveAddress: string | null): HolderInfo {
+  const dataIssues: string[] = [];
   const known = obj(report.knownAccounts);
   const info = (a: string) => obj(known?.[a]);
   const markets = Array.isArray(report.markets) ? report.markets.map((m) => obj(m) ?? {}) : null;
   const poolAccounts = new Set(
-    (markets ?? []).flatMap((m) => [str(m.pubkey), str(m.liquidityA), str(m.liquidityB)]).filter(Boolean),
+    (markets ?? []).flatMap((m) => [str(m.pubkey), str(m.liquidityA), str(m.liquidityB)].filter(Boolean)),
   );
   const isPool = (a: string) => poolAccounts.has(a) || info(a)?.type === 'AMM' || (!!curveAddress && a === curveAddress);
+  const isBurn = (a: string) => a === BURN_OWNER || info(a)?.type === 'BURN' || info(a)?.type === 'BURN_ADDRESS';
 
-  // Group token accounts by owner wallet. An entry without an owner makes the list unreliable.
   const raw = Array.isArray(report.topHolders) ? report.topHolders.map((h) => obj(h) ?? {}) : null;
-  let top: Holder[] | null = null;
-  if (raw && raw.every((h) => str(h.owner))) {
-    const byOwner = new Map<string, Holder>();
-    for (const h of raw) {
-      const wallet = str(h.owner);
-      const pct = num(h.pct);
-      const seen = byOwner.get(wallet);
-      const pool = isPool(wallet) || isPool(str(h.address));
-      if (seen) {
-        seen.pct = seen.pct === null || pct === null ? null : seen.pct + pct;
-        seen.insider ||= h.insider === true;
-        seen.isPool ||= pool;
-      } else {
-        byOwner.set(wallet, {
-          wallet, pct, insider: h.insider === true, isPool: pool,
-          label: str(info(wallet)?.name) || str(info(str(h.address))?.name),
-        });
-      }
+  const byOwner = new Map<string, Holder>();
+  const seenAccounts = new Map<string, { owner: string; pct: number | null }>();
+  let invalid = false;
+  if (!raw) dataIssues.push('RugCheck did not provide a holder list.');
+  for (const h of raw ?? []) {
+    const wallet = str(h.owner);
+    const address = str(h.address);
+    const pct = pctValue(h.pct);
+    if (!wallet) {
+      invalid = true;
+      dataIssues.push('A holder account has no owner.');
+      continue;
     }
-    top = [...byOwner.values()];
-    // With a percentage missing, the ranking is unknown: keep RugCheck's order and report no totals.
-    if (top.every((h) => h.pct !== null)) top.sort((a, b) => b.pct! - a.pct!);
+    if (pct === null) {
+      invalid = true;
+      dataIssues.push('A holder share is missing or outside 0–100%.');
+    }
+    if (address) {
+      const previous = seenAccounts.get(address);
+      if (previous) {
+        if (previous.owner !== wallet || previous.pct !== pct) {
+          invalid = true;
+          dataIssues.push('Conflicting entries for the same token account.');
+        } else dataIssues.push('Repeated token account removed.');
+        continue;
+      }
+      seenAccounts.set(address, { owner: wallet, pct });
+    } else if (byOwner.has(wallet)) {
+      invalid = true;
+      dataIssues.push('Repeated owner without a token account address; cannot deduplicate.');
+    }
+    const prior = byOwner.get(wallet);
+    const burned = isBurn(wallet) || isBurn(address);
+    const pool = isPool(wallet) || isPool(address) || burned;
+    const label = burned ? 'Burn address' : str(info(wallet)?.name) || str(info(address)?.name);
+    if (prior) {
+      prior.pct = prior.pct === null || pct === null ? null : prior.pct + pct;
+      prior.insider ||= h.insider === true;
+      prior.isPool ||= pool;
+      if (burned) prior.label = label;
+    } else byOwner.set(wallet, { wallet, pct, insider: h.insider === true, isPool: pool, label });
   }
-  const ranked = !!top?.every((h) => h.pct !== null);
-
-  const totalRaw = num(report.totalHolders);
-  const total = totalRaw === null || (totalRaw === 0 && !!top?.length) ? null : totalRaw;
-
-  /** A top-10 sum, or null when the list is too short or a percentage is missing. */
-  const top10 = (list: Holder[] | null): number | null => {
-    if (!list?.length || !ranked) return null;
-    const complete = total !== null && total <= (raw?.length ?? 0);
-    if (list.length < 10 && !complete) return null;
-    const ten = list.slice(0, 10);
-    return ten.reduce((sum, h) => sum + h.pct!, 0);
+  const top = raw ? [...byOwner.values()] : null;
+  if (top?.every((h) => h.pct !== null)) top.sort((a, b) => b.pct! - a.pct!);
+  else invalid = true;
+  if (top?.some((h) => h.pct !== null && h.pct > 100) || (top?.reduce((sum, h) => sum + (h.pct ?? 0), 0) ?? 0) > 100.05) {
+    invalid = true;
+    dataIssues.push('Reported holder shares exceed total supply.');
+  }
+  const total = countValue(report.totalHolders);
+  if (total !== null && top && total < top.length) {
+    invalid = true;
+    dataIssues.push('Reported holder count conflicts with the listed wallets.');
+  }
+  const complete = !!top?.length && total === top.length && raw?.length === top.length;
+  const ranked = !invalid && !!top?.length;
+  const sumTop = (list: Holder[] | null, n: number): number | null => {
+    if (!ranked || !list || (list.length < n && !complete)) return null;
+    return list.slice(0, n).reduce((sum, h) => sum + h.pct!, 0);
   };
   const wallets = top && (known || markets) ? top.filter((h) => !h.isPool) : null;
-  const excludingPools = top10(wallets);
-  const largestWallet = excludingPools === null ? null : wallets![0].pct;
-
+  if (top && !wallets) dataIssues.push('Pool classification unavailable.');
+  const includingPools = sumTop(top, 10);
+  const excludingPools = sumTop(wallets, 10);
+  const top20IncludingPools = sumTop(top, 20);
+  const top20ExcludingPools = sumTop(wallets, 20);
+  const largestWallet = ranked ? wallets?.[0]?.pct ?? null : null;
   let dominance: HolderInfo['dominance'] = null;
-  if (excludingPools !== null && largestWallet !== null) {
-    const t = THRESHOLDS;
-    dominance = excludingPools >= t.highTop10 || largestWallet >= t.highSingle ? 'High'
-      : excludingPools >= t.moderateTop10 || largestWallet >= t.moderateSingle ? 'Moderate' : 'Lower';
+  const t = THRESHOLDS;
+  if ((excludingPools !== null && excludingPools >= t.highTop10) || (largestWallet !== null && largestWallet >= t.highSingle)) dominance = 'High';
+  else if (excludingPools !== null && largestWallet !== null) {
+    dominance = excludingPools >= t.moderateTop10 || largestWallet >= t.moderateSingle ? 'Moderate' : 'Lower';
   }
 
-  // Creator: shown only when RugCheck also labels that account as the creator.
   const creatorAddress = str(report.creator) || null;
   const token = obj(report.token);
-  const supply = num(token?.supply);
-  const balance = num(report.creatorBalance);
+  const supply = numeric(token?.supply);
+  const balance = numeric(report.creatorBalance);
   const creator: Holding = { address: creatorAddress, pct: null, note: 'Not verified' };
-  if (creatorAddress && info(creatorAddress)?.type === 'CREATOR' && balance !== null && supply) {
+  if (creatorAddress && info(creatorAddress)?.type === 'CREATOR' && balance !== null && supply && balance <= supply) {
     const listed = top?.find((h) => h.wallet === creatorAddress);
-    if (balance === 0 && listed?.pct) creator.note = 'RugCheck data conflicts';
-    else {
-      creator.pct = (balance / supply) * 100;
-      creator.note = 'As reported by RugCheck';
+    const computed = balance / supply * 100;
+    if (listed?.pct != null && Math.abs(computed - listed.pct) > 0.1) {
+      creator.note = 'RugCheck data conflicts';
+      dataIssues.push('Creator balance conflicts with listed share.');
+    } else {
+      creator.pct = computed;
+      creator.note = 'As reported by RugCheck; wallet ownership not independently verified';
     }
   }
-
-  // Bonding curve: the derived address must also appear in RugCheck's data.
   const curve: Holding = { address: null, pct: null, note: 'Not verified' };
   const listedCurve = top?.find((h) => h.wallet === curveAddress);
   if (curveAddress && (listedCurve || info(curveAddress))) {
     curve.address = curveAddress;
-    curve.pct = listedCurve?.pct ?? null;
-    const smallest = raw?.length ? num(raw[raw.length - 1].pct) : null;
-    curve.note = listedCurve ? 'Address derived from the mint'
-      : smallest === null ? 'Balance not reported'
-      : `Balance not reported. Not among the listed top accounts (smallest is ${smallest.toFixed(2)}%)`;
+    curve.pct = ranked ? listedCurve?.pct ?? null : null;
+    curve.note = listedCurve ? 'Address derived from the mint' : 'Balance not reported';
   }
-
   return {
-    total, top: top?.slice(0, 10) ?? null, includingPools: top10(top), excludingPools, largestWallet, dominance,
-    insiderCount: num(report.graphInsidersDetected), creator, curve,
+    total: total === 0 && !!top?.length ? null : total,
+    top: ranked ? top!.slice(0, 20) : null, includingPools, excludingPools, top20IncludingPools, top20ExcludingPools,
+    largestWallet, dominance, dataIssues: [...new Set(dataIssues)],
+    insiderCount: countValue(report.graphInsidersDetected), creator, curve,
   };
 }
