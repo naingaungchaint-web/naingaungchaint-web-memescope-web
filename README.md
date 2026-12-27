@@ -14,6 +14,7 @@ MemeScope combines public market and token-safety data, normalizes evidence, hig
 | New pool discovery | Data collection, deduplication, age/liquidity filtering, caching, cooldown, missing-data handling |
 | Holder & token safety | Distribution analysis, concentration percentages, pool/burn exclusions, source attribution, supply and LP validation |
 | Evidence-based risk | Explainable heuristics across six categories; distinct high/caution/unknown flags and coverage |
+| Local pool watchlist | Browser-persisted pool identity and timestamped price/liquidity baseline; revisit to compare fresh same-pool values |
 | Research brief | Reproducible, timestamped JSON snapshot; source lineage and missing-evidence labels |
 | Scenario calculator & paper trading | Hypothetical P&L and break-even arithmetic with fee/slippage assumptions; local virtual journal |
 | English, မြန်မာ, ไทย | Localized interface, accessible language selector, browser-persisted preference |
@@ -66,7 +67,7 @@ npm run build
 
 This is not a trained model or a historical backtest. It does not have a complete holder census, independent developer-wallet graph, wallet ownership proof, trade execution, market-depth-based slippage, or calibrated predictions. Liquidity and LP lock can change; risk flags or a lack of them do not guarantee outcomes. Provider timestamps represent retrieval or published figures, not necessarily the underlying observation time.
 
-No OpenAI API key, paid AI service, or trading wallet is connected. The AI-ready research JSON can be reviewed separately in ChatGPT. A future LLM integration should use authenticated access, server-held secrets, budget controls, and untrusted-input handling before enabling requests. The existing dashboard is accessible via its public URL; personal journals stay in the current browser.
+No OpenAI API key, paid AI service, or trading wallet is connected. The AI-ready research JSON can be reviewed separately in ChatGPT. A future LLM integration should use authenticated access, server-held secrets, budget controls, and untrusted-input handling before enabling requests. The existing dashboard is accessible via its public URL; personal journals and saved watchlists stay in the current browser. Watchlist comparisons are historical snapshot changes, not alerts, returns, or forecasts.
 
 ## Portfolio & interview
 
