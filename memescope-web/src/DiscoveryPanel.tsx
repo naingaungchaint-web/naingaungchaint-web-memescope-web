@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { isSolanaAddress } from './api';
+import { count, pct, price, tone, usd } from './format';
+import { Icon } from './icons';
+
+type Pool = { poolAddress:string; mint:string; quote:string; name:string; dex:string; createdAt:number|null; price:number|null;
+  liquidity:number|null; fdv:number|null; marketCap:number|null; change5m:number|null; volume5m:number|null; buys5m:number|null; sells5m:number|null };
+type Results = { pools:Pool[]; fetchedAt:string };
+const age = (timestamp:number|null) => {
+  if (timestamp === null) return 'Unknown';
+  const minutes = Math.max(0,Math.floor((Date.now()-timestamp)/60000));
+  return minutes < 1 ? '<1m' : minutes < 60 ? minutes+'m' : Math.floor(minutes/60)+'h '+minutes%60+'m';
+};
+const numeric = (v:unknown,signed=false) => typeof v==='number' && Number.isFinite(v) && (signed || v>=0) ? v : null;
+function parse(data:unknown):Results {
+  if (!data || typeof data!=='object') throw new Error('Unexpected pool data.');
+  const result=data as Record<string,unknown>;
+  if (typeof result.fetchedAt!=='string' || !Number.isFinite(Date.parse(result.fetchedAt)) || !Array.isArray(result.pools)) throw new Error('Unexpected pool data.');
+  const pools:Pool[]=result.pools.flatMap((v:unknown)=>{
+    if (!v || typeof v!=='object') return [];
+    const x=v as Record<string,unknown>;
+    if (typeof x.poolAddress!=='string' || !isSolanaAddress(x.poolAddress)||typeof x.mint!=='string'||!isSolanaAddress(x.mint)||typeof x.quote!=='string'||!isSolanaAddress(x.quote)) return [];
+    return [{
+      poolAddress:x.poolAddress,mint:x.mint,quote:x.quote,name:typeof x.name==='string'?x.name:'Unnamed pool',dex:typeof x.dex==='string'?x.dex:'Unknown',
+      createdAt:numeric(x.createdAt),price:numeric(x.price),liquidity:numeric(x.liquidity),fdv:numeric(x.fdv),marketCap:numeric(x.marketCap),
+      change5m:numeric(x.change5m,true),volume5m:numeric(x.volume5m),buys5m:numeric(x.buys5m),sells5m:numeric(x.sells5m)
+    }];
+  });
+  if (result.pools.length && !pools.length) throw new Error('No valid Solana pools in the response.');
+  return {pools,fetchedAt:result.fetchedAt};
+}
+
+export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
+  const [active,setActive]=useState(false);
+  const [result,setResult]=useState<Results|null>(null);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState('');
+  const [minLiquidity,setMinLiquidity]=useState('0');
+  const [windowM,setWindowM]=useState('0');
+  const request=useRef<AbortController|null>(null);
+  const load=useCallback(async()=>{
+    if (request.current) return;
+    const controller=new AbortController();
+    request.current=controller;
+    setLoading(true);setError('');
+    const timer=setTimeout(()=>controller.abort(new DOMException('Pool request timed out.','TimeoutError')),15000);
+    try {
+      const res=await fetch('/api/new-pools',{signal:controller.signal});
+      const body:unknown=await res.json().catch(()=>null);
+      if (!res.ok) {
+        const err=body && typeof body==='object' ? body as Record<string,unknown> : {};
+        const msg=typeof err.error==='string'?err.error:'New pool data unavailable.';
+        const upstream=typeof err.upstreamStatus==='number'?` · upstream ${err.upstreamStatus}`:'';
+        throw new Error(`${msg} (HTTP ${res.status}${upstream})`);
+      }
+      const parsed=parse(body);
+      if (request.current===controller) setResult(parsed);
+    } catch(e){
+      if (request.current===controller) setError(e instanceof Error?e.message:'New pool data is unavailable.');
+    } finally {
+      clearTimeout(timer);
+      if(request.current===controller){request.current=null;setLoading(false);}
+    }
+  },[]);
+  useEffect(()=>{
+    if(!active)return;
+    void load();
+    const id=window.setInterval(()=>{if(!document.hidden)void load();},60000);
+    return ()=>{clearInterval(id);const prior=request.current;request.current=null;prior?.abort();setLoading(false);};
+  },[active,load]);
+  const shown=result?.pools.filter(p=>(minLiquidity==='0'||(p.liquidity!==null&&p.liquidity>=Number(minLiquidity)))&&
+    (windowM==='0'||(p.createdAt!==null&&Date.now()-p.createdAt<=Number(windowM)*60000)))??[];
+  return <section className="panel discovery section-anchor" id="discover" aria-label="New Solana pool scanner" aria-busy={loading}>
+    <div className="row between"><div><h2 className="discovery-title"><Icon name="search"/>New Solana pools</h2>
+      <div className="mut">Discover newly created trading pools · GeckoTerminal</div></div>
+      <button type="button" className={active?'ghost':''} onClick={()=>setActive(v=>!v)}>{active?'Pause scanner':'Start scanner'}</button></div>
+    <div className="note">New pool age is not token launch age. A pool may contain an older token, and the feed does not establish whether a token is a meme coin or safe. No buy signal is implied.</div>
+    {(active||result)&&<div className="stack">
+      <div className="row discovery-filters">
+        <label>Pool age <select value={windowM} onChange={e=>setWindowM(e.target.value)}><option value="0">All reported</option><option value="15">15 min</option><option value="60">1 hour</option><option value="360">6 hours</option></select></label>
+        <label>Minimum liquidity <select value={minLiquidity} onChange={e=>setMinLiquidity(e.target.value)}><option value="0">Any / unknown</option><option value="1000">$1,000</option><option value="5000">$5,000</option><option value="10000">$10,000</option></select></label>
+        <button type="button" className="ghost" disabled={!active||loading} onClick={()=>void load()}><Icon name="refresh"/>Refresh pools</button>
+      </div>
+      <div className="mut status" role="status">{loading?'Loading pools…':result?`Provider fetched ${new Date(result.fetchedAt).toLocaleString()} · ${shown.length} / ${result.pools.length} shown`:''}{active?' · Refresh every 60s':' · Paused'}</div>
+      {error&&<div className="msg" role="alert">{error}{result?' Showing last successful results; figures may be stale.':''}</div>}
+      {!loading&&result&&!shown.length&&<div className="mut">No pools match the filters.</div>}
+      {!!shown.length&&<div className="scroll"><table>
+        <thead><tr>{['Pool / DEX','Pool age','Price','Liquidity','FDV','5m change','5m volume','5m buys / sells','Research'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <tbody>{shown.map(p=><tr key={p.poolAddress}>
+          <td><strong>{p.name}</strong><div className="mut">{p.dex}</div><div className="mut" title={p.mint}>{p.mint.slice(0,6)}…{p.mint.slice(-4)}</div></td>
+          <td>{age(p.createdAt)}</td><td>{price(p.price)}</td><td>{usd(p.liquidity)}</td><td>{usd(p.fdv)}</td>
+          <td className={tone(p.change5m)}>{pct(p.change5m)}</td><td>{usd(p.volume5m)}</td><td>{count(p.buys5m)} / {count(p.sells5m)}</td>
+          <td><button type="button" className="ghost" onClick={()=>onScan(p.mint)}>Analyze token</button></td>
+        </tr>)}</tbody>
+      </table></div>}
+    </div>}
+  </section>;
+}
