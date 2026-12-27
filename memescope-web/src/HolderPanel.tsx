@@ -56,11 +56,14 @@ export function HolderPanel({ loading, data, error, onRetry }: {
           <div className="grid">
             <Item label="Total holders" value={count(h.total)} />
             <Item label="Top 10, including pools" value={percent(h.includingPools)} />
-            <Item label="Top 10, excluding pools" value={percent(h.excludingPools)} />
+            <Item label="Top 10, excluding known pools/burn" value={percent(h.excludingPools)} />
+            <Item label="Top 20, including pools" value={percent(h.top20IncludingPools)} />
+            <Item label="Top 20, excluding known pools/burn" value={percent(h.top20ExcludingPools)} />
+            <Item label="Largest reported non-pool wallet" value={percent(h.largestWallet)} />
             <Item label="Whale dominance" value={h.dominance ?? NA} className={h.dominance ? `badge ${tone || 'mut'}` : ''} />
           </div>
           <div className="note">
-            Whale dominance ignores known pool accounts. <b>High:</b> top 10 wallets hold {T.highTop10}% or more, or one
+            Whale dominance ignores identified pool, bonding curve and burn accounts. <b>High:</b> top 10 wallets hold {T.highTop10}% or more, or one
             wallet holds {T.highSingle}% or more. <b>Moderate:</b> top 10 hold {T.moderateTop10}% or more, or one holds{' '}
             {T.moderateSingle}% or more. <b>Lower:</b> below both. This is this app's rule of thumb, not an official rating,
             and "Lower" does not mean safe.
@@ -75,7 +78,7 @@ export function HolderPanel({ loading, data, error, onRetry }: {
             </div>
           </div>
           <div>
-            <h2>Top 10 holders, pools included</h2>
+            <h2>Top 20 reported holders, pools included</h2>
             {h.top === null && <div className="mut">{NA}. RugCheck did not return a usable holder list.</div>}
             {h.top?.length === 0 && <div className="mut">RugCheck returned no holders.</div>}
             {!!h.top?.length && (
@@ -96,9 +99,12 @@ export function HolderPanel({ loading, data, error, onRetry }: {
               </div>
             )}
           </div>
+          {h.dataIssues.length > 0 && <div className="msg" role="status">
+            <b>Data quality:</b> {h.dataIssues.join(' ')}
+          </div>}
           <div className="mut">
             Fetched {data.checked.toLocaleString()}. RugCheck does not say when the holder figures were measured. Based on its
-            largest token accounts, grouped by wallet. Excluding pools takes the next 10 non-pool wallets.
+            largest token accounts, grouped by wallet. Shares use RugCheck's reported supply percentages, not a complete on-chain holder census. Insufficient or conflicting data is shown as unavailable. Excluding known pools takes the next reported non-pool/non-burn wallets.
           </div>
         </div>
       )}
