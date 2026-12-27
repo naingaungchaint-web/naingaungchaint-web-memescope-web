@@ -43,12 +43,15 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair }: {
             <Item label="LP locked (RugCheck summary)" value={percent(data.lockedPct)} />
             <Item label="Market liquidity (RugCheck)" value={data.totalLiquidityUsd === null ? NA : usd(data.totalLiquidityUsd)} />
             <Item label="Verification" value={data.verification} />
+            <Item label="Token supply (RugCheck)" value={data.supply ?? 'Unknown'} />
+            <Item label="LP burned separately" value="Not reported" />
             <Item label="Rugged flag" value={data.rugged === null ? 'Unknown' : data.rugged ? 'Yes' : 'Not flagged'} className={data.rugged ? 'down' : ''} />
           </div>
 
+          {data.metadata && <div className="note">RugCheck metadata: {data.metadata.name || 'Unknown name'} {data.metadata.symbol ? `(${data.metadata.symbol})` : ''}</div>}
           <div>
             <h2 className="warn"><Icon name="alert" />Warnings</h2>
-            {data.risks === null && <div className="mut">Unknown. RugCheck did not return a risk list.</div>}
+            {data.risks === null && <div className="mut">Unknown. RugCheck did not return a usable risk list.</div>}
             {data.risks?.length === 0 && <div className="mut">RugCheck listed no risk items. That does not prove the token is safe.</div>}
             <ul className="risks">
               {data.risks?.map((r, i) => (
