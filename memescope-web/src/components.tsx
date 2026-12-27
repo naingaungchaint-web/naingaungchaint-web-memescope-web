@@ -1,3 +1,4 @@
+import { useLocale } from './LocaleContext';
 import type { ReactNode } from 'react';
 import { num, type Pair } from './api';
 import { NA, count, pct, price, tone, usd } from './format';
@@ -7,22 +8,25 @@ const FRAMES = [['m5', '5m'], ['h1', '1h'], ['h6', '6h'], ['h24', '24h']] as con
 const wrap = { overflowWrap: 'anywhere' } as const;
 
 function Panel({ title, icon, children }: { title: string; icon: IconName; children: ReactNode }) {
+  const {tr}=useLocale();
   return (
     <section className="panel">
-      <h2><Icon name={icon} />{title}</h2>
+      <h2><Icon name={icon} />{tr(title)}</h2>
       {children}
     </section>
   );
 }
 
-const Stat = ({ title, value, icon }: { title: string; value: string; icon: IconName }) => (
+const Stat = ({ title, value, icon }: { title: string; value: string; icon: IconName }) => {
+  const {tr}=useLocale(); return (
   <section className="panel stat">
-    <h2><Icon name={icon} />{title}</h2>
-    <div className="val cyan">{value}</div>
+    <h2><Icon name={icon} />{tr(title)}</h2>
+    <div className="val cyan">{tr(value)}</div>
   </section>
-);
+);};
 
 export function PriceHeader({ pair: p }: { pair: Pair }) {
+  const {tr}=useLocale();
   return (
     <section className="panel hero">
       <div className="row between">
@@ -33,17 +37,17 @@ export function PriceHeader({ pair: p }: { pair: Pair }) {
             <span className="chip">{p.dexId || NA}</span>
           </div>
           <div className="row">
-            <div className="price" id="price">{price(p.priceUsd)}</div>
-            <span className={`delta ${tone(p.priceChange?.h24)}`}>{pct(p.priceChange?.h24)} <small>24h</small></span>
+            <div className="price" id="price">{tr(price(p.priceUsd))}</div>
+            <span className={`delta ${tone(p.priceChange?.h24)}`}>{tr(pct(p.priceChange?.h24))} <small>24h</small></span>
           </div>
         </div>
         <a className="link" href={`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}`} target="_blank" rel="noopener">
-          Open on DexScreener ↗
+          {tr('Open on DexScreener ↗')}
         </a>
       </div>
       <dl className="addresses">
-        <div><dt>Pair</dt><dd>{p.pairAddress}</dd></div>
-        <div><dt>Token</dt><dd>{p.baseToken.address}</dd></div>
+        <div><dt>{tr("Pair")}</dt><dd>{p.pairAddress}</dd></div>
+        <div><dt>{tr("Token")}</dt><dd>{p.baseToken.address}</dd></div>
       </dl>
     </section>
   );
@@ -52,12 +56,13 @@ export function PriceHeader({ pair: p }: { pair: Pair }) {
 export function PairSelector({ pairs, selected, excluded, onSelect }: {
   pairs: Pair[]; selected: string | null; excluded: number; onSelect: (address: string) => void;
 }) {
+  const {tr}=useLocale();
   return (
-    <Panel icon="swap" title={`DEX pairs from DexScreener (${pairs.length}) · select a row to switch`}>
+    <Panel icon="swap" title={tr('DEX pairs from DexScreener ({count}) · select a row to switch',{count:pairs.length})}>
       <div className="scroll">
         <table className="pairs">
           <thead>
-            <tr>{['DEX / pair', 'Address', 'Price', 'Liquidity', '24h volume'].map((h) => <th key={h}>{h}</th>)}</tr>
+            <tr>{['DEX / pair', 'Address', 'Price', 'Liquidity', '24h volume'].map((h) => <th key={h}>{tr(h)}</th>)}</tr>
           </thead>
           <tbody className="pick">
             {pairs.map((x, i) => (
@@ -76,38 +81,39 @@ export function PairSelector({ pairs, selected, excluded, onSelect }: {
               >
                 <td>
                   {x.dexId || NA} {x.labels?.join(' ')} · {x.baseToken.symbol || NA}/{x.quoteToken?.symbol || NA}
-                  {i === 0 && num(x.liquidity?.usd) !== null ? <span className="chip cyan">★ primary</span> : null}
+                  {i === 0 && num(x.liquidity?.usd) !== null ? <span className="chip cyan">{tr("★ primary")}</span> : null}
                 </td>
                 <td>{x.pairAddress.slice(0, 6)}…{x.pairAddress.slice(-4)}</td>
-                <td>{price(x.priceUsd)}</td>
-                <td className="cyan">{usd(x.liquidity?.usd)}</td>
-                <td className="cyan">{usd(x.volume?.h24)}</td>
+                <td>{tr(price(x.priceUsd))}</td>
+                <td className="cyan">{tr(usd(x.liquidity?.usd))}</td>
+                <td className="cyan">{tr(usd(x.volume?.h24))}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {excluded > 0 && <p className="mut">{excluded} pair(s) excluded because this token is not the base token.</p>}
+      {excluded > 0 && <p className="mut">{tr('{count} pair(s) excluded because this token is not the base token.',{count:excluded})}</p>}
     </Panel>
   );
 }
 
 export function MarketStats({ pair: p }: { pair: Pair }) {
+  const {tr}=useLocale();
   return (
     <>
       <div className="grid">
-        <Stat icon="cap" title="Market cap" value={usd(p.marketCap)} />
-        <Stat icon="layers" title="FDV" value={usd(p.fdv)} />
-        <Stat icon="drop" title="Liquidity (USD)" value={usd(p.liquidity?.usd)} />
-        <Stat icon="bars" title="24h volume" value={usd(p.volume?.h24)} />
+        <Stat icon="cap" title={tr("Market cap")} value={usd(p.marketCap)} />
+        <Stat icon="layers" title={tr("FDV")} value={usd(p.fdv)} />
+        <Stat icon="drop" title={tr("Liquidity (USD)")} value={usd(p.liquidity?.usd)} />
+        <Stat icon="bars" title={tr("24h volume")} value={usd(p.volume?.h24)} />
       </div>
       <div className="grid">
         {FRAMES.map(([k, label]) => {
           const change = p.priceChange?.[k];
           return (
             <section className={`panel change ${tone(change)}`} key={k}>
-              <h2>{label} price change</h2>
-              <div className="val">{pct(change)}</div>
+              <h2>{label} {tr('price change')}</h2>
+              <div className="val">{tr(pct(change))}</div>
             </section>
           );
         })}
@@ -117,13 +123,14 @@ export function MarketStats({ pair: p }: { pair: Pair }) {
 }
 
 export function Chart({ pair }: { pair: Pair }) {
+  const {tr}=useLocale();
   return (
-    <Panel icon="chart" title="Price chart · embedded from DexScreener for the selected pair">
+    <Panel icon="chart" title={tr("Price chart · embedded from DexScreener for the selected pair")}>
       <div className="frame">
-        <span className="mut">Loading chart from DexScreener…</span>
+        <span className="mut">{tr("Loading chart from DexScreener…")}</span>
         <iframe
           key={pair.pairAddress}
-          title="DexScreener price chart"
+          title={tr("DexScreener price chart")}
           src={`https://dexscreener.com/solana/${encodeURIComponent(pair.pairAddress)}?embed=1&theme=dark&info=0&trades=0`}
         />
       </div>
@@ -132,12 +139,13 @@ export function Chart({ pair }: { pair: Pair }) {
 }
 
 export function Activity({ pair: p }: { pair: Pair }) {
+  const {tr}=useLocale();
   return (
-    <Panel icon="bars" title="Volume and buy/sell transactions">
+    <Panel icon="bars" title={tr("Volume and buy/sell transactions")}>
       <div className="scroll">
         <table>
           <thead>
-            <tr>{['Window', 'Volume', 'Buys', 'Sells', 'Buy share'].map((h) => <th key={h}>{h}</th>)}</tr>
+            <tr>{['Window', 'Volume', 'Buys', 'Sells', 'Buy share'].map((h) => <th key={h}>{tr(h)}</th>)}</tr>
           </thead>
           <tbody>
             {FRAMES.map(([k, label]) => {
@@ -147,11 +155,11 @@ export function Activity({ pair: p }: { pair: Pair }) {
               return (
                 <tr key={k}>
                   <td>{label}</td>
-                  <td className="cyan">{usd(p.volume?.[k])}</td>
-                  <td className="up">{count(b)}</td>
-                  <td className="down">{count(s)}</td>
+                  <td className="cyan">{tr(usd(p.volume?.[k]))}</td>
+                  <td className="up">{tr(count(b))}</td>
+                  <td className="down">{tr(count(s))}</td>
                   <td>
-                    {share === null ? NA : (
+                    {share === null ? tr(NA) : (
                       <div className="share">
                         <div className="bar" title={`${share.toFixed(1)}% buys`}><i style={{ width: `${share}%` }} /></div>
                         <span>{share.toFixed(0)}%</span>
