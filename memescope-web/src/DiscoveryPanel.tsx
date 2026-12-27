@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isSolanaAddress } from './api';
 import { count, pct, price, tone, usd } from './format';
 import { Icon } from './icons';
+import { POOL_AGE_WINDOWS, matchesPoolAge } from './poolAge';
 
 type Pool = { poolAddress:string; mint:string; quote:string; name:string; dex:string; createdAt:number|null; price:number|null;
   liquidity:number|null; fdv:number|null; marketCap:number|null; change5m:number|null; volume5m:number|null; buys5m:number|null; sells5m:number|null };
@@ -69,7 +70,7 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
     return ()=>{clearInterval(id);const prior=request.current;request.current=null;prior?.abort();setLoading(false);};
   },[active,load]);
   const shown=result?.pools.filter(p=>(minLiquidity==='0'||(p.liquidity!==null&&p.liquidity>=Number(minLiquidity)))&&
-    (windowM==='0'||(p.createdAt!==null&&Date.now()-p.createdAt<=Number(windowM)*60000)))??[];
+    matchesPoolAge(p.createdAt,windowM,Date.now()))??[];
   return <section className="panel discovery section-anchor" id="discover" aria-label="New Solana pool scanner" aria-busy={loading}>
     <div className="row between"><div><h2 className="discovery-title"><Icon name="search"/>New Solana pools</h2>
       <div className="mut">Discover newly created trading pools · GeckoTerminal</div></div>
@@ -77,7 +78,7 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
     <div className="note">New pool age is not token launch age. A pool may contain an older token, and the feed does not establish whether a token is a meme coin or safe. No buy signal is implied.</div>
     {(active||result)&&<div className="stack">
       <div className="row discovery-filters">
-        <label>Pool age <select value={windowM} onChange={e=>setWindowM(e.target.value)}><option value="0">All reported</option><option value="15">15 min</option><option value="60">1 hour</option><option value="360">6 hours</option></select></label>
+        <label>Pool age <select value={windowM} onChange={e=>setWindowM(e.target.value)}>{POOL_AGE_WINDOWS.map(({value,label})=><option key={value} value={value}>{label}</option>)}</select></label>
         <label>Minimum liquidity <select value={minLiquidity} onChange={e=>setMinLiquidity(e.target.value)}><option value="0">Any / unknown</option><option value="1000">$1,000</option><option value="5000">$5,000</option><option value="10000">$10,000</option></select></label>
         <button type="button" className="ghost" disabled={!active||loading} onClick={()=>void load()}><Icon name="refresh"/>Refresh pools</button>
       </div>
