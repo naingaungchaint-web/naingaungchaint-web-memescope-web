@@ -9,6 +9,7 @@ import { Icon } from './icons';
 import { DiscoveryPanel } from './DiscoveryPanel';
 import { RiskPanel } from './RiskPanel';
 import { PaperPanel } from './PaperPanel';
+import { ResearchPanel } from './ResearchPanel';
 import { LANGUAGES,normalizeLocale } from './locale';
 
 const TAPP = '2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
@@ -51,6 +52,7 @@ export default function App() {
       <nav className="section-nav" aria-label={tr("Dashboard sections")}>
         <a href="#overview">{tr("Overview")}</a>
         <a href="#discover">{tr("New pools")}</a>
+        <a href="#research">{tr("Research brief")}</a>
         <a href="#paper">{tr("Paper trading")}</a>
         {pair && <a href="#chart">{tr("Chart")}</a>}
         {t.pairs.length > 0 && <a href="#pairs">{tr("DEX pairs")}</a>}
@@ -131,6 +133,7 @@ export default function App() {
           {holderPanel}
         </section>
       )}
+      <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={mint=>{setInput(mint);t.scan(mint);recheck();}} />
       <footer className="terminal-footer">
         <span>{tr("MemeScope AI V3 · Solana research")}</span>
