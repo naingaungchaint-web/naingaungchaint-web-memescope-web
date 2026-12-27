@@ -1,39 +1,50 @@
 import type { ReactNode } from 'react';
 import { num, type Pair } from './api';
 import { NA, count, pct, price, tone, usd } from './format';
+import { Icon, type IconName } from './icons';
 
 const FRAMES = [['m5', '5m'], ['h1', '1h'], ['h6', '6h'], ['h24', '24h']] as const;
 const wrap = { overflowWrap: 'anywhere' } as const;
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({ title, icon, children }: { title: string; icon: IconName; children: ReactNode }) {
   return (
     <section className="panel">
-      <h2>{title}</h2>
+      <h2><Icon name={icon} />{title}</h2>
       {children}
     </section>
   );
 }
 
-const Stat = ({ title, value, className = '' }: { title: string; value: string; className?: string }) => (
-  <Panel title={title}>
-    <div className={`val ${className}`}>{value}</div>
-  </Panel>
+const Stat = ({ title, value, icon }: { title: string; value: string; icon: IconName }) => (
+  <section className="panel stat">
+    <h2><Icon name={icon} />{title}</h2>
+    <div className="val cyan">{value}</div>
+  </section>
 );
 
 export function PriceHeader({ pair: p }: { pair: Pair }) {
   return (
-    <section className="panel">
+    <section className="panel hero">
       <div className="row between">
         <div>
-          <h2>{p.baseToken.name || NA} ({p.baseToken.symbol || NA}) · {p.dexId || NA}</h2>
-          <div className="price" id="price">{price(p.priceUsd)}</div>
+          <div className="name">
+            <strong>{p.baseToken.name || NA}</strong>
+            <span className="chip">{p.baseToken.symbol || NA}</span>
+            <span className="chip">{p.dexId || NA}</span>
+          </div>
+          <div className="row">
+            <div className="price" id="price">{price(p.priceUsd)}</div>
+            <span className={`delta ${tone(p.priceChange?.h24)}`}>{pct(p.priceChange?.h24)} <small>24h</small></span>
+          </div>
         </div>
-        <a href={`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}`} target="_blank" rel="noopener">
+        <a className="link" href={`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}`} target="_blank" rel="noopener">
           Open on DexScreener ↗
         </a>
       </div>
-      <div className="mut" style={wrap}>Pair {p.pairAddress}</div>
-      <div className="mut" style={wrap}>Token {p.baseToken.address}</div>
+      <dl className="addresses">
+        <div><dt>Pair</dt><dd>{p.pairAddress}</dd></div>
+        <div><dt>Token</dt><dd>{p.baseToken.address}</dd></div>
+      </dl>
     </section>
   );
 }
@@ -42,9 +53,9 @@ export function PairSelector({ pairs, selected, excluded, onSelect }: {
   pairs: Pair[]; selected: string | null; excluded: number; onSelect: (address: string) => void;
 }) {
   return (
-    <Panel title={`DEX pairs from DexScreener (${pairs.length}) · select a row to switch`}>
+    <Panel icon="swap" title={`DEX pairs from DexScreener (${pairs.length}) · select a row to switch`}>
       <div className="scroll">
-        <table>
+        <table className="pairs">
           <thead>
             <tr>{['DEX / pair', 'Address', 'Price', 'Liquidity', '24h volume'].map((h) => <th key={h}>{h}</th>)}</tr>
           </thead>
@@ -65,12 +76,12 @@ export function PairSelector({ pairs, selected, excluded, onSelect }: {
               >
                 <td>
                   {x.dexId || NA} {x.labels?.join(' ')} · {x.baseToken.symbol || NA}/{x.quoteToken?.symbol || NA}
-                  {i === 0 && num(x.liquidity?.usd) !== null ? ' ★ primary' : ''}
+                  {i === 0 && num(x.liquidity?.usd) !== null ? <span className="chip cyan">★ primary</span> : null}
                 </td>
                 <td>{x.pairAddress.slice(0, 6)}…{x.pairAddress.slice(-4)}</td>
                 <td>{price(x.priceUsd)}</td>
-                <td>{usd(x.liquidity?.usd)}</td>
-                <td>{usd(x.volume?.h24)}</td>
+                <td className="cyan">{usd(x.liquidity?.usd)}</td>
+                <td className="cyan">{usd(x.volume?.h24)}</td>
               </tr>
             ))}
           </tbody>
@@ -85,15 +96,21 @@ export function MarketStats({ pair: p }: { pair: Pair }) {
   return (
     <>
       <div className="grid">
-        <Stat title="Market cap" value={usd(p.marketCap)} />
-        <Stat title="FDV" value={usd(p.fdv)} />
-        <Stat title="Liquidity (USD)" value={usd(p.liquidity?.usd)} />
-        <Stat title="24h volume" value={usd(p.volume?.h24)} />
+        <Stat icon="cap" title="Market cap" value={usd(p.marketCap)} />
+        <Stat icon="layers" title="FDV" value={usd(p.fdv)} />
+        <Stat icon="drop" title="Liquidity (USD)" value={usd(p.liquidity?.usd)} />
+        <Stat icon="bars" title="24h volume" value={usd(p.volume?.h24)} />
       </div>
       <div className="grid">
-        {FRAMES.map(([k, label]) => (
-          <Stat key={k} title={`${label} price change`} value={pct(p.priceChange?.[k])} className={tone(p.priceChange?.[k])} />
-        ))}
+        {FRAMES.map(([k, label]) => {
+          const change = p.priceChange?.[k];
+          return (
+            <section className={`panel change ${tone(change)}`} key={k}>
+              <h2>{label} price change</h2>
+              <div className="val">{pct(change)}</div>
+            </section>
+          );
+        })}
       </div>
     </>
   );
@@ -101,19 +118,22 @@ export function MarketStats({ pair: p }: { pair: Pair }) {
 
 export function Chart({ pair }: { pair: Pair }) {
   return (
-    <Panel title="Price chart · embedded from DexScreener for the selected pair">
-      <iframe
-        key={pair.pairAddress}
-        title="DexScreener price chart"
-        src={`https://dexscreener.com/solana/${encodeURIComponent(pair.pairAddress)}?embed=1&theme=dark&info=0&trades=0`}
-      />
+    <Panel icon="chart" title="Price chart · embedded from DexScreener for the selected pair">
+      <div className="frame">
+        <span className="mut">Loading chart from DexScreener…</span>
+        <iframe
+          key={pair.pairAddress}
+          title="DexScreener price chart"
+          src={`https://dexscreener.com/solana/${encodeURIComponent(pair.pairAddress)}?embed=1&theme=dark&info=0&trades=0`}
+        />
+      </div>
     </Panel>
   );
 }
 
 export function Activity({ pair: p }: { pair: Pair }) {
   return (
-    <Panel title="Volume and buy/sell transactions">
+    <Panel icon="bars" title="Volume and buy/sell transactions">
       <div className="scroll">
         <table>
           <thead>
@@ -127,12 +147,15 @@ export function Activity({ pair: p }: { pair: Pair }) {
               return (
                 <tr key={k}>
                   <td>{label}</td>
-                  <td>{usd(p.volume?.[k])}</td>
+                  <td className="cyan">{usd(p.volume?.[k])}</td>
                   <td className="up">{count(b)}</td>
                   <td className="down">{count(s)}</td>
                   <td>
                     {share === null ? NA : (
-                      <div className="bar" title={`${share.toFixed(1)}% buys`}><i style={{ width: `${share}%` }} /></div>
+                      <div className="share">
+                        <div className="bar" title={`${share.toFixed(1)}% buys`}><i style={{ width: `${share}%` }} /></div>
+                        <span>{share.toFixed(0)}%</span>
+                      </div>
                     )}
                   </td>
                 </tr>

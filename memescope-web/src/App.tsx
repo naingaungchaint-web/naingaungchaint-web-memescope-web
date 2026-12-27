@@ -4,6 +4,7 @@ import { useToken } from './useToken';
 import { SafetyPanel } from './SafetyPanel';
 import { useSafety } from './safety';
 import { HolderPanel } from './HolderPanel';
+import { Icon } from './icons';
 
 const TAPP = '2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
 
@@ -24,53 +25,104 @@ export default function App() {
       : t.error ? 'No data loaded.' : '';
 
   return (
-    <main>
-      <div className="row between">
-        <h1>MEMESCOPE AI V3</h1>
-        <span className="mut">Data: DexScreener API via your Cloudflare Worker · refreshes every 30 s, not tick-by-tick</span>
-      </div>
-      <form className="panel row" onSubmit={(e) => { e.preventDefault(); t.scan(input); recheck(); }}>
-        <input
-          aria-label="Solana token contract address"
-          placeholder="Solana token contract address"
-          autoComplete="off"
-          spellCheck={false}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        <button id="scan" disabled={t.loading}>Scan</button>
-        <button id="refresh" type="button" disabled={t.loading || !t.hasToken} onClick={() => { void t.refresh(); recheck(); }}>Refresh</button>
-      </form>
-      <div className={`mut ${t.loading ? 'loading' : ''}`} role="status">{status}</div>
+    <main className="terminal">
+      <header className="top">
+        <div className="brand">
+          <div className="logo"><Icon name="logo" /></div>
+          <div>
+            <span className="eyebrow">SOLANA RESEARCH TERMINAL</span>
+            <h1>MEMESCOPE <em>AI</em> <span className="version">V3</span></h1>
+            <p className="mut">Market intelligence · Token safety · Holder analysis</p>
+          </div>
+        </div>
+        <div className="chips">
+          <span className="chip cyan">Solana</span>
+          <span className="chip"><span className="source-dot" /> DexScreener</span>
+          <span className="chip">RugCheck</span>
+        </div>
+      </header>
+      <nav className="section-nav" aria-label="Dashboard sections">
+        <a href="#overview">Overview</a>
+        {pair && <a href="#chart">Chart</a>}
+        {t.pairs.length > 0 && <a href="#pairs">DEX pairs</a>}
+        {t.address && <><a href="#safety">Safety</a><a href="#holders">Holders</a></>}
+      </nav>
+      <section className="scan-area panel" aria-label="Token scanner">
+        <div className="scan-caption">
+          <div><p className="eyebrow">TOKEN SCANNER</p><h2>Analyze a Solana token</h2></div>
+          <span className="mut scan-hint">Market refreshes every 30s · not tick-by-tick</span>
+        </div>
+        <form className="scan-form" onSubmit={(e) => { e.preventDefault(); t.scan(input); recheck(); }}>
+          <label htmlFor="token-address" className="sr-only">Solana token contract address</label>
+          <div className="field"><Icon name="search" />
+            <input id="token-address" placeholder="Paste a Solana token mint address" autoComplete="off" spellCheck={false}
+              value={input} onChange={(e) => setInput(e.target.value)} />
+          </div>
+          <button id="scan" disabled={t.loading}><Icon name="search" />Scan token</button>
+          <button id="refresh" type="button" className="ghost" disabled={t.loading || !t.hasToken}
+            onClick={() => { void t.refresh(); recheck(); }}><Icon name="refresh" />Refresh</button>
+        </form>
+        <div className={`status mut ${t.loading ? 'loading' : ''}`} role="status">{status}</div>
+      </section>
       {t.error && <div className="msg" role="alert">{t.error}</div>}
       {t.diagnostics && (
-        <div id="diag" className="panel" style={{ overflowWrap: 'anywhere' }}>
+        <details id="diag" className="panel">
+          <summary>Connection diagnostics</summary>
           {t.diagnostics.map(([k, v]) => <div key={k}><span className="mut">{k}: </span>{v}</div>)}
-        </div>
+        </details>
       )}
-      {t.pairs.length === 0 && safetyPanel}
-      {t.pairs.length === 0 && holderPanel}
+      <section id="overview" className="stack section-anchor" aria-label="Market overview">
+        <div className="section-label"><span>01</span> Market overview</div>
+        {pair ? (
+          <>
+            <PriceHeader pair={pair} />
+            <MarketStats pair={pair} />
+          </>
+        ) : (
+          <section className="panel empty">
+            <Icon name="chart" />
+            <h2>{t.loading ? 'Loading market data' : 'No selected market pair'}</h2>
+            <p>{t.loading ? 'Fetching available Solana markets…' : 'Scan a mint address or select an available DEX pair below.'}</p>
+          </section>
+        )}
+      </section>
       {t.pairs.length > 0 && (
-        <div id="dash" className="stack">
-          {pair && <PriceHeader pair={pair} />}
-          <PairSelector pairs={t.pairs} selected={t.selected} excluded={t.excluded} onSelect={t.select} />
-          {pair ? (
-            <>
-              <MarketStats pair={pair} />
-              {safetyPanel}
-              {holderPanel}
-              <Chart pair={pair} />
-              <Activity pair={pair} />
-            </>
-          ) : (
-            <>
-              <section className="panel"><h2>No primary pair</h2>No pair reports USD liquidity. Select a pair above to view it.</section>
-              {safetyPanel}
-              {holderPanel}
-            </>
-          )}
-        </div>
+        <section id="pairs" className="stack section-anchor" aria-label="DEX pair selection">
+          <div className="pair-picker panel">
+            <label htmlFor="selected-pair"><span className="eyebrow">ACTIVE MARKET</span><span>DEX trading pair</span></label>
+            <select id="selected-pair" value={t.selected ?? ''} onChange={(e) => t.select(e.target.value)}>
+              {!t.selected && <option value="" disabled>Choose a pair</option>}
+              {t.pairs.map(p => <option value={p.pairAddress} key={p.pairAddress}>
+                {p.dexId || 'DEX'} · {p.baseToken.symbol || '?'} / {p.quoteToken?.symbol || '?'} · {p.pairAddress.slice(0, 6)}…{p.pairAddress.slice(-4)}
+              </option>)}
+            </select>
+          </div>
+          <details className="pair-details panel">
+            <summary>Compare all {t.pairs.length} DEX pairs <span className="mut">Liquidity and volume</span></summary>
+            <PairSelector pairs={t.pairs} selected={t.selected} excluded={t.excluded} onSelect={t.select} />
+          </details>
+        </section>
       )}
+      {pair && (
+        <section id="chart" className="stack section-anchor" aria-label="Market activity">
+          <div className="section-label"><span>02</span> Market activity</div>
+          <div className="chart-layout">
+            <Chart pair={pair} />
+            <Activity pair={pair} />
+          </div>
+        </section>
+      )}
+      {t.address && (
+        <section className="stack" aria-label="Risk and holders">
+          <div className="section-label"><span>03</span> Risk &amp; holder intelligence</div>
+          {safetyPanel}
+          {holderPanel}
+        </section>
+      )}
+      <footer className="terminal-footer">
+        <span>MemeScope AI V3 · Solana research</span>
+        <span>Source-backed data, not guaranteed outcomes or financial advice.</span>
+      </footer>
     </main>
   );
 }
