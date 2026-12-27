@@ -146,6 +146,72 @@ async function discovery(request,ctx) {
   return response;
 }
 
+
+const POOL_TRADES='https://api.geckoterminal.com/api/v2/networks/solana/pools/';
+const DEMO_POOL_TRADES='https://api.coingecko.com/api/v3/onchain/networks/solana/pools/';
+let tradeRetryAt=0,demoTradeRetryAt=0;
+const equalSecret=async(a,b)=>{if(typeof a!=='string'||typeof b!=='string'||a.length>256||b.length>256)return false;const enc=new TextEncoder();const [x,y]=await Promise.all([a,b].map(s=>crypto.subtle.digest('SHA-256',enc.encode(s))));const aa=new Uint8Array(x),bb=new Uint8Array(y);let diff=0;for(let i=0;i<aa.length;i++)diff|=aa[i]^bb[i];return diff===0;};
+const privateTradeResponse=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store'}});
+export function parsePoolTrades(raw,mint,now=Date.now(),scoped=false){
+ if(!raw||!Array.isArray(raw.data))throw Error('Unexpected trade data.');
+ const rows=[],bad=new Set(),counts=new Map(),diagnostic={signature:0,sender:0,direction:0,amount:0,timestamp:0,anomaly:0,duplicate:0};
+ for(const item of raw.data.slice(0,300)){
+  const a=record(record(item).attributes);
+  const sig=a.tx_hash;
+  if(typeof sig!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(sig)){diagnostic.signature++;continue;}
+  counts.set(sig,(counts.get(sig)||0)+1);
+  const wallet=a.tx_from_address;
+  const from=a.from_token_address,to=a.to_token_address;
+  const completeAddresses=typeof from==='string'&&typeof to==='string'&&validAddress(from)&&validAddress(to);
+  const missingAddresses=(from===undefined||from===null)&&(to===undefined||to===null);
+  const side=completeAddresses?(to===mint&&from!==mint?'buy':from===mint&&to!==mint?'sell':null):scoped&&missingAddresses&&(a.kind==='buy'||a.kind==='sell')?a.kind:null;
+  const qty=side==='buy'?amount(a.to_token_amount):amount(a.from_token_amount);
+  const usd=amount(a.volume_in_usd??a.volume_usd);
+  const time=typeof a.block_timestamp==='string'&&/^\d{4}-\d{2}-\d{2}T/.test(a.block_timestamp)?Date.parse(a.block_timestamp):NaN;
+  const reason=typeof wallet!=='string'||!validAddress(wallet)?'sender':!side?'direction':a.is_anomalous===true?'anomaly':!(qty>0)||!(usd>0)||!Number.isFinite(usd/qty)||!(usd/qty>0)?'amount':!Number.isFinite(time)||time>now+60000||time<now-86400000-60000?'timestamp':null;
+  if(reason){diagnostic[reason]++;bad.add(sig);continue;}
+  rows.push({sig,wallet,side,qty,usd,time});
+ }
+ const trades=rows.filter(t=>!bad.has(t.sig)&&counts.get(t.sig)===1).sort((a,b)=>a.time-b.time);
+ diagnostic.duplicate=rows.length-trades.length;
+ if(raw.data.length&&!trades.length){const e=Error('No usable trade records with sender and direction.');e.diagnostic=diagnostic;e.received=Math.min(raw.data.length,300);throw e;}
+ return {trades,received:Math.min(raw.data.length,300),excluded:Math.min(raw.data.length,300)-trades.length};
+}
+async function poolTrades(request,url,env,ctx){
+ const demo=typeof env?.CG_DEMO_API_KEY==='string'&&env.CG_DEMO_API_KEY.length>0;
+ if(demo){
+  if(typeof env?.WALLET_TRACKER_ACCESS_TOKEN!=='string'||env.WALLET_TRACKER_ACCESS_TOKEN.length<16||env.WALLET_TRACKER_ACCESS_TOKEN.length>256)return privateTradeResponse({error:'Wallet data access is not configured.'},503);
+  if(!await equalSecret(request.headers.get('X-MemeScope-Access'),env.WALLET_TRACKER_ACCESS_TOKEN))return privateTradeResponse({error:'Wallet access code required.'},401);
+ }
+ const pool=url.searchParams.get('pool')||'',mint=url.searchParams.get('mint')||'';
+ if(!validAddress(pool)||!validAddress(mint)||[...url.searchParams.keys()].length!==2)return json({error:'Invalid pool or mint.'},400);
+ const cache=globalThis.caches?.default;
+ const key=new Request(url.origin+'/api/pool-trades?pool='+pool+'&mint='+mint+'&internal='+ (demo?'demo':'keyless'));
+ const cooldownKey=new Request(url.origin+(demo?'/api/pool-trades?internal=demo-cooldown':'/api/new-pools?internal=cooldown'));
+ const stored=await cache?.match(key).catch(()=>undefined);if(stored){try{return demo?privateTradeResponse(await stored.json()):stored;}catch{/* Ignore malformed cache entry */}}
+ let retryAt=demo?demoTradeRetryAt:tradeRetryAt;
+ try{const marker=await(await cache?.match(cooldownKey))?.json();if(marker?.status===429&&Number.isFinite(marker.body?.retryAt))retryAt=Math.max(retryAt,marker.body.retryAt);}catch{}
+ if(retryAt>Date.now())return json({error:'GeckoTerminal rate limit reached.',retryAt},429);
+ let u;
+ const headers={Accept:'application/json',...(demo?{'x-cg-demo-api-key':env.CG_DEMO_API_KEY.trim()}:{})};
+ try{
+  u=await fetch((demo?DEMO_POOL_TRADES:POOL_TRADES)+pool+'/trades?token='+encodeURIComponent(mint),{headers,redirect:'manual',signal:AbortSignal.timeout(10000)});
+ }catch(err){
+  const exception=['TypeError','TimeoutError','AbortError'].includes(err?.name)?err.name:'Other';
+  let ping='not tested';if(demo){try{const r=await fetch('https://api.coingecko.com/api/v3/ping',{headers,redirect:'manual',signal:AbortSignal.timeout(4000)});ping='HTTP '+r.status;}catch(e){ping=['TypeError','TimeoutError','AbortError'].includes(e?.name)?e.name:'Other';}}
+  return privateTradeResponse({error:'Trade provider connection failed.',connection:{stage:'pool fetch',exception,ping}},502);
+ }
+ try{
+  if(u.status===429){retryAt=Date.now()+retryDelaySeconds(u.headers.get('Retry-After'))*1000;if(demo)demoTradeRetryAt=retryAt;else tradeRetryAt=retryAt;const body={error:'GeckoTerminal rate limit reached.',retryAt};if(cache&&ctx)ctx.waitUntil(cache.put(cooldownKey,cacheResponse({status:429,body},Math.ceil((retryAt-Date.now())/1000))).catch(()=>{}));return json(body,429);}
+  if(demo&&(u.status===401||u.status===403))return privateTradeResponse({error:'Demo API access unavailable.'},502);
+  if(!u.ok)return json({error:'Trade provider request failed.',upstreamStatus:u.status},502);
+  let raw;try{raw=await u.json();}catch{return json({error:'Trade provider returned non-JSON data.'},502);}
+  const now=Date.now();let data;try{data=parsePoolTrades(raw,mint,now,true);}catch(err){return json({error:'Trade provider returned no usable records.',received:err.received??null,diagnostic:err.diagnostic??null},502);}
+  const body={source:'GeckoTerminal',pool,mint,fetchedAt:new Date(now).toISOString(),...data};const response=cacheResponse(body,60);
+  if(cache&&ctx){try{ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));}catch{/* Cache failure must not block a valid response */}}return demo?privateTradeResponse(body):response;
+ }catch(err){return privateTradeResponse({error:'Trade provider connection failed.',connection:{stage:'response handling',exception:['TypeError','TimeoutError','AbortError'].includes(err?.name)?err.name:'Other',ping:'not tested'}},502);}
+}
+
 let rugRetryAt=0, rugFailures=0;
 function rugLimited(retryAt) {
  return new Response(JSON.stringify({error:'RugCheck rate limit reached.',upstreamStatus:429,retryAt}),{
@@ -181,8 +247,9 @@ async function rugcheck(url,address,type,ctx){
 export default {
   async fetch(request, _env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname !== '/api/rugcheck' && url.pathname !== '/api/new-pools') return new Response('Not found', { status: 404 });
+    if (url.pathname !== '/api/rugcheck' && url.pathname !== '/api/new-pools' && url.pathname !== '/api/pool-trades') return new Response('Not found', { status: 404 });
     if (request.method !== 'GET') return json({ error: 'Only GET is allowed.' }, 405);
+    if (url.pathname === '/api/pool-trades') return poolTrades(request,url,_env,ctx);
     if (url.pathname === '/api/new-pools') return discovery(request,ctx);
 
     const address = url.searchParams.get('address') || '';
