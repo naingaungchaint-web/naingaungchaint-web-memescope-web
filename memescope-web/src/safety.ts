@@ -100,6 +100,20 @@ export function parseSafety(summary: Obj | null, report: Obj | null, problems: s
   };
 }
 
+// Keep raw SPL integers from JSON source when they exceed Number's exact range.
+// Older engines without reviver context leave unsafe numbers for holders.ts to reject.
+export function parseRugCheckJson(source: string): Obj | null {
+  try {
+    return obj(JSON.parse(source, (key: string, value: unknown, context?: { source?: string }) => {
+      if ((key === 'amount' || key === 'supply' || key === 'creatorBalance') &&
+          typeof value === 'number' && !Number.isSafeInteger(value) && context?.source) return context.source;
+      return value;
+    }));
+  } catch {
+    return null;
+  }
+}
+
 async function get(address: string, type: 'summary' | 'report'): Promise<Obj> {
   let timer: number | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -107,7 +121,7 @@ async function get(address: string, type: 'summary' | 'report'): Promise<Obj> {
   });
   const request = (async () => {
     const res = await fetch(`/api/rugcheck?type=${type}&address=${encodeURIComponent(address)}`);
-    const body = obj(await res.json().catch(() => null));
+    const body = parseRugCheckJson(await res.text());
     if (!res.ok) {
       const status = num(body?.upstreamStatus);
       throw new Error(
@@ -116,7 +130,9 @@ async function get(address: string, type: 'summary' | 'report'): Promise<Obj> {
       );
     }
     if (!body || !(('risks' in body) || ('score' in body))) throw new Error('Unexpected response from RugCheck.');
-    if (typeof body.mint === 'string' && body.mint !== address) throw new Error('RugCheck returned a different token.');
+    if ((type === 'report' || body.mint !== undefined) && body.mint !== address) {
+      throw new Error('Could not match the RugCheck response to this mint.');
+    }
     return body;
   })();
   try {
