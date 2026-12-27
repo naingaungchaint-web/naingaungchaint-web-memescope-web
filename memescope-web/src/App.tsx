@@ -9,6 +9,7 @@ import { Icon } from './icons';
 import { DiscoveryPanel } from './DiscoveryPanel';
 import { RiskPanel } from './RiskPanel';
 import { PaperPanel } from './PaperPanel';
+import { WatchPanel } from './WatchPanel';
 import { ResearchPanel } from './ResearchPanel';
 import { LANGUAGES,normalizeLocale } from './locale';
 
@@ -52,6 +53,7 @@ export default function App() {
       <nav className="section-nav" aria-label={tr("Dashboard sections")}>
         <a href="#overview">{tr("Overview")}</a>
         <a href="#discover">{tr("New pools")}</a>
+        <a href="#watchlist">{tr("Watchlist")}</a>
         <a href="#research">{tr("Research brief")}</a>
         <a href="#paper">{tr("Paper trading")}</a>
         {pair && <a href="#chart">{tr("Chart")}</a>}
@@ -133,8 +135,9 @@ export default function App() {
           {holderPanel}
         </section>
       )}
+      <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
-      <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={mint=>{setInput(mint);t.scan(mint);recheck();}} />
+      <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <footer className="terminal-footer">
         <span>{tr("MemeScope AI V3 · Solana research")}</span>
         <span>{tr("Source-backed data, not guaranteed outcomes or financial advice.")}</span>
