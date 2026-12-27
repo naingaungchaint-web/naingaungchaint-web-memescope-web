@@ -172,3 +172,11 @@ thead th{background:#111e32;color:#a8bdd5}
   .chart-layout .frame iframe{height:390px}
 }
 @media(max-width:390px){.grid{grid-template-columns:minmax(0,1fr)}.scan-hint{font-size:11px}.hero .price{font-size:29px}.chart-layout .frame iframe{height:350px}}
+
+.discovery{display:grid;gap:12px}.discovery>.row{margin:0}.discovery-title{color:var(--fg);font-size:16px;letter-spacing:0;text-transform:none;margin-bottom:3px}
+.discovery-title .icon{color:var(--cyan)}.discovery .note{padding:8px 12px;background:#0b1424;border-radius:5px}
+.discovery-filters label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.discovery-filters select{color:var(--fg);background:var(--bg);border:1px solid var(--line-hi);padding:8px;border-radius:7px;font:12px var(--sans)}
+.discovery table td:first-child{max-width:180px;overflow-wrap:anywhere;white-space:normal}
+.discovery table td button{padding:7px 9px;font-size:12px}
+@media(max-width:600px){.discovery-filters label{flex:1 1 100%;justify-content:space-between}.discovery-filters select{max-width:65%}}

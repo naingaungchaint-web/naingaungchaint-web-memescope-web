@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('../../worker/index.js',import.meta.url),'utf8');
+const source=await readFile(new URL('../worker/index.js',import.meta.url),'utf8');
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 test('rejects oversized base58 address and unsupported method/type before any upstream call',async()=>{
  const base='https://example.test/api/rugcheck';
@@ -16,3 +16,5 @@ test('worker rejects non-JSON upstream',async()=>{
  assert.equal(res.status,502);
  }finally{globalThis.fetch=original;}
 });
+
+test('root and deployed worker entrypoints are synchronized',async()=>{const root=await readFile(new URL('../../worker/index.js',import.meta.url),'utf8');assert.equal(root,source);});
