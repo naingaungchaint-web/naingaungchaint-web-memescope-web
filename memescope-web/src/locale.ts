@@ -3,6 +3,11 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Wallet access code (if configured)": {"my":"Wallet အသုံးပြုခွင့်ကုဒ် (သတ်မှတ်ထားလျှင်)","th":"รหัสเข้าถึงวอลเล็ต (หากตั้งค่าไว้)"},
+  "Only the access code is entered here, never an API key. It is not saved in browser storage.": {"my":"ဤနေရာတွင် အသုံးပြုခွင့်ကုဒ်သာ ထည့်ပါ။ API key မထည့်ပါနှင့်။ Browser မှတ်ဉာဏ်တွင် မသိမ်းပါ။","th":"กรอกเฉพาะรหัสเข้าถึง ห้ามกรอก API key รหัสจะไม่ถูกบันทึกในเบราว์เซอร์"},
+  "Wallet access code required.": {"my":"Wallet အသုံးပြုခွင့်ကုဒ် လိုအပ်ပါသည်။","th":"ต้องใช้รหัสเข้าถึงวอลเล็ต"},
+  "Wallet data access is not configured.": {"my":"Wallet ဒေတာ အသုံးပြုခွင့် မသတ်မှတ်ရသေးပါ။","th":"ยังไม่ได้ตั้งค่าการเข้าถึงข้อมูลวอลเล็ต"},
+  "Demo API access unavailable.": {"my":"Demo API အသုံးပြုခွင့် မရပါ။","th":"ไม่สามารถเข้าถึง Demo API ได้"},
   "Wallet tracker & paper copy": {"my":"Wallet စောင့်ကြည့်ခြင်းနှင့် Copy စမ်းသပ်ခြင်း","th":"ติดตามวอลเล็ตและจำลองการคัดลอก"},
   "Free recent trades from the selected Pump.fun or PumpSwap pool, not wallet-wide history. Matched sample return excludes unobserved trades, transfers and fees; it is not actual wallet profit or a buy signal.": {"my":"ရွေးထားသော Pump.fun/PumpSwap pool မှ လတ်တလော အရောင်းအဝယ်များသာဖြစ်ပြီး wallet တစ်ခုလုံး၏မှတ်တမ်း မဟုတ်ပါ။ ကိုက်ညီသော နမူနာရလဒ်တွင် မမြင်ရသော အရောင်းအဝယ်၊ လွှဲပြောင်းမှုနှင့် အခကြေးငွေ မပါပါ။ ဝယ်ရန် အချက်ပြမှု သို့မဟုတ် wallet ၏ အမှန်တကယ်အမြတ် မဟုတ်ပါ။","th":"ธุรกรรมล่าสุดฟรีจากพูล Pump.fun หรือ PumpSwap ที่เลือก ไม่ใช่ประวัติทั้งวอลเล็ต ผลตอบแทนของตัวอย่างที่จับคู่ไม่รวมธุรกรรมที่ไม่เห็น การโอน และค่าธรรมเนียม ไม่ใช่กำไรจริงหรือสัญญาณซื้อ"},
   "Loading pool trades": {"my":"Pool အရောင်းအဝယ်များ ယူနေသည်","th":"กำลังโหลดธุรกรรมพูล"},
