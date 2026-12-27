@@ -69,17 +69,20 @@ async function loadDiscovery() {
     let result;
     try {
       const upstream = await fetch(NEW_POOLS, {
-        headers: { Accept:'application/json;version=20230203' },
-        redirect:'error',
+        headers: { Accept:'application/json' },
         signal:AbortSignal.timeout(12000),
       });
-      if (!upstream.ok) result = {status:upstream.status===429?429:502,body:{error:upstream.status===429?'GeckoTerminal rate limit reached. Try again in a minute.':'GeckoTerminal request failed.'}};
+      if (!upstream.ok) result = {status:upstream.status===429?429:502,body:{error:upstream.status===429?'GeckoTerminal rate limit reached. Try again in a minute.':'GeckoTerminal request failed.',upstreamStatus:upstream.status}};
       else {
-        const pools = parseNewPools(await upstream.json());
-        result = {status:200,body:{source:'GeckoTerminal',fetchedAt:new Date().toISOString(),pools}};
+        let payload;
+        try { payload = await upstream.json(); } catch { result={status:502,body:{error:'GeckoTerminal returned non-JSON data.'}}; }
+        if (!result) {
+          try { const pools = parseNewPools(payload); result = {status:200,body:{source:'GeckoTerminal',fetchedAt:new Date().toISOString(),pools}}; }
+          catch { result={status:502,body:{error:'GeckoTerminal returned no usable Solana pool records.'}}; }
+        }
       }
-    } catch {
-      result = {status:502,body:{error:'New pool data unavailable.'}};
+    } catch (err) {
+      result = {status:err?.name==='TimeoutError'?504:502,body:{error:err?.name==='TimeoutError'?'GeckoTerminal timed out.':'Could not reach GeckoTerminal.'}};
     }
     discoveryMemo = {...result,until:Date.now()+60000};
     return discoveryMemo;
@@ -116,7 +119,6 @@ export default {
     try {
       const upstream = await fetch(RUGCHECK + address + PATHS[type], {
         headers: { Accept: 'application/json' },
-        redirect: 'error',
         signal: AbortSignal.timeout(12000),
       });
       if (!upstream.ok) {
