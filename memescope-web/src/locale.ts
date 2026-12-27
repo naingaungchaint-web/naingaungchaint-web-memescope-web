@@ -1353,6 +1353,22 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Retry after {time}": {
     "my": "{time} နောက်မှ ပြန်စမ်းပါ။",
     "th": "ลองอีกครั้งหลัง {time}"
+  },
+  "Exit method": {
+    "my": "ထွက်သည့်နည်းလမ်း",
+    "th": "วิธีปิดสถานะ"
+  },
+  "Copied sell": {
+    "my": "Wallet ရောင်းမှုအတိုင်း",
+    "th": "ขายตามวอลเล็ต"
+  },
+  "Manual exit": {
+    "my": "ကိုယ်တိုင်ပိတ်ခြင်း",
+    "th": "ปิดเอง"
+  },
+  "Close virtually uses the current same-pool quote without waiting for a wallet sell.": {
+    "my": "Wallet ရောင်းတာကို မစောင့်ဘဲ တူညီတဲ့ pool ရဲ့ လက်ရှိဈေးနဲ့ စမ်းရောင်းနိုင်ပါတယ်။",
+    "th": "ปิดสถานะจำลองด้วยราคาปัจจุบันของพูลเดิมได้โดยไม่ต้องรอวอลเล็ตขาย"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }

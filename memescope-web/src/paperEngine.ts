@@ -64,11 +64,15 @@ export function paperPerformance(l:Ledger){
 // Neutralize spreadsheet formulas in text from providers, even after leading whitespace.
 const csvText=(v:string)=>'"'+(/^[\s\u0000-\u001f]*[=+\-@]/.test(v)||/^[\t\r\n]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
 const csvDate=(n:number)=>Number.isFinite(n)&&Math.abs(n)<=8640000000000000?new Date(n).toISOString():'';
-export function paperCsv(l:Ledger):string {
- const header='status,position_id,token_symbol,token_mint,pool_address,opened_utc,entry_quote_fetched_utc,entry_quote_usd,entry_fill_usd,quantity,cost_usd,fee_per_side_pct,slippage_per_side_pct,closed_utc,exit_quote_fetched_utc,exit_quote_usd,exit_fill_usd,proceeds_usd,realized_pnl_usd';
- const row=(x:Position,status:'OPEN'|'CLOSED',c?:Closed)=>[
+export interface CopyJournalRecord {id:string;wallet:string;sig:string;side:'buy'|'sell';time:number}
+export function paperCsv(l:Ledger,copyRecords?:readonly CopyJournalRecord[]):string {
+ const header='status,position_id,token_symbol,token_mint,pool_address,opened_utc,entry_quote_fetched_utc,entry_quote_usd,entry_fill_usd,quantity,cost_usd,fee_per_side_pct,slippage_per_side_pct,closed_utc,exit_quote_fetched_utc,exit_quote_usd,exit_fill_usd,proceeds_usd,realized_pnl_usd'+(copyRecords?',source_wallet,source_buy_signature,source_buy_utc,exit_method,source_sell_signature,source_sell_utc':'');
+ const row=(x:Position,status:'OPEN'|'CLOSED',c?:Closed)=>{
+ const buy=copyRecords?.find(r=>r.id===x.id&&r.side==='buy'),sell=copyRecords?.find(r=>r.id===x.id&&r.side==='sell');
+ return [
  status,csvText(x.id),csvText(x.symbol),csvText(x.mint),csvText(x.pair),csvDate(x.openedAt),csvDate(x.quoteAt),x.entryQuote,x.entryFill,x.qty,x.cost,x.fee,x.slip,
- c?csvDate(c.closedAt):'',c?csvDate(c.exitQuoteAt):'',c?.exitQuote??'',c?.exitFill??'',c?.proceeds??'',c?.pnl??''
- ].join(',');
+ c?csvDate(c.closedAt):'',c?csvDate(c.exitQuoteAt):'',c?.exitQuote??'',c?.exitFill??'',c?.proceeds??'',c?.pnl??'',
+ ...(copyRecords?[csvText(buy?.wallet??''),csvText(buy?.sig??''),buy?csvDate(buy.time):'',status==='CLOSED'?(sell?'COPIED_SELL':'MANUAL_EXIT'):'',csvText(sell?.sig??''),sell?csvDate(sell.time):'']:[])
+ ].join(',');};
  return [header,...l.open.map(x=>row(x,'OPEN')),...l.closed.map(x=>row(x,'CLOSED',x))].join('\r\n')+'\r\n';
 }
