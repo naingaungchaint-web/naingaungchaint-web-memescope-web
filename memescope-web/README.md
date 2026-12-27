@@ -1,10 +1,17 @@
-# MemeScope AI V3
+# MemeScope AI V3 — application
 
-Solana token scanner. React, TypeScript and Vite, hosted as a static site on Cloudflare.
+React, TypeScript and Vite application, deployed through Cloudflare Workers.
 
-Market data comes from the DexScreener API through the Worker set in `src/api.ts`.
+See the [repository README](../README.md) for the live demo, data pipeline, features, reproducible tests and portfolio framing.
 
-Cloudflare build settings:
+- Primary frontend: `src/`.
+- Worker routes: `worker/index.js` (root copy must remain synchronized).
+- Market API base: `src/api.ts`.
 
-- Build command: `npm run build`
+Build settings:
+- Install: `npm ci`
+- Tests: `npm test`
+- Build: `npm run build`
 - Deploy command: `npx wrangler deploy`
+
+Use the correct Cloudflare build root and existing service configuration; do not deploy directly to production before preview verification.
