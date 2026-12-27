@@ -199,3 +199,5 @@ html[lang=th] body{font-family:system-ui,"Noto Sans Thai","Leelawadee UI",sans-s
 html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}
 
 .paper-panel{display:flex;flex-direction:column;gap:14px}.paper-inputs{align-items:flex-end;flex-wrap:wrap}.paper-inputs label{display:flex;flex-direction:column;gap:5px;flex:1 1 145px;font-size:13px}.paper-inputs input{max-width:100%;width:100%}.paper-form{padding:12px;border:1px solid var(--line);border-radius:10px}.paper-panel .scroll td{vertical-align:top}.paper-inputs button{min-height:38px}
+
+.research-panel{display:flex;flex-direction:column;gap:14px}.research-panel hr{border:0;border-top:1px solid var(--line);width:100%}
