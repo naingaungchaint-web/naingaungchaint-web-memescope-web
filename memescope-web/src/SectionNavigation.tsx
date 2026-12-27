@@ -23,7 +23,6 @@ export function SectionNavigation({hasPair,hasPairs,hasToken}:{hasPair:boolean;h
  const jump=(id:string)=>{const el=document.getElementById(id);if(!el)return;setActive(id);history.replaceState(null,'','#'+id);el.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
  const current=items.find(x=>x.id===active)??items[0];
  return <nav ref={nav} className="section-nav section-dock" aria-label={tr('Dashboard sections')}>
- <div className="section-current"><span>{tr('Current section')}</span><strong>{tr(current.label)}</strong><label className="section-jump"><span className="sr-only">{tr('Jump to section')}</span><select aria-label={tr('Jump to section')} value={current.id} onChange={e=>jump(e.target.value)}>{items.map(x=><option key={x.id} value={x.id}>{tr(x.label)}</option>)}</select></label></div>
  <div ref={links} className="section-links">{items.map(x=><a key={x.id} href={'#'+x.id} aria-current={x.id===current.id?'location':undefined} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();jump(x.id);}}>{tr(x.label)}</a>)}</div>
  </nav>;
 }
