@@ -6,7 +6,10 @@ export type { Authority, Safety } from './safetyData';
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Obj : null);
 
+let rugRetryAt=0;
+const limitMessage='RugCheck rate limit reached.';
 async function get(address: string, type: 'summary' | 'report', parent: AbortSignal): Promise<Obj> {
+  if(rugRetryAt>Date.now())throw new Error(limitMessage);
   const controller = new AbortController();
   const abort = () => controller.abort(parent.reason);
   parent.addEventListener('abort', abort, {once: true});
@@ -18,8 +21,8 @@ async function get(address: string, type: 'summary' | 'report', parent: AbortSig
     if (controller.signal.aborted) throw controller.signal.reason;
     if (!res.ok) {
       const status = typeof body?.upstreamStatus === 'number' ? body.upstreamStatus : null;
-      throw new Error(status === 429 || res.status === 429 ? 'RugCheck rate limit reached. Try again in a minute.'
-        : `HTTP ${res.status}${status ? ` (RugCheck HTTP ${status})` : ''}`);
+      if(status===429||res.status===429){const when=typeof body?.retryAt==='number'&&Number.isFinite(body.retryAt)&&body.retryAt>Date.now()?body.retryAt:Date.now()+60000;rugRetryAt=Math.max(rugRetryAt,when);throw Error(limitMessage);}
+      throw new Error(`HTTP ${res.status}${status ? ` (RugCheck HTTP ${status})` : ''}`);
     }
     if (!body || !('risks' in body || 'score' in body || 'score_normalised' in body)) throw new Error('Unexpected response from RugCheck.');
     if ('mint' in body && body.mint !== address) throw new Error('RugCheck returned a different or invalid token.');
@@ -59,5 +62,5 @@ export function useSafety(address: string | null, nonce: number) {
   }, [address, key]);
 
   const current = result.key === key;
-  return { loading: !!address && !current, data: current ? result.data : null, error: current ? result.error : '' };
+  return { loading: !!address && !current, data: current ? result.data : null, error: current ? result.error : '', retryAt: rugRetryAt>Date.now()?rugRetryAt:null };
 }
