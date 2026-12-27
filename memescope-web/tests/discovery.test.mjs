@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const s=await readFile(new URL('../../worker/index.js',import.meta.url),'utf8');
+const s=await readFile(new URL('../worker/index.js',import.meta.url),'utf8');
 const {parseNewPools,default:worker}=await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));
 const mint='2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
 const pool='HQoce93WzqivuD65QCUzKJwTAoW1D1HeRWSSwqU4gBfN';

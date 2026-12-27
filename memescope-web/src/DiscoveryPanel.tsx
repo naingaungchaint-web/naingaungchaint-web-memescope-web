@@ -46,8 +46,8 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
     const timer=setTimeout(()=>controller.abort(new DOMException('Pool request timed out.','TimeoutError')),15000);
     try {
       const res=await fetch('/api/new-pools',{signal:controller.signal});
-      const body:unknown=await res.json();
-      if (!res.ok) throw new Error(res.status===429?'Rate limit reached. Wait a minute.':'New pool data is unavailable.');
+      if (!res.ok) throw new Error(res.status===429?'Rate limit reached. Wait a minute.':`New pool data unavailable (HTTP ${res.status}).`);
+      const body:unknown=await res.json().catch(()=>null);
       const parsed=parse(body);
       if (request.current===controller) setResult(parsed);
     } catch(e){
