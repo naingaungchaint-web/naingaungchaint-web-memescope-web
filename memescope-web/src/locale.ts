@@ -1,0 +1,997 @@
+export const LANGUAGES = [{value:'en',label:'English'},{value:'my',label:'မြန်မာ'},{value:'th',label:'ไทย'}] as const;
+export type Locale = typeof LANGUAGES[number]['value'];
+export type Values = Record<string,string|number>;
+export const STORAGE_KEY='memescope.locale.v1';
+export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Language": {
+    "my": "ဘာသာစကား",
+    "th": "ภาษา"
+  },
+  "SOLANA RESEARCH TERMINAL": {
+    "my": "SOLANA သုတေသန Dashboard",
+    "th": "เครื่องมือวิจัย SOLANA"
+  },
+  "Market intelligence · Token safety · Holder analysis": {
+    "my": "ဈေးကွက်အချက်အလက် · Token လုံခြုံမှု · Holder သုံးသပ်ချက်",
+    "th": "ข้อมูลตลาด · ความปลอดภัยของโทเคน · วิเคราะห์ผู้ถือครอง"
+  },
+  "Dashboard sections": {
+    "my": "Dashboard အပိုင်းများ",
+    "th": "ส่วนต่าง ๆ ของแดชบอร์ด"
+  },
+  "Overview": {
+    "my": "ခြုံငုံသုံးသပ်ချက်",
+    "th": "ภาพรวม"
+  },
+  "New pools": {
+    "my": "Pool အသစ်များ",
+    "th": "พูลใหม่"
+  },
+  "Chart": {
+    "my": "ဈေးနှုန်း Chart",
+    "th": "กราฟราคา"
+  },
+  "DEX pairs": {
+    "my": "DEX အရောင်းအဝယ်အတွဲများ",
+    "th": "คู่ซื้อขาย DEX"
+  },
+  "Risk engine": {
+    "my": "စွန့်စားရမှု သုံးသပ်ချက်",
+    "th": "วิเคราะห์ความเสี่ยง"
+  },
+  "Safety": {
+    "my": "လုံခြုံမှု",
+    "th": "ความปลอดภัย"
+  },
+  "Holders": {
+    "my": "ကိုင်ဆောင်သူများ",
+    "th": "ผู้ถือครอง"
+  },
+  "Token scanner": {
+    "my": "Token စစ်ဆေးစနစ်",
+    "th": "เครื่องสแกนโทเคน"
+  },
+  "TOKEN SCANNER": {
+    "my": "TOKEN စစ်ဆေးစနစ်",
+    "th": "สแกนโทเคน"
+  },
+  "Analyze a Solana token": {
+    "my": "Solana Token တစ်ခု သုံးသပ်ရန်",
+    "th": "วิเคราะห์โทเคน Solana"
+  },
+  "Market refreshes every 30s · not tick-by-tick": {
+    "my": "ဈေးကွက်ဒေတာ စက္ကန့် ၃၀ တစ်ကြိမ် ပြန်ယူသည် · တစ်ချက်ချင်း အချိန်နှင့်တစ်ပြေးညီ မဟုတ်ပါ",
+    "th": "อัปเดตข้อมูลตลาดทุก 30 วินาที · ไม่ใช่ข้อมูลทุกการเปลี่ยนแปลงราคา"
+  },
+  "Solana token contract address": {
+    "my": "Solana Token contract address",
+    "th": "ที่อยู่สัญญาโทเคน Solana"
+  },
+  "Paste a Solana token mint address": {
+    "my": "Solana Token mint address ထည့်ပါ",
+    "th": "วางที่อยู่ mint ของโทเคน Solana"
+  },
+  "Scan token": {
+    "my": "Token စစ်ရန်",
+    "th": "สแกนโทเคน"
+  },
+  "Refresh": {
+    "my": "ပြန်ယူရန်",
+    "th": "รีเฟรช"
+  },
+  "Connection diagnostics": {
+    "my": "ချိတ်ဆက်မှု အခြေအနေ",
+    "th": "การวินิจฉัยการเชื่อมต่อ"
+  },
+  "Market overview": {
+    "my": "ဈေးကွက် ခြုံငုံသုံးသပ်ချက်",
+    "th": "ภาพรวมตลาด"
+  },
+  "Loading market data": {
+    "my": "ဈေးကွက်ဒေတာ ယူနေသည်",
+    "th": "กำลังโหลดข้อมูลตลาด"
+  },
+  "Loading DexScreener data through your Worker…": {
+    "my": "DexScreener ဒေတာ ယူနေသည်…",
+    "th": "กำลังโหลดข้อมูล DexScreener…"
+  },
+  "Last successful update": {
+    "my": "နောက်ဆုံး ဒေတာရရှိချိန်",
+    "th": "อัปเดตสำเร็จล่าสุด"
+  },
+  "stale": {
+    "my": "ဒေတာဟောင်း",
+    "th": "ข้อมูลเก่า"
+  },
+  "No data loaded.": {
+    "my": "ဒေတာ မရရှိသေးပါ။",
+    "th": "ยังไม่มีข้อมูล"
+  },
+  "No selected market pair": {
+    "my": "ဈေးကွက်အတွဲ ရွေးမထားပါ",
+    "th": "ยังไม่ได้เลือกคู่ซื้อขาย"
+  },
+  "Fetching available Solana markets…": {
+    "my": "Solana ဈေးကွက်များ ရှာနေသည်…",
+    "th": "กำลังค้นหาตลาด Solana…"
+  },
+  "Scan a mint address or select an available DEX pair below.": {
+    "my": "Mint address စစ်ပါ သို့မဟုတ် အောက်တွင် DEX အတွဲတစ်ခု ရွေးပါ။",
+    "th": "สแกนที่อยู่ mint หรือเลือกคู่ DEX ด้านล่าง"
+  },
+  "DEX pair selection": {
+    "my": "DEX အတွဲ ရွေးရန်",
+    "th": "เลือกคู่ DEX"
+  },
+  "ACTIVE MARKET": {
+    "my": "ရွေးထားသော ဈေးကွက်",
+    "th": "ตลาดที่เลือก"
+  },
+  "DEX trading pair": {
+    "my": "DEX အရောင်းအဝယ်အတွဲ",
+    "th": "คู่ซื้อขาย DEX"
+  },
+  "Choose a pair": {
+    "my": "အတွဲရွေးပါ",
+    "th": "เลือกคู่ซื้อขาย"
+  },
+  "Compare all": {
+    "my": "အားလုံး နှိုင်းယှဉ်ရန်",
+    "th": "เปรียบเทียบทั้งหมด"
+  },
+  "Liquidity and volume": {
+    "my": "Liquidity နှင့် အရောင်းအဝယ်ပမာဏ",
+    "th": "สภาพคล่องและปริมาณซื้อขาย"
+  },
+  "Market activity": {
+    "my": "ဈေးကွက် လှုပ်ရှားမှု",
+    "th": "กิจกรรมตลาด"
+  },
+  "Risk and holders": {
+    "my": "စွန့်စားရမှုနှင့် Holder များ",
+    "th": "ความเสี่ยงและผู้ถือครอง"
+  },
+  "Risk & holder intelligence": {
+    "my": "စွန့်စားရမှုနှင့် ကိုင်ဆောင်သူများ သုံးသပ်ချက်",
+    "th": "วิเคราะห์ความเสี่ยงและผู้ถือครอง"
+  },
+  "MemeScope AI V3 · Solana research": {
+    "my": "MemeScope AI V3 · Solana သုတေသန",
+    "th": "MemeScope AI V3 · วิจัย Solana"
+  },
+  "Source-backed data, not guaranteed outcomes or financial advice.": {
+    "my": "ဒေတာအရင်းအမြစ်ကို အခြေခံပါသည်။ ရလဒ်အာမခံချက် သို့မဟုတ် ရင်းနှီးမြှုပ်နှံမှု အကြံပေးချက် မဟုတ်ပါ။",
+    "th": "อ้างอิงแหล่งข้อมูล ไม่รับประกันผลลัพธ์และไม่ใช่คำแนะนำการลงทุน"
+  },
+  "Open on DexScreener ↗": {
+    "my": "DexScreener တွင် ဖွင့်ရန် ↗",
+    "th": "เปิดใน DexScreener ↗"
+  },
+  "Pair": {
+    "my": "အတွဲ",
+    "th": "คู่ซื้อขาย"
+  },
+  "Token": {
+    "my": "Token",
+    "th": "โทเคน"
+  },
+  "DEX / pair": {
+    "my": "DEX / အတွဲ",
+    "th": "DEX / คู่ซื้อขาย"
+  },
+  "Address": {
+    "my": "လိပ်စာ",
+    "th": "ที่อยู่"
+  },
+  "Price": {
+    "my": "ဈေးနှုန်း",
+    "th": "ราคา"
+  },
+  "Liquidity": {
+    "my": "ငွေဖြစ်လွယ်မှု (Liquidity)",
+    "th": "สภาพคล่อง"
+  },
+  "24h volume": {
+    "my": "၂၄ နာရီ အရောင်းအဝယ်ပမာဏ",
+    "th": "ปริมาณซื้อขาย 24 ชม."
+  },
+  "★ primary": {
+    "my": "★ အဓိက",
+    "th": "★ หลัก"
+  },
+  "Market cap": {
+    "my": "ဈေးကွက်တန်ဖိုး (Market cap)",
+    "th": "มูลค่าตลาด"
+  },
+  "FDV": {
+    "my": "FDV (အပြည့်အဝ ထုတ်ဝေပါက တန်ဖိုး)",
+    "th": "FDV (มูลค่าแบบเจือจางเต็มที่)"
+  },
+  "Liquidity (USD)": {
+    "my": "ငွေဖြစ်လွယ်မှု (USD)",
+    "th": "สภาพคล่อง (USD)"
+  },
+  "price change": {
+    "my": "ဈေးနှုန်း အပြောင်းအလဲ",
+    "th": "การเปลี่ยนแปลงราคา"
+  },
+  "Price chart · embedded from DexScreener for the selected pair": {
+    "my": "ရွေးထားသောအတွဲ၏ DexScreener ဈေးနှုန်း Chart",
+    "th": "กราฟราคาคู่ที่เลือกจาก DexScreener"
+  },
+  "Loading chart from DexScreener…": {
+    "my": "DexScreener Chart ယူနေသည်…",
+    "th": "กำลังโหลดกราฟจาก DexScreener…"
+  },
+  "DexScreener price chart": {
+    "my": "DexScreener ဈေးနှုန်း Chart",
+    "th": "กราฟราคา DexScreener"
+  },
+  "Volume and buy/sell transactions": {
+    "my": "အရောင်းအဝယ်ပမာဏနှင့် အဝယ်/အရောင်း အကြိမ်ရေ",
+    "th": "ปริมาณและธุรกรรมซื้อ/ขาย"
+  },
+  "Window": {
+    "my": "ကာလ",
+    "th": "ช่วงเวลา"
+  },
+  "Volume": {
+    "my": "အရောင်းအဝယ်ပမာဏ",
+    "th": "ปริมาณซื้อขาย"
+  },
+  "Buys": {
+    "my": "အဝယ်",
+    "th": "ซื้อ"
+  },
+  "Sells": {
+    "my": "အရောင်း",
+    "th": "ขาย"
+  },
+  "Buy share": {
+    "my": "အဝယ် အချိုး",
+    "th": "สัดส่วนการซื้อ"
+  },
+  "New Solana pool scanner": {
+    "my": "Solana Pool အသစ် ရှာဖွေစနစ်",
+    "th": "สแกนพูล Solana ใหม่"
+  },
+  "New Solana pools": {
+    "my": "Solana Pool အသစ်များ",
+    "th": "พูล Solana ใหม่"
+  },
+  "Discover newly created trading pools · GeckoTerminal": {
+    "my": "အသစ်ဖန်တီးထားသော Trading Pool များ ရှာရန် · GeckoTerminal",
+    "th": "ค้นหาพูลซื้อขายที่เพิ่งสร้าง · GeckoTerminal"
+  },
+  "Pause scanner": {
+    "my": "ခဏရပ်ရန်",
+    "th": "หยุดสแกนชั่วคราว"
+  },
+  "Start scanner": {
+    "my": "စတင်ရှာရန်",
+    "th": "เริ่มสแกน"
+  },
+  "New pool age is not token launch age. A pool may contain an older token, and the feed does not establish whether a token is a meme coin or safe. No buy signal is implied.": {
+    "my": "Pool အသစ်ဖြစ်သည့်အချိန်သည် Token ထွက်သည့်အချိန် မဟုတ်ပါ။ Token အဟောင်းလည်း ပါနိုင်သည်။ Meme coin ဟုတ်မဟုတ်၊ လုံခြုံမှုရှိမရှိ ဒေတာက အတည်မပြုပါ။ ဝယ်ယူရန် အချက်ပြမှု မဟုတ်ပါ။",
+    "th": "อายุพูลไม่ใช่อายุโทเคน พูลอาจมีโทเคนเก่า และข้อมูลนี้ไม่ได้ยืนยันว่าเป็นมีมคอยน์หรือปลอดภัย ไม่ใช่สัญญาณซื้อ"
+  },
+  "Pool age": {
+    "my": "Pool သက်တမ်း",
+    "th": "อายุพูล"
+  },
+  "All reported": {
+    "my": "ရရှိသမျှ အားလုံး",
+    "th": "ทั้งหมดที่รายงาน"
+  },
+  "5 min": {
+    "my": "၅ မိနစ်",
+    "th": "5 นาที"
+  },
+  "10 min": {
+    "my": "၁၀ မိနစ်",
+    "th": "10 นาที"
+  },
+  "15 min": {
+    "my": "၁၅ မိနစ်",
+    "th": "15 นาที"
+  },
+  "1 hour": {
+    "my": "၁ နာရီ",
+    "th": "1 ชั่วโมง"
+  },
+  "6 hours": {
+    "my": "၆ နာရီ",
+    "th": "6 ชั่วโมง"
+  },
+  "Minimum liquidity": {
+    "my": "အနည်းဆုံး Liquidity",
+    "th": "สภาพคล่องขั้นต่ำ"
+  },
+  "Any / unknown": {
+    "my": "အားလုံး / မသိ",
+    "th": "ทั้งหมด / ไม่ทราบ"
+  },
+  "Refresh pools": {
+    "my": "Pool ဒေတာ ပြန်ယူရန်",
+    "th": "รีเฟรชพูล"
+  },
+  "Loading pools…": {
+    "my": "Pool ဒေတာ ယူနေသည်…",
+    "th": "กำลังโหลดพูล…"
+  },
+  "Provider fetched": {
+    "my": "ဒေတာရရှိချိန်",
+    "th": "ดึงข้อมูลเมื่อ"
+  },
+  "shown": {
+    "my": "ပြသထားသည်",
+    "th": "แสดง"
+  },
+  "Refresh every 60s": {
+    "my": "စက္ကန့် ၆၀ တစ်ကြိမ် ပြန်ယူသည်",
+    "th": "รีเฟรชทุก 60 วินาที"
+  },
+  "Paused": {
+    "my": "ခဏရပ်ထားသည်",
+    "th": "หยุดชั่วคราว"
+  },
+  "Showing last successful results; figures may be stale.": {
+    "my": "နောက်ဆုံး ရရှိခဲ့သည့်ဒေတာကို ပြနေသည်။ ဟောင်းနေနိုင်သည်။",
+    "th": "แสดงผลล่าสุดที่ดึงสำเร็จ ข้อมูลอาจเก่า"
+  },
+  "No pools match the filters.": {
+    "my": "စစ်ထုတ်မှုနှင့် ကိုက်ညီသော Pool မရှိပါ။",
+    "th": "ไม่มีพูลที่ตรงกับตัวกรอง"
+  },
+  "Pool / DEX": {
+    "my": "Pool / DEX",
+    "th": "พูล / DEX"
+  },
+  "5m change": {
+    "my": "၅ မိနစ် အပြောင်းအလဲ",
+    "th": "เปลี่ยนแปลง 5 นาที"
+  },
+  "5m volume": {
+    "my": "၅ မိနစ် အရောင်းအဝယ်ပမာဏ",
+    "th": "ปริมาณ 5 นาที"
+  },
+  "5m buys / sells": {
+    "my": "၅ မိနစ် အဝယ် / အရောင်း",
+    "th": "ซื้อ / ขาย 5 นาที"
+  },
+  "Research": {
+    "my": "သုံးသပ်ရန်",
+    "th": "วิเคราะห์"
+  },
+  "Analyze token": {
+    "my": "Token သုံးသပ်ရန်",
+    "th": "วิเคราะห์โทเคน"
+  },
+  "Evidence-based risk engine": {
+    "my": "ဒေတာအခြေခံ စွန့်စားရမှု သုံးသပ်စနစ်",
+    "th": "วิเคราะห์ความเสี่ยงจากหลักฐาน"
+  },
+  "Refresh risk inputs": {
+    "my": "Risk ဒေတာ ပြန်ယူရန်",
+    "th": "รีเฟรชข้อมูลความเสี่ยง"
+  },
+  "RESEARCH SUMMARY · NOT A PROBABILITY": {
+    "my": "သုံးသပ်ချက် အကျဉ်း · ဖြစ်နိုင်ခြေရာခိုင်နှုန်း မဟုတ်ပါ",
+    "th": "สรุปการวิเคราะห์ · ไม่ใช่ค่าความน่าจะเป็น"
+  },
+  "High-risk flags": {
+    "my": "အန္တရာယ်မြင့် သတိပေးချက်များ",
+    "th": "พบสัญญาณความเสี่ยงสูง"
+  },
+  "Caution flags": {
+    "my": "သတိထားရန် အချက်များ",
+    "th": "พบสัญญาณที่ควรระวัง"
+  },
+  "Insufficient data": {
+    "my": "ဒေတာ မလုံလောက်ပါ",
+    "th": "ข้อมูลไม่เพียงพอ"
+  },
+  "No modeled flags": {
+    "my": "သတ်မှတ်ထားသော Risk မတွေ့ပါ",
+    "th": "ไม่พบสัญญาณตามเกณฑ์"
+  },
+  "Rule-based analysis. No modeled flag does not mean safe, and no buy or sell recommendation is implied.": {
+    "my": "သတ်မှတ်ချက်များကို အခြေခံသုံးသပ်သည်။ Risk မတွေ့ခြင်းသည် လုံခြုံသည်ဟု မဆိုလိုပါ။ ဝယ်ရန်/ရောင်းရန် အကြံပြုချက် မဟုတ်ပါ။",
+    "th": "วิเคราะห์ตามกฎ ไม่พบสัญญาณไม่ได้แปลว่าปลอดภัย และไม่ใช่คำแนะนำซื้อหรือขาย"
+  },
+  "EVIDENCE COVERAGE": {
+    "my": "စစ်ဆေးနိုင်သော ဒေတာ အတိုင်းအတာ",
+    "th": "ความครอบคลุมของหลักฐาน"
+  },
+  "categories assessable": {
+    "my": "အမျိုးအစား စစ်ဆေးနိုင်သည်",
+    "th": "หมวดที่ประเมินได้"
+  },
+  "Market fetched": {
+    "my": "Market ဒေတာရရှိချိန်",
+    "th": "ดึงข้อมูลตลาด"
+  },
+  "Safety fetched": {
+    "my": "Safety ဒေတာရရှိချိန်",
+    "th": "ดึงข้อมูลความปลอดภัย"
+  },
+  "Not fetched": {
+    "my": "မရယူရသေးပါ",
+    "th": "ยังไม่ได้ดึงข้อมูล"
+  },
+  "ago": {
+    "my": "လွန်ခဲ့သော",
+    "th": "ที่ผ่านมา"
+  },
+  "Data gaps – review before decisions": {
+    "my": "မပြည့်စုံသောဒေတာ – မဆုံးဖြတ်မီ ပြန်စစ်ပါ",
+    "th": "ข้อมูลที่ขาด – ตรวจสอบก่อนตัดสินใจ"
+  },
+  "High flag": {
+    "my": "အန္တရာယ်မြင့်",
+    "th": "ความเสี่ยงสูง"
+  },
+  "Caution": {
+    "my": "သတိထားရန်",
+    "th": "ควรระวัง"
+  },
+  "No modeled flag": {
+    "my": "သတ်မှတ်ထားသော Risk မတွေ့",
+    "th": "ไม่พบสัญญาณตามเกณฑ์"
+  },
+  "Unknown": {
+    "my": "မသိရသေး",
+    "th": "ไม่ทราบ"
+  },
+  "Token authorities": {
+    "my": "Token ထိန်းချုပ်ခွင့်များ",
+    "th": "สิทธิ์ควบคุมโทเคน"
+  },
+  "Holder concentration": {
+    "my": "Holder စုစည်းမှု",
+    "th": "ความกระจุกตัวของผู้ถือ"
+  },
+  "Creator holdings": {
+    "my": "ဖန်တီးသူ ကိုင်ထားသည့်ပမာဏ",
+    "th": "สัดส่วนที่ผู้สร้างถือครอง"
+  },
+  "Liquidity and pool lock": {
+    "my": "Liquidity နှင့် Pool lock",
+    "th": "สภาพคล่องและการล็อกพูล"
+  },
+  "RugCheck flags": {
+    "my": "RugCheck သတိပေးချက်များ",
+    "th": "สัญญาณจาก RugCheck"
+  },
+  "Trading activity / volatility": {
+    "my": "အရောင်းအဝယ်လှုပ်ရှားမှု / ဈေးအတက်အကျ",
+    "th": "กิจกรรมซื้อขาย / ความผันผวน"
+  },
+  "Market feed missing or stale; refresh before using market evidence.": {
+    "my": "Market ဒေတာ မရသေး သို့မဟုတ် ဟောင်းနေသည်။ အသုံးမပြုမီ ပြန်ယူပါ။",
+    "th": "ข้อมูลตลาดขาดหายหรือเก่า โปรดรีเฟรชก่อนใช้"
+  },
+  "Safety report missing, refreshing or older than 5 minutes.": {
+    "my": "Safety report မရသေး၊ ပြန်ယူနေသည် သို့မဟုတ် ၅ မိနစ်ကျော် ဟောင်းနေသည်။",
+    "th": "รายงานความปลอดภัยขาดหาย กำลังอัปเดต หรือเก่ากว่า 5 นาที"
+  },
+  "Safety provider reported missing or invalid fields.": {
+    "my": "Safety ဒေတာအချို့ ပျောက်ဆုံးနေသည် သို့မဟုတ် မမှန်ကန်ပါ။",
+    "th": "ผู้ให้ข้อมูลความปลอดภัยรายงานว่าบางฟิลด์ขาดหายหรือไม่ถูกต้อง"
+  },
+  "Holder report has data-quality notices.": {
+    "my": "Holder ဒေတာအရည်အသွေး သတိပေးချက်များ ရှိသည်။",
+    "th": "รายงานผู้ถือมีข้อสังเกตด้านคุณภาพข้อมูล"
+  },
+  "One or more categories have insufficient evidence.": {
+    "my": "အမျိုးအစား တစ်ခု သို့မဟုတ် ထို့ထက်ပို၍ ဒေတာ မလုံလောက်ပါ။",
+    "th": "หนึ่งหมวดหรือมากกว่ามีหลักฐานไม่เพียงพอ"
+  },
+  "Revoked authorities alone do not establish token safety.": {
+    "my": "ထိန်းချုပ်ခွင့်များ ပိတ်ထားခြင်းတစ်ခုတည်းဖြင့် Token လုံခြုံသည်ဟု မဆိုနိုင်ပါ။",
+    "th": "การยกเลิกสิทธิ์เพียงอย่างเดียวไม่ยืนยันความปลอดภัยของโทเคน"
+  },
+  "Uses reported largest token accounts, not a complete wallet census; known pool/curve/burn exclusions may be incomplete.": {
+    "my": "အစီရင်ခံထားသော အကြီးဆုံး Token account များကိုသာ သုံးသည်၊ Wallet အားလုံး မဟုတ်ပါ။ Pool/curve/burn ခွဲထုတ်မှုလည်း မပြည့်စုံနိုင်ပါ။",
+    "th": "ใช้บัญชีโทเคนรายใหญ่ที่รายงาน ไม่ใช่สำมะโนกระเป๋าทั้งหมด การแยกพูล/curve/burn อาจไม่ครบ"
+  },
+  "Provider attribution is not independently verified; linked or undisclosed wallets are not included.": {
+    "my": "ဖန်တီးသူအဖြစ် သတ်မှတ်မှုကို သီးခြားအတည်မပြုထားပါ။ ဆက်နွဲသော သို့မဟုတ် မဖော်ပြထားသော Wallet မပါဝင်ပါ။",
+    "th": "ยังไม่ได้ยืนยันการระบุเจ้าของโดยอิสระ ไม่รวมกระเป๋าที่เชื่อมโยงหรือไม่เปิดเผย"
+  },
+  "Liquidity and LP lock do not guarantee exit price, liquidity retention, or absence of manipulation. LP burn is not separately reported.": {
+    "my": "Liquidity နှင့် LP lock က ရောင်းထွက်နိုင်မည့်ဈေး၊ Liquidity မလျော့ခြင်း သို့မဟုတ် ဈေးကွက်မလှည့်စားခြင်းကို အာမမခံပါ။ LP burn ကို သီးခြားမဖော်ပြပါ။",
+    "th": "สภาพคล่องและการล็อก LP ไม่รับประกันราคาออก การคงสภาพคล่อง หรือการไม่มีการปั่นราคา ไม่รายงานการ burn LP แยกต่างหาก"
+  },
+  "An absent flag is not a guarantee against a rug pull.": {
+    "my": "သတိပေးချက် မရှိခြင်းက Rug pull မဖြစ်နိုင်ကြောင်း အာမခံချက် မဟုတ်ပါ။",
+    "th": "การไม่มีสัญญาณเตือนไม่รับประกันว่าจะไม่เกิด rug pull"
+  },
+  "Unusual price/transaction activity is a screening flag, not proof of wash trading or manipulation. Fewer than 20 trades is insufficient for imbalance.": {
+    "my": "ပုံမှန်မဟုတ်သော ဈေးနှုန်း/အရောင်းအဝယ်က စစ်ဆေးရန်အချက် ဖြစ်သည်။ Wash trading သို့မဟုတ် လှည့်စားမှု သက်သေ မဟုတ်ပါ။ အရောင်းအဝယ် ၂၀ အောက်ဆို အချိုးမညီမှု စစ်ရန် ဒေတာမလုံလောက်ပါ။",
+    "th": "ราคา/ธุรกรรมผิดปกติเป็นสัญญาณคัดกรอง ไม่ใช่หลักฐานการซื้อขายลวงหรือปั่นราคา หากน้อยกว่า 20 ธุรกรรม จะประเมินความไม่สมดุลไม่ได้"
+  },
+  "RugCheck · latest fetched report": {
+    "my": "RugCheck · နောက်ဆုံး ရရှိထားသည့် report",
+    "th": "RugCheck · รายงานล่าสุดที่ดึงมา"
+  },
+  "DexScreener · selected pair": {
+    "my": "DexScreener · ရွေးထားသည့်အတွဲ",
+    "th": "DexScreener · คู่ที่เลือก"
+  },
+  "DexScreener + RugCheck matched pool": {
+    "my": "DexScreener + RugCheck ကိုက်ညီသော Pool",
+    "th": "พูลที่ตรงกันจาก DexScreener + RugCheck"
+  },
+  "Mint:": {
+    "my": "Mint ခွင့်:",
+    "th": "สิทธิ์ mint:"
+  },
+  "freeze:": {
+    "my": "freeze ခွင့်:",
+    "th": "สิทธิ์ freeze:"
+  },
+  "revoked": {
+    "my": "ပိတ်ထား",
+    "th": "ยกเลิกแล้ว"
+  },
+  "enabled": {
+    "my": "ဖွင့်ထား",
+    "th": "เปิดใช้งาน"
+  },
+  "unknown": {
+    "my": "မသိရသေး",
+    "th": "ไม่ทราบ"
+  },
+  "Top 10 excluding known pools/burn:": {
+    "my": "သိထားသော pool/burn မပါ ထိပ်ဆုံး ၁၀:",
+    "th": "10 อันดับแรก ไม่รวมพูล/burn ที่ทราบ:"
+  },
+  "largest reported non-pool wallet:": {
+    "my": "အစီရင်ခံထားသည့် အကြီးဆုံး non-pool Wallet:",
+    "th": "กระเป๋ารายใหญ่สุดที่ไม่ใช่พูล:"
+  },
+  "RugCheck creator share:": {
+    "my": "RugCheck ဖန်တီးသူ ကိုင်ထားသည့်အချိုး:",
+    "th": "สัดส่วนผู้สร้างตาม RugCheck:"
+  },
+  "Creator evidence not available.": {
+    "my": "ဖန်တီးသူ ဒေတာမရရှိပါ။",
+    "th": "ไม่มีหลักฐานผู้สร้าง"
+  },
+  "As reported by RugCheck; wallet ownership not independently verified": {
+    "my": "RugCheck အစီရင်ခံချက်အရသာ ဖြစ်ပြီး Wallet ပိုင်ဆိုင်မှု သီးခြားအတည်မပြုပါ",
+    "th": "ตามที่ RugCheck รายงาน ยังไม่ได้ยืนยันเจ้าของกระเป๋าโดยอิสระ"
+  },
+  "Pair liquidity:": {
+    "my": "အတွဲ Liquidity:",
+    "th": "สภาพคล่องคู่:"
+  },
+  "selected-pool LP locked:": {
+    "my": "ရွေးထားသော Pool LP lock:",
+    "th": "LP ที่ล็อกในพูลที่เลือก:"
+  },
+  "Rugged flag:": {
+    "my": "Rugged အချက်ပြမှု:",
+    "th": "สัญญาณ rug:"
+  },
+  "Not flagged": {
+    "my": "မဖော်ပြထား",
+    "th": "ไม่พบสัญญาณ"
+  },
+  "Yes": {
+    "my": "ရှိသည်",
+    "th": "ใช่"
+  },
+  "reported risk items.": {
+    "my": "အစီရင်ခံထားသည့် Risk အချက်များ။",
+    "th": "รายการความเสี่ยงที่รายงาน"
+  },
+  "1h price change:": {
+    "my": "၁ နာရီ ဈေးနှုန်းအပြောင်းအလဲ:",
+    "th": "เปลี่ยนแปลงราคา 1 ชม.:"
+  },
+  "5m transactions:": {
+    "my": "၅ မိနစ် အရောင်းအဝယ်အကြိမ်:",
+    "th": "ธุรกรรม 5 นาที:"
+  },
+  "dominant side:": {
+    "my": "ပိုများသောဘက် အချိုး:",
+    "th": "สัดส่วนฝั่งที่มากกว่า:"
+  },
+  "Screening methodology and limits": {
+    "my": "စစ်ဆေးသည့်နည်းလမ်းနှင့် အကန့်အသတ်",
+    "th": "วิธีคัดกรองและข้อจำกัด"
+  },
+  "Overall flag = highest observed category flag, not a weighted score. Missing and stale inputs are reported separately. Holder concentration uses the existing RugCheck-based documented thresholds.": {
+    "my": "စုစုပေါင်း Risk = တွေ့ရှိသည့် အမြင့်ဆုံးအမျိုးအစား။ Weighted score မဟုတ်ပါ။ မရရှိသေး/ဟောင်းနေသောဒေတာကို သီးခြားပြသည်။ Holder စုစည်းမှုကို RugCheck အခြေခံ မှတ်တမ်းတင်ထားသည့် သတ်မှတ်ချက်များဖြင့် စစ်သည်။",
+    "th": "ผลรวม = สัญญาณระดับสูงสุดที่พบ ไม่ใช่คะแนนถ่วงน้ำหนัก แยกแสดงข้อมูลขาดหายและข้อมูลเก่า ความกระจุกตัวของผู้ถือใช้เกณฑ์ที่บันทึกไว้จาก RugCheck"
+  },
+  "Holder analysis · RugCheck": {
+    "my": "ကိုင်ဆောင်သူများ သုံးသပ်ချက် · RugCheck",
+    "th": "วิเคราะห์ผู้ถือครอง · RugCheck"
+  },
+  "Reload holders": {
+    "my": "Holder ဒေတာ ပြန်ယူရန်",
+    "th": "โหลดผู้ถือครองใหม่"
+  },
+  "Loading holder data…": {
+    "my": "Holder ဒေတာ ယူနေသည်…",
+    "th": "กำลังโหลดข้อมูลผู้ถือครอง…"
+  },
+  "Holder data unavailable.": {
+    "my": "Holder ဒေတာ မရရှိပါ။",
+    "th": "ไม่มีข้อมูลผู้ถือครอง"
+  },
+  "The full RugCheck report did not load.": {
+    "my": "RugCheck report အပြည့်အစုံ မရရှိပါ။",
+    "th": "โหลดรายงาน RugCheck ฉบับเต็มไม่ได้"
+  },
+  "Total holders": {
+    "my": "Holder စုစုပေါင်း",
+    "th": "จำนวนผู้ถือทั้งหมด"
+  },
+  "Top 10, including pools": {
+    "my": "Pool ပါ ထိပ်ဆုံး ၁၀",
+    "th": "10 อันดับแรก รวมพูล"
+  },
+  "Top 10, excluding known pools/burn": {
+    "my": "Pool/burn မပါ ထိပ်ဆုံး ၁၀",
+    "th": "10 อันดับแรก ไม่รวมพูล/burn ที่ทราบ"
+  },
+  "Top 20, including pools": {
+    "my": "Pool ပါ ထိပ်ဆုံး ၂၀",
+    "th": "20 อันดับแรก รวมพูล"
+  },
+  "Top 20, excluding known pools/burn": {
+    "my": "Pool/burn မပါ ထိပ်ဆုံး ၂၀",
+    "th": "20 อันดับแรก ไม่รวมพูล/burn ที่ทราบ"
+  },
+  "Largest reported non-pool wallet": {
+    "my": "အကြီးဆုံး non-pool Wallet",
+    "th": "กระเป๋ารายใหญ่สุดที่ไม่ใช่พูล"
+  },
+  "Whale dominance": {
+    "my": "Whale ကိုင်ဆောင်မှု အားသာချက်",
+    "th": "การครองสัดส่วนของรายใหญ่"
+  },
+  "High": {
+    "my": "မြင့်",
+    "th": "สูง"
+  },
+  "Moderate": {
+    "my": "အလယ်အလတ်",
+    "th": "ปานกลาง"
+  },
+  "Lower": {
+    "my": "နိမ့်",
+    "th": "ต่ำกว่า"
+  },
+  "Bonding curve holdings": {
+    "my": "Bonding curve တွင်ရှိသောပမာဏ",
+    "th": "สัดส่วนใน bonding curve"
+  },
+  "Linked insiders (estimate)": {
+    "my": "ဆက်နွဲသူများ (ခန့်မှန်း)",
+    "th": "ผู้เกี่ยวข้องภายใน (ประมาณการ)"
+  },
+  "RugCheck's estimated linked insider count. It is not confirmed wrongdoing.": {
+    "my": "RugCheck ၏ ဆက်နွဲသူ ခန့်မှန်းအရေအတွက်။ အမှားလုပ်ထားကြောင်း သက်သေ မဟုတ်ပါ။",
+    "th": "จำนวนผู้เกี่ยวข้องภายในที่ RugCheck ประมาณการ ไม่ใช่การยืนยันการกระทำผิด"
+  },
+  "Top 20 reported holders, pools included": {
+    "my": "အစီရင်ခံထားသော ထိပ်ဆုံး Holder ၂၀ (Pool ပါ)",
+    "th": "ผู้ถือที่รายงาน 20 อันดับแรก รวมพูล"
+  },
+  "RugCheck did not return a usable holder list.": {
+    "my": "RugCheck က အသုံးပြုနိုင်သော Holder စာရင်း မပေးပါ။",
+    "th": "RugCheck ไม่ได้ส่งรายชื่อผู้ถือที่ใช้ได้"
+  },
+  "RugCheck returned no holders.": {
+    "my": "RugCheck က Holder မဖော်ပြပါ။",
+    "th": "RugCheck ไม่ได้รายงานผู้ถือ"
+  },
+  "Wallet": {
+    "my": "Wallet",
+    "th": "กระเป๋า"
+  },
+  "Share": {
+    "my": "အချိုး",
+    "th": "สัดส่วน"
+  },
+  "Type": {
+    "my": "အမျိုးအစား",
+    "th": "ประเภท"
+  },
+  "Pool": {
+    "my": "Pool",
+    "th": "พูล"
+  },
+  "Data quality:": {
+    "my": "ဒေတာအရည်အသွေး:",
+    "th": "คุณภาพข้อมูล:"
+  },
+  "Not verified": {
+    "my": "အတည်မပြုရသေး",
+    "th": "ยังไม่ยืนยัน"
+  },
+  "RugCheck data conflicts": {
+    "my": "RugCheck ဒေတာ ကွဲလွဲမှုရှိ",
+    "th": "ข้อมูล RugCheck ขัดแย้งกัน"
+  },
+  "Address derived from the mint": {
+    "my": "Mint မှ ဆင်းသက်လာသော Address",
+    "th": "ที่อยู่ที่คำนวณจาก mint"
+  },
+  "Balance not reported": {
+    "my": "လက်ကျန် မဖော်ပြပါ",
+    "th": "ไม่ได้รายงานยอดคงเหลือ"
+  },
+  "Token safety · RugCheck": {
+    "my": "Token လုံခြုံမှု · RugCheck",
+    "th": "ความปลอดภัยโทเคน · RugCheck"
+  },
+  "Check again": {
+    "my": "ထပ်စစ်ရန်",
+    "th": "ตรวจสอบอีกครั้ง"
+  },
+  "Loading RugCheck report…": {
+    "my": "RugCheck report ယူနေသည်…",
+    "th": "กำลังโหลดรายงาน RugCheck…"
+  },
+  "Safety data unavailable:": {
+    "my": "Safety ဒေတာမရရှိပါ:",
+    "th": "ไม่มีข้อมูลความปลอดภัย:"
+  },
+  "This says nothing about whether the token is safe.": {
+    "my": "ယင်းက Token လုံခြုံသည်/မလုံခြုံသည်ကို မဖော်ပြပါ။",
+    "th": "สิ่งนี้ไม่ได้บอกว่าโทเคนปลอดภัยหรือไม่"
+  },
+  "Risk level": {
+    "my": "Risk အဆင့်",
+    "th": "ระดับความเสี่ยง"
+  },
+  "Risk score (higher is riskier)": {
+    "my": "Risk score (မြင့်လေ အန္တရာယ်များလေ)",
+    "th": "คะแนนความเสี่ยง (ยิ่งสูงยิ่งเสี่ยง)"
+  },
+  "Mint authority": {
+    "my": "Token ထပ်ထုတ်ခွင့် (Mint)",
+    "th": "สิทธิ์สร้างโทเคน (Mint)"
+  },
+  "Freeze authority": {
+    "my": "Token account ကို Freeze လုပ်ခွင့်",
+    "th": "สิทธิ์อายัด (Freeze)"
+  },
+  "LP locked (RugCheck summary)": {
+    "my": "LP lock (RugCheck အကျဉ်း)",
+    "th": "LP ที่ล็อก (สรุป RugCheck)"
+  },
+  "Market liquidity (RugCheck)": {
+    "my": "ဈေးကွက် Liquidity (RugCheck)",
+    "th": "สภาพคล่องตลาด (RugCheck)"
+  },
+  "Verification": {
+    "my": "အတည်ပြုမှု",
+    "th": "การยืนยัน"
+  },
+  "Token supply (RugCheck)": {
+    "my": "Token Supply (RugCheck)",
+    "th": "อุปทานโทเคน (RugCheck)"
+  },
+  "LP burned separately": {
+    "my": "LP burn သီးခြား",
+    "th": "การ burn LP แยกต่างหาก"
+  },
+  "Not reported": {
+    "my": "မဖော်ပြပါ",
+    "th": "ไม่ได้รายงาน"
+  },
+  "Rugged flag": {
+    "my": "Rugged အချက်ပြမှု",
+    "th": "สัญญาณ rug"
+  },
+  "RugCheck metadata:": {
+    "my": "RugCheck Metadata:",
+    "th": "ข้อมูลเมตา RugCheck:"
+  },
+  "Unknown name": {
+    "my": "အမည်မသိ",
+    "th": "ไม่ทราบชื่อ"
+  },
+  "Warnings": {
+    "my": "သတိပေးချက်များ",
+    "th": "คำเตือน"
+  },
+  "Unknown. RugCheck did not return a usable risk list.": {
+    "my": "မသိရသေးပါ။ RugCheck က အသုံးဝင်သော Risk စာရင်း မပေးပါ။",
+    "th": "ไม่ทราบ RugCheck ไม่ได้ส่งรายการความเสี่ยงที่ใช้ได้"
+  },
+  "RugCheck listed no risk items. That does not prove the token is safe.": {
+    "my": "RugCheck တွင် Risk မဖော်ပြပါ။ Token လုံခြုံကြောင်း သက်သေ မဟုတ်ပါ။",
+    "th": "RugCheck ไม่ได้รายงานรายการความเสี่ยง ไม่ได้พิสูจน์ว่าโทเคนปลอดภัย"
+  },
+  "Liquidity pools": {
+    "my": "Liquidity Pool များ",
+    "th": "พูลสภาพคล่อง"
+  },
+  "RugCheck listed no pools.": {
+    "my": "RugCheck က Pool မဖော်ပြပါ။",
+    "th": "RugCheck ไม่ได้รายงานพูล"
+  },
+  "Pool data unavailable.": {
+    "my": "Pool ဒေတာ မရရှိပါ။",
+    "th": "ไม่มีข้อมูลพูล"
+  },
+  "LP locked": {
+    "my": "LP lock",
+    "th": "LP ที่ล็อก"
+  },
+  "Locked value": {
+    "my": "Lock လုပ်ထားသည့်တန်ဖိုး",
+    "th": "มูลค่าที่ล็อก"
+  },
+  "selected": {
+    "my": "ရွေးထားသည်",
+    "th": "ที่เลือก"
+  },
+  "Revoked": {
+    "my": "ပိတ်ထား",
+    "th": "ยกเลิกแล้ว"
+  },
+  "Enabled": {
+    "my": "ဖွင့်ထား",
+    "th": "เปิดใช้งาน"
+  },
+  "Provider details (original language)": {
+    "my": "ဒေတာအရင်းအမြစ် ဖော်ပြချက် (မူရင်းဘာသာ)",
+    "th": "รายละเอียดผู้ให้ข้อมูล (ภาษาต้นฉบับ)"
+  },
+  "N/A": {
+    "my": "ဒေတာမရရှိ",
+    "th": "ไม่มีข้อมูล"
+  },
+  "That is not a valid Solana address. It should be 32 to 44 base58 characters.": {
+    "my": "Solana address မမှန်ကန်ပါ။ base58 စာလုံး ၃၂ မှ ၄၄ လုံးဖြစ်ရမည်။",
+    "th": "ที่อยู่ Solana ไม่ถูกต้อง ต้องมีอักขระ base58 32–44 ตัว"
+  },
+  "No Solana pairs found with this token as the base token. Check the address, or the token may not be trading yet.": {
+    "my": "ဤ Token ကို base token အဖြစ်ထားသော Solana အတွဲ မတွေ့ပါ။ လိပ်စာစစ်ပါ သို့မဟုတ် Token အရောင်းအဝယ် မစတင်သေးနိုင်ပါ။",
+    "th": "ไม่พบคู่ Solana ที่มีโทเคนนี้เป็นโทเคนฐาน ตรวจสอบที่อยู่หรือโทเคนอาจยังไม่เปิดซื้อขาย"
+  },
+  "The pair you were viewing is no longer returned. Showing the primary pair.": {
+    "my": "ကြည့်နေသော အတွဲ မရရှိတော့ပါ။ အဓိကအတွဲကို ပြထားသည်။",
+    "th": "ไม่พบคู่ที่คุณกำลังดูแล้ว กำลังแสดงคู่หลัก"
+  },
+  "GeckoTerminal rate limit reached. Try again in a minute.": {
+    "my": "GeckoTerminal API ကန့်သတ်ချက် ပြည့်နေသည်။ တစ်မိနစ်ကြာမှ ပြန်စမ်းပါ။",
+    "th": "GeckoTerminal ถึงขีดจำกัด API แล้ว ลองอีกครั้งในหนึ่งนาที"
+  },
+  "{count} pair(s) excluded because this token is not the base token.": {
+    "my": "ဤ Token သည် base token မဟုတ်သည့် အတွဲ {count} ခုကို ဖယ်ထားသည်။",
+    "th": "ไม่รวม {count} คู่ เพราะโทเคนนี้ไม่ใช่โทเคนฐาน"
+  },
+  "DEX pairs from DexScreener ({count}) · select a row to switch": {
+    "my": "DexScreener မှ DEX အတွဲများ ({count}) · အတွဲပြောင်းရန် တစ်ကြောင်းရွေးပါ",
+    "th": "คู่ DEX จาก DexScreener ({count}) · เลือกแถวเพื่อสลับคู่"
+  },
+  "Compare all {count} DEX pairs": {
+    "my": "DEX အတွဲ {count} ခု အားလုံး နှိုင်းယှဉ်ရန်",
+    "th": "เปรียบเทียบคู่ DEX ทั้ง {count} คู่"
+  },
+  "{n} of {total} categories assessable": {
+    "my": "အမျိုးအစား {total} ခုအနက် {n} ခု စစ်ဆေးနိုင်သည်",
+    "th": "ประเมินได้ {n} จาก {total} หมวด"
+  },
+  "{n}s ago": {
+    "my": "လွန်ခဲ့သော {n} စက္ကန့်",
+    "th": "{n} วินาทีที่แล้ว"
+  },
+  "{n}m ago": {
+    "my": "လွန်ခဲ့သော {n} မိနစ်",
+    "th": "{n} นาทีที่แล้ว"
+  },
+  "Illustrative screening thresholds (not validated predictions): pair liquidity below {high} high, below {caution} caution; selected pool LP lock below {lock}% caution; creator share at least {creatorHigh}% high or {creatorCaution}% caution; 1h absolute change at least {volatility}% or one side at least {side}% across at least {trades} 5m transactions caution. Market data age above 90s or safety fetch age above 5 minutes is stale. No historical validation, slippage estimate, ownership proof or probability of profit.": {
+    "my": "စစ်ဆေးသတ်မှတ်ချက်များ (အတည်ပြုထားသည့် ခန့်မှန်းချက် မဟုတ်ပါ): အတွဲ Liquidity {high} အောက်ဆို Risk မြင့်၊ {caution} အောက်ဆို သတိထားရန်။ ရွေးထားသော Pool LP lock {lock}% အောက်ဆို သတိထားရန်။ ဖန်တီးသူ ပိုင်ဆိုင်မှု {creatorHigh}% နှင့်အထက်ဆို Risk မြင့်၊ {creatorCaution}% နှင့်အထက်ဆို သတိထားရန်။ ၁ နာရီ ဈေးနှုန်းပြောင်းလဲမှု {volatility}% နှင့်အထက်၊ သို့မဟုတ် ၅ မိနစ် အရောင်းအဝယ် အနည်းဆုံး {trades} ကြိမ်တွင် တစ်ဘက်က {side}% နှင့်အထက်ဆို သတိထားရန်။ Market ဒေတာ ၉၀ စက္ကန့် သို့မဟုတ် Safety ဒေတာ ၅ မိနစ်ကျော်ဆို ဟောင်းနေသည်။ သမိုင်းဒေတာစမ်းသပ်မှု၊ slippage ခန့်မှန်းမှု၊ ပိုင်ဆိုင်မှုသက်သေ သို့မဟုတ် အမြတ်ဖြစ်နိုင်ခြေ မပါ။",
+    "th": "เกณฑ์คัดกรองตัวอย่าง (ไม่ใช่การพยากรณ์ที่ผ่านการตรวจสอบ): สภาพคล่องต่ำกว่า {high} เสี่ยงสูง ต่ำกว่า {caution} ควรระวัง LP ที่ล็อกต่ำกว่า {lock}% ควรระวัง ผู้สร้างถืออย่างน้อย {creatorHigh}% เสี่ยงสูง หรือ {creatorCaution}% ควรระวัง การเปลี่ยนแปลงราคาสัมบูรณ์ใน 1 ชม. อย่างน้อย {volatility}% หรือฝั่งใดฝั่งหนึ่งอย่างน้อย {side}% จากธุรกรรม 5 นาทีอย่างน้อย {trades} รายการ ควรระวัง ข้อมูลตลาดเก่ากว่า 90 วินาทีหรือข้อมูลความปลอดภัยเก่ากว่า 5 นาทีถือว่าเก่า ไม่มีการทดสอบย้อนหลัง การประมาณ slippage หลักฐานเจ้าของ หรือโอกาสกำไร"
+  },
+  "Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.": {
+    "my": "Whale စုစည်းမှုတွက်ရာတွင် သိထားသော Pool၊ bonding curve၊ burn account မပါ။ မြင့်: ထိပ်ဆုံး ၁၀ Wallet က {highTop}% နှင့်အထက် သို့မဟုတ် တစ်ခုက {highSingle}% နှင့်အထက်။ အလယ်အလတ်: ထိပ်ဆုံး ၁၀ က {modTop}% နှင့်အထက် သို့မဟုတ် တစ်ခုက {modSingle}% နှင့်အထက်။ နိမ့်: နှစ်ခုစလုံးအောက်။ ဤသည်မှာ app ၏ သတ်မှတ်ချက်ဖြစ်ပြီး တရားဝင်အဆင့် မဟုတ်ပါ။ နိမ့်ခြင်းက လုံခြုံကြောင်း မဆိုလိုပါ။",
+    "th": "การประเมินการครองสัดส่วนรายใหญ่ไม่รวมบัญชีพูล bonding curve และ burn ที่ระบุได้ สูง: 10 กระเป๋าแรกถืออย่างน้อย {highTop}% หรือหนึ่งกระเป๋าถืออย่างน้อย {highSingle}% ปานกลาง: 10 รายแรกอย่างน้อย {modTop}% หรือหนึ่งรายอย่างน้อย {modSingle}% ต่ำกว่า: ต่ำกว่าทั้งสอง เป็นเกณฑ์คร่าว ๆ ของแอป ไม่ใช่คะแนนทางการ และต่ำกว่าไม่ได้แปลว่าปลอดภัย"
+  },
+  "Fetched {date}. RugCheck does not say when the holder figures were measured. Based on its largest token accounts, grouped by wallet. Shares use RugCheck's reported supply percentages, not a complete on-chain holder census. Insufficient or conflicting data is shown as unavailable. Excluding known pools takes the next reported non-pool/non-burn wallets.": {
+    "my": "{date} တွင် ဒေတာရရှိသည်။ RugCheck က Holder တိုင်းတာချိန် မဖော်ပြပါ။ အကြီးဆုံး Token accounts ကို Wallet အလိုက် စုထားသည်။ အချိုးများက RugCheck supply ရာခိုင်နှုန်းများဖြစ်ပြီး on-chain Holder အားလုံး မဟုတ်ပါ။ မလုံလောက်/ကွဲလွဲသော ဒေတာကို မရရှိဟု ပြသည်။ Pool မပါတွက်ရာတွင် နောက်ထပ် ဖော်ပြထားသော non-pool/non-burn Wallet များကို သုံးသည်။",
+    "th": "ดึงข้อมูล {date} RugCheck ไม่ได้ระบุเวลาที่วัดจำนวนผู้ถือ ใช้บัญชีโทเคนรายใหญ่ที่จัดกลุ่มตามกระเป๋า สัดส่วนอ้างอิงเปอร์เซ็นต์อุปทานของ RugCheck ไม่ใช่สำมะโนผู้ถือ on-chain ทั้งหมด ข้อมูลไม่พอหรือขัดแย้งจะแสดงว่าไม่มีข้อมูล การไม่รวมพูลใช้กระเป๋าที่ไม่ใช่พูล/burn ถัดไปที่รายงาน"
+  },
+  "Checked {date}. RugCheck's figures may be cached. It reports LP as locked and does not list burned LP separately here. This is not financial advice.": {
+    "my": "{date} တွင် စစ်ထားသည်။ RugCheck ဒေတာ cache ဖြစ်နိုင်သည်။ LP ကို lock အနေဖြင့် ဖော်ပြထားပြီး burn လုပ်ထားသော LP သီးခြားမဖော်ပြပါ။ ရင်းနှီးမြှုပ်နှံမှု အကြံပေးချက် မဟုတ်ပါ။",
+    "th": "ตรวจสอบเมื่อ {date} ข้อมูล RugCheck อาจมาจากแคช ระบุ LP ที่ล็อกและไม่ได้แยก LP ที่ burn ไว้ที่นี่ ไม่ใช่คำแนะนำการลงทุน"
+  },
+  "Marked as rugged": {
+    "my": "Rugged အဖြစ် ဖော်ပြထား",
+    "th": "ระบุว่าเกิด rug"
+  },
+  "Danger": {
+    "my": "အန္တရာယ်",
+    "th": "อันตราย"
+  },
+  "No flags reported": {
+    "my": "Risk မဖော်ပြထား",
+    "th": "ไม่ได้รายงานสัญญาณ"
+  },
+  "Verified": {
+    "my": "အတည်ပြုပြီး",
+    "th": "ยืนยันแล้ว"
+  },
+  "Unverified": {
+    "my": "အတည်မပြုရသေး",
+    "th": "ยังไม่ยืนยัน"
+  },
+  "insider (RugCheck)": {
+    "my": "ဆက်နွဲသူ (RugCheck)",
+    "th": "ผู้เกี่ยวข้อง (RugCheck)"
+  },
+  "Risk": {
+    "my": "စွန့်စားရမှု",
+    "th": "ความเสี่ยง"
+  },
+  "No verification record": {
+    "my": "အတည်ပြုမှုမှတ်တမ်း မရှိပါ",
+    "th": "ไม่มีบันทึกการยืนยัน"
+  },
+  "Verified (Jupiter)": {
+    "my": "Jupiter မှ အတည်ပြုထား",
+    "th": "ยืนยันแล้ว (Jupiter)"
+  },
+  "Has a record, not Jupiter verified": {
+    "my": "မှတ်တမ်းရှိသော်လည်း Jupiter အတည်မပြုပါ",
+    "th": "มีบันทึก แต่ไม่ได้รับการยืนยันจาก Jupiter"
+  },
+  "Has a verification record, status unknown": {
+    "my": "အတည်ပြုမှု မှတ်တမ်းရှိပြီး အခြေအနေမသိပါ",
+    "th": "มีบันทึกการยืนยัน แต่ไม่ทราบสถานะ"
+  },
+  "Market data refresh failed": {
+    "my": "Market ဒေတာ ပြန်ယူ၍ မရပါ",
+    "th": "รีเฟรชข้อมูลตลาดไม่สำเร็จ"
+  },
+  "Original diagnostic": {
+    "my": "မူရင်း အမှားအသေးစိတ်",
+    "th": "รายละเอียดข้อผิดพลาดต้นฉบับ"
+  },
+  "New pool data unavailable.": {
+    "my": "Pool အသစ် ဒေတာ မရနိုင်ပါ။",
+    "th": "ไม่มีข้อมูลพูลใหม่"
+  },
+  "Unexpected pool data.": {
+    "my": "Pool ဒေတာ မျှော်မှန်းထားသည့်ပုံစံ မဟုတ်ပါ။",
+    "th": "ข้อมูลพูลไม่อยู่ในรูปแบบที่คาดไว้"
+  },
+  "No valid Solana pools in the response.": {
+    "my": "မှန်ကန်သော Solana Pool ဒေတာ မပါဝင်ပါ။",
+    "th": "ไม่มีพูล Solana ที่ถูกต้องในการตอบกลับ"
+  },
+  "New pool data is unavailable.": {
+    "my": "Pool အသစ် ဒေတာ မရရှိပါ။",
+    "th": "ข้อมูลพูลใหม่ไม่พร้อมใช้งาน"
+  },
+  "Pool request timed out.": {
+    "my": "Pool ဒေတာတောင်းဆိုမှု အချိန်ကျော်သွားသည်။",
+    "th": "คำขอข้อมูลพูลหมดเวลา"
+  }
+};
+export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }
+export function translate(locale:Locale,key:string,values:Values={}):string {
+ const msg=locale==='en'?key:MESSAGES[key]?.[locale]??key;
+ return msg.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g,(all,k)=>Object.prototype.hasOwnProperty.call(values,k)?String(values[k]):all);
+}
+const EVIDENCE_PARTS=["Mint:","freeze:","revoked","enabled","unknown","Unknown","Top 10 excluding known pools/burn:","largest reported non-pool wallet:","RugCheck creator share:","Creator evidence not available.","As reported by RugCheck; wallet ownership not independently verified","RugCheck data conflicts","Not verified","Pair liquidity:","selected-pool LP locked:","Rugged flag:","Not flagged","Yes","reported risk items.","1h price change:","5m transactions:","dominant side:"] as const;
+// Only the app's known evidence text patterns are localized; numerical values and raw source facts stay unchanged.
+export function translateEvidence(locale:Locale,text:string):string {
+ if(locale==='en')return text;
+ let out=text;
+ for(const part of [...EVIDENCE_PARTS].sort((a,b)=>b.length-a.length)) {
+    out=out.split(part).join(translate(locale,part));
+ }
+ return out;
+}
