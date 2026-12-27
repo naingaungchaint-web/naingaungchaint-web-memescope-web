@@ -59,8 +59,22 @@ export function parseNewPools(raw, now = Date.now()) {
   return [...found.values()].sort((a,b) => (b.createdAt ?? -1)-(a.createdAt ?? -1)).slice(0,20);
 }
 
+const FRESH_MS=60_000, STALE_MS=600_000;
 let discoveryMemo;
 let discoveryInFlight;
+let lastDiscoverySuccess;
+let failureCount=0;
+
+// Minimum one minute; exponential backoff up to 15 minutes, but never shorten a valid provider Retry-After.
+export function retryDelaySeconds(header, now=Date.now(), failures=1) {
+  const base=Math.min(900,60*2**Math.min(4,Math.max(0,failures-1)));
+  const raw=typeof header==='string'?header.trim():'';
+  let requested=0;
+  if (/^\d+$/.test(raw)) { const n=Number(raw); if(Number.isSafeInteger(n)&&n<Number.MAX_SAFE_INTEGER/1000)requested=n; }
+  else if(raw) {const date=Date.parse(raw);if(Number.isFinite(date))requested=Math.max(0,Math.ceil((date-now)/1000));}
+  return Math.max(base,requested);
+}
+
 async function loadDiscovery() {
   const now = Date.now();
   if (discoveryMemo && discoveryMemo.until > now) return discoveryMemo;
@@ -72,34 +86,63 @@ async function loadDiscovery() {
         headers: { Accept:'application/json' },
         signal:AbortSignal.timeout(12000),
       });
-      if (!upstream.ok) result = {status:upstream.status===429?429:502,body:{error:upstream.status===429?'GeckoTerminal rate limit reached. Try again in a minute.':'GeckoTerminal request failed.',upstreamStatus:upstream.status}};
-      else {
+      if (!upstream.ok) {
+        if(upstream.status===429){
+          failureCount++;
+          const seconds=retryDelaySeconds(upstream.headers.get('Retry-After'),Date.now(),failureCount);
+          const retryAt=Date.now()+seconds*1000;
+          result={status:429,body:{error:'GeckoTerminal rate limit reached.',upstreamStatus:429,retryAt}};
+        } else result={status:502,body:{error:'GeckoTerminal request failed.',upstreamStatus:upstream.status}};
+      } else {
         let payload;
         try { payload = await upstream.json(); } catch { result={status:502,body:{error:'GeckoTerminal returned non-JSON data.'}}; }
         if (!result) {
-          try { const pools = parseNewPools(payload); result = {status:200,body:{source:'GeckoTerminal',fetchedAt:new Date().toISOString(),pools}}; }
-          catch { result={status:502,body:{error:'GeckoTerminal returned no usable Solana pool records.'}}; }
+          try {const pools=parseNewPools(payload);result={status:200,body:{source:'GeckoTerminal',fetchedAt:new Date().toISOString(),pools,stale:false}};}
+          catch {result={status:502,body:{error:'GeckoTerminal returned no usable Solana pool records.'}};}
         }
       }
     } catch (err) {
       result = {status:err?.name==='TimeoutError'?504:502,body:{error:err?.name==='TimeoutError'?'GeckoTerminal timed out.':'Could not reach GeckoTerminal.'}};
     }
-    discoveryMemo = {...result,until:Date.now()+60000};
+    if(result.status===200){failureCount=0;lastDiscoverySuccess=result.body;}
+    discoveryMemo = {...result,until:result.status===429?result.body.retryAt:Date.now()+FRESH_MS};
     return discoveryMemo;
   })().finally(()=>{discoveryInFlight=undefined;});
   return discoveryInFlight;
 }
+const cacheResponse=(body,seconds)=>new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age='+Math.max(1,Math.floor(seconds))}});
+const usableLast=(body,now)=>body&&body.source==='GeckoTerminal'&&Array.isArray(body.pools)&&Number.isFinite(Date.parse(body.fetchedAt))&&Date.parse(body.fetchedAt)<=now&&now-Date.parse(body.fetchedAt)<=STALE_MS;
 async function discovery(request,ctx) {
   const url = new URL(request.url);
   if (url.search) return json({error:'Unexpected query parameters.'},400);
   const key = new Request(url.origin+'/api/new-pools');
+  const lastKey=new Request(url.origin+'/api/new-pools?internal=last');
+  const cooldownKey=new Request(url.origin+'/api/new-pools?internal=cooldown');
   const cache = globalThis.caches?.default;
   const stored = await cache?.match(key).catch(()=>undefined);
   if (stored) return stored;
-  const result = await loadDiscovery();
-  if (result.status!==200) return json(result.body,result.status);
-  const response = new Response(JSON.stringify(result.body),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age=60'}});
-  if (cache && ctx) ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
+  const now=Date.now();
+  let shared;
+  try{shared=await (await cache?.match(cooldownKey))?.json();}catch{/* cache unavailable */}
+  const result=shared?.status===429&&Number.isFinite(shared.body?.retryAt)&&shared.body.retryAt>now?shared:await loadDiscovery();
+  if(result.status!==200){
+    if(result.status===429&&cache&&ctx&&result!==shared)ctx.waitUntil(cache.put(cooldownKey,cacheResponse({status:429,body:result.body},Math.ceil((result.body.retryAt-Date.now())/1000))).catch(()=>{}));
+    let last=lastDiscoverySuccess;
+    if(!usableLast(last,now)){try{last=await (await cache?.match(lastKey))?.json();}catch{/* no cached data */}}
+    if(result.status===429&&usableLast(last,now)){
+      // Keep the provider timestamp intact. Returning stale data is explicit and bounded.
+      return json({...last,stale:true,upstreamStatus:429,retryAt:result.body.retryAt,warning:'GeckoTerminal rate limit reached.'},200);
+    }
+    if(result.status===429){
+      return new Response(JSON.stringify(result.body),{status:429,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Retry-After':String(Math.max(1,Math.ceil((result.body.retryAt-Date.now())/1000)))}});
+    }
+    return json(result.body,result.status);
+  }
+  const response=cacheResponse(result.body,60);
+  if(cache&&ctx){
+    ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
+    ctx.waitUntil(cache.put(lastKey,cacheResponse(result.body,STALE_MS/1000)).catch(()=>{}));
+  }
   return response;
 }
 
