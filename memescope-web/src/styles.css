@@ -190,3 +190,10 @@ thead th{background:#111e32;color:#a8bdd5}
 .risk-method{border-top:1px solid var(--line);padding-top:9px;color:var(--mut);font-size:12px}.risk-method summary{color:var(--fg);font-weight:650}
 @media(max-width:950px){.risk-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.risk-hero,.risk-categories{grid-template-columns:minmax(0,1fr)}.risk-coverage{border-top:1px solid var(--line);padding-top:12px}}
+
+/* Locale selector wraps on narrow screens and adds platform fonts for Burmese/Thai. */
+.locale-switch{display:inline-flex;align-items:center;gap:7px;color:var(--fg);font-size:12px;font-weight:600;white-space:nowrap}
+.locale-switch select{min-width:108px;max-width:100%;padding:6px 9px}
+html[lang=my] body{font-family:system-ui,"Myanmar Text","Noto Sans Myanmar","Pyidaungsu",sans-serif;line-height:1.65}
+html[lang=th] body{font-family:system-ui,"Noto Sans Thai","Leelawadee UI",sans-serif;line-height:1.55}
+html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}

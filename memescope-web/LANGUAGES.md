@@ -1,0 +1,4 @@
+# Dashboard languages
+English, Myanmar (မြန်မာ), and Thai (ไทย) are selectable from the dashboard header. The preference is stored in the browser and applied on reload; it doesn't change data sources or numeric risk calculations. All primary app-owned dashboard, discovery, safety, holder and risk labels and explanations use a deterministic, local translation dictionary. DexScreener embedded charts, token names, addresses, and original third-party descriptions remain as delivered; original provider text is marked where applicable. UI translations are not trading recommendations or AI-generated market analysis.
+
+Technical implementation: locale.ts provides pure lookup, preference validation and preservation of numeric evidence; LocaleContext supplies locale state and document language. The locale regression tests check complete dictionaries, placeholders, fallback behavior, and unchanged risk figures. No API calls, paid services, or user tracking are introduced.

@@ -1,3 +1,4 @@
+import { useLocale } from './LocaleContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isSolanaAddress } from './api';
 import { count, pct, price, tone, usd } from './format';
@@ -32,6 +33,7 @@ function parse(data:unknown):Results {
 }
 
 export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
+  const {tr}=useLocale();
   const [active,setActive]=useState(false);
   const [result,setResult]=useState<Results|null>(null);
   const [loading,setLoading]=useState(false);
@@ -71,27 +73,27 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
   },[active,load]);
   const shown=result?.pools.filter(p=>(minLiquidity==='0'||(p.liquidity!==null&&p.liquidity>=Number(minLiquidity)))&&
     matchesPoolAge(p.createdAt,windowM,Date.now()))??[];
-  return <section className="panel discovery section-anchor" id="discover" aria-label="New Solana pool scanner" aria-busy={loading}>
-    <div className="row between"><div><h2 className="discovery-title"><Icon name="search"/>New Solana pools</h2>
-      <div className="mut">Discover newly created trading pools · GeckoTerminal</div></div>
-      <button type="button" className={active?'ghost':''} onClick={()=>setActive(v=>!v)}>{active?'Pause scanner':'Start scanner'}</button></div>
-    <div className="note">New pool age is not token launch age. A pool may contain an older token, and the feed does not establish whether a token is a meme coin or safe. No buy signal is implied.</div>
+  return <section className="panel discovery section-anchor" id="discover" aria-label={tr("New Solana pool scanner")} aria-busy={loading}>
+    <div className="row between"><div><h2 className="discovery-title"><Icon name="search"/>{tr("New Solana pools")}</h2>
+      <div className="mut">{tr("Discover newly created trading pools · GeckoTerminal")}</div></div>
+      <button type="button" className={active?'ghost':''} onClick={()=>setActive(v=>!v)}>{tr(active?'Pause scanner':'Start scanner')}</button></div>
+    <div className="note">{tr("New pool age is not token launch age. A pool may contain an older token, and the feed does not establish whether a token is a meme coin or safe. No buy signal is implied.")}</div>
     {(active||result)&&<div className="stack">
       <div className="row discovery-filters">
-        <label>Pool age <select value={windowM} onChange={e=>setWindowM(e.target.value)}>{POOL_AGE_WINDOWS.map(({value,label})=><option key={value} value={value}>{label}</option>)}</select></label>
-        <label>Minimum liquidity <select value={minLiquidity} onChange={e=>setMinLiquidity(e.target.value)}><option value="0">Any / unknown</option><option value="1000">$1,000</option><option value="5000">$5,000</option><option value="10000">$10,000</option></select></label>
-        <button type="button" className="ghost" disabled={!active||loading} onClick={()=>void load()}><Icon name="refresh"/>Refresh pools</button>
+        <label>{tr("Pool age")} <select value={windowM} onChange={e=>setWindowM(e.target.value)}>{POOL_AGE_WINDOWS.map(({value,label})=><option key={value} value={value}>{tr(label)}</option>)}</select></label>
+        <label>{tr("Minimum liquidity")} <select value={minLiquidity} onChange={e=>setMinLiquidity(e.target.value)}><option value="0">{tr("Any / unknown")}</option><option value="1000">$1,000</option><option value="5000">$5,000</option><option value="10000">$10,000</option></select></label>
+        <button type="button" className="ghost" disabled={!active||loading} onClick={()=>void load()}><Icon name="refresh"/>{tr("Refresh pools")}</button>
       </div>
-      <div className="mut status" role="status">{loading?'Loading pools…':result?`Provider fetched ${new Date(result.fetchedAt).toLocaleString()} · ${shown.length} / ${result.pools.length} shown`:''}{active?' · Refresh every 60s':' · Paused'}</div>
-      {error&&<div className="msg" role="alert">{error}{result?' Showing last successful results; figures may be stale.':''}</div>}
-      {!loading&&result&&!shown.length&&<div className="mut">No pools match the filters.</div>}
+      <div className="mut status" role="status">{loading?tr('Loading pools…'):result?`${tr('Provider fetched')} ${new Date(result.fetchedAt).toLocaleString()} · ${shown.length} / ${result.pools.length} ${tr('shown')}`:''}{' · '+tr(active?'Refresh every 60s':'Paused')}</div>
+      {error&&<div className="msg" role="alert">{error.startsWith('GeckoTerminal rate limit reached. Try again in a minute.')?tr('GeckoTerminal rate limit reached. Try again in a minute.')+error.slice('GeckoTerminal rate limit reached. Try again in a minute.'.length):tr(error)}{result?' '+tr('Showing last successful results; figures may be stale.'):''}</div>}
+      {!loading&&result&&!shown.length&&<div className="mut">{tr("No pools match the filters.")}</div>}
       {!!shown.length&&<div className="scroll"><table>
-        <thead><tr>{['Pool / DEX','Pool age','Price','Liquidity','FDV','5m change','5m volume','5m buys / sells','Research'].map(h=><th key={h}>{h}</th>)}</tr></thead>
+        <thead><tr>{['Pool / DEX','Pool age','Price','Liquidity','FDV','5m change','5m volume','5m buys / sells','Research'].map(h=><th key={h}>{tr(h)}</th>)}</tr></thead>
         <tbody>{shown.map(p=><tr key={p.poolAddress}>
           <td><strong>{p.name}</strong><div className="mut">{p.dex}</div><div className="mut" title={p.mint}>{p.mint.slice(0,6)}…{p.mint.slice(-4)}</div></td>
-          <td>{age(p.createdAt)}</td><td>{price(p.price)}</td><td>{usd(p.liquidity)}</td><td>{usd(p.fdv)}</td>
-          <td className={tone(p.change5m)}>{pct(p.change5m)}</td><td>{usd(p.volume5m)}</td><td>{count(p.buys5m)} / {count(p.sells5m)}</td>
-          <td><button type="button" className="ghost" onClick={()=>onScan(p.mint)}>Analyze token</button></td>
+          <td>{tr(age(p.createdAt))}</td><td>{tr(price(p.price))}</td><td>{tr(usd(p.liquidity))}</td><td>{tr(usd(p.fdv))}</td>
+          <td className={tone(p.change5m)}>{tr(pct(p.change5m))}</td><td>{tr(usd(p.volume5m))}</td><td>{tr(count(p.buys5m))} / {tr(count(p.sells5m))}</td>
+          <td><button type="button" className="ghost" onClick={()=>onScan(p.mint)}>{tr("Analyze token")}</button></td>
         </tr>)}</tbody>
       </table></div>}
     </div>}
