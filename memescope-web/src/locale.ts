@@ -3,6 +3,15 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Simulated performance": {"my":"စမ်းသပ် Trading ရလဒ်","th":"ผลการซื้อขายจำลอง"},
+  "Download trade journal CSV": {"my":"Trading မှတ်တမ်း CSV ဒေါင်းရန်","th":"ดาวน์โหลดบันทึกการซื้อขาย CSV"},
+  "Metrics use closed virtual trades only, after assumed costs. They do not predict future returns. CSV stays on your device and includes both open and closed virtual positions.": {"my":"တွက်ချက်မှုများသည် ပိတ်ပြီးသော စမ်းသပ်အရောင်းအဝယ်များကို ခန့်မှန်းအခကြေးငွေ နုတ်ပြီးမှ အသုံးပြုသည်။ အနာဂတ်အမြတ်ကို မခန့်မှန်းပါ။ CSV ဖိုင်ကို ကိုယ့်စက်တွင်သာ သိမ်းပြီး ဖွင့်ထားသောနှင့် ပိတ်ပြီးသော အရောင်းအဝယ်များ ပါဝင်သည်။","th":"ตัวชี้วัดใช้เฉพาะรายการจำลองที่ปิดแล้วหลังหักต้นทุนสมมติ ไม่ใช่การคาดการณ์ผลตอบแทนในอนาคต ไฟล์ CSV อยู่บนอุปกรณ์ของคุณและรวมสถานะจำลองทั้งที่เปิดและปิดแล้ว"},
+  "Win rate (closed trades)": {"my":"အမြတ်ရနှုန်း (ပိတ်ပြီးသော Trade)","th":"อัตราชนะ (รายการที่ปิดแล้ว)"},
+  "{wins} wins · {losses} losses · {flat} flat": {"my":"အမြတ် {wins} · အရှုံး {losses} · အရင်း {flat}","th":"ชนะ {wins} · ขาดทุน {losses} · เท่าทุน {flat}"},
+  "Average realized P&L": {"my":"ပျမ်းမျှ အမြတ်/အရှုံး","th":"กำไร/ขาดทุนเฉลี่ยที่เกิดขึ้น"},
+  "Profit factor": {"my":"အမြတ်နှင့်အရှုံး အချိုး","th":"อัตราส่วนกำไรต่อขาดทุน"},
+  "Gross gains / gross losses (undefined without losses)": {"my":"စုစုပေါင်းအမြတ် / စုစုပေါင်းအရှုံး (အရှုံးမရှိလျှင် မတွက်နိုင်ပါ)","th":"กำไรรวม / ขาดทุนรวม (ไม่กำหนดเมื่อไม่มีขาดทุน)"},
+  "CSV export failed.": {"my":"CSV ဖိုင် ထုတ်ယူ၍မရပါ။","th":"ส่งออก CSV ไม่สำเร็จ"},
   "Watchlist": {"my":"စောင့်ကြည့်မည့် Coin များ","th":"รายการเฝ้าดู"},
   "Save a pool for later research. Saved values are historical snapshots; revisit a pool to see fresh data. No background alerts or extra polling.": {"my":"နောက်မှ သုံးသပ်ရန် pool သိမ်းပါ။ သိမ်းထားသည့်တန်ဖိုးများမှာ ထိုအချိန်က ဒေတာဖြစ်သည်။ လတ်ဆတ်သောဒေတာအတွက် pool ကို ပြန်စစ်ပါ။ နောက်ကွယ်မှ အသိပေးချက် သို့မဟုတ် ထပ်တိုး API ခေါ်ဆိုမှု မရှိပါ။","th":"บันทึกพูลไว้ศึกษาภายหลัง ค่าที่บันทึกเป็นข้อมูล ณ เวลานั้น เปิดพูลอีกครั้งเพื่อดูข้อมูลล่าสุด ไม่มีการแจ้งเตือนหรือดึงข้อมูลเพิ่มเติมเบื้องหลัง"},
   "Already saved": {"my":"သိမ်းပြီးပြီ","th":"บันทึกแล้ว"},

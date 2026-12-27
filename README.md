@@ -16,7 +16,7 @@ MemeScope combines public market and token-safety data, normalizes evidence, hig
 | Evidence-based risk | Explainable heuristics across six categories; distinct high/caution/unknown flags and coverage |
 | Local pool watchlist | Browser-persisted pool identity and timestamped price/liquidity baseline; revisit to compare fresh same-pool values |
 | Research brief | Reproducible, timestamped JSON snapshot; source lineage and missing-evidence labels |
-| Scenario calculator & paper trading | Hypothetical P&L and break-even arithmetic with fee/slippage assumptions; local virtual journal |
+| Scenario calculator & paper trading | Hypothetical P&L and break-even arithmetic with fee/slippage assumptions; local virtual journal, closed-trade performance metrics and CSV export for independent SQL/Python/Power BI analysis |
 | English, မြန်မာ, ไทย | Localized interface, accessible language selector, browser-persisted preference |
 | GitHub Actions & Cloudflare | Automated regression tests, TypeScript compilation, preview validation and staged deployment |
 
