@@ -54,3 +54,21 @@ export function readLedger(raw:string|null):Ledger|null {
  return finite(expected)&&Math.abs(expected-d.cash)<.011?d as Ledger:null;
  }catch{return null;}
 }
+
+/** Closed trades only. Profit factor is undefined when no realized loss exists. */
+export function paperPerformance(l:Ledger){
+ const closed=l.closed.length,wins=l.closed.filter(x=>x.pnl>0).length,losses=l.closed.filter(x=>x.pnl<0).length;
+ const grossWin=round(l.closed.reduce((sum,x)=>sum+Math.max(x.pnl,0),0)),grossLoss=round(l.closed.reduce((sum,x)=>sum+Math.max(-x.pnl,0),0));
+ return {closed,wins,losses,flat:closed-wins-losses,winRate:closed?wins/closed*100:null,grossWin,grossLoss,average:closed?round(realized(l)/closed):null,profitFactor:grossLoss>0?grossWin/grossLoss:null};
+}
+// Neutralize spreadsheet formulas in text from providers, even after leading whitespace.
+const csvText=(v:string)=>'"'+(/^[\s\u0000-\u001f]*[=+\-@]/.test(v)||/^[\t\r\n]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
+const csvDate=(n:number)=>Number.isFinite(n)&&Math.abs(n)<=8640000000000000?new Date(n).toISOString():'';
+export function paperCsv(l:Ledger):string {
+ const header='status,position_id,token_symbol,token_mint,pool_address,opened_utc,entry_quote_fetched_utc,entry_quote_usd,entry_fill_usd,quantity,cost_usd,fee_per_side_pct,slippage_per_side_pct,closed_utc,exit_quote_fetched_utc,exit_quote_usd,exit_fill_usd,proceeds_usd,realized_pnl_usd';
+ const row=(x:Position,status:'OPEN'|'CLOSED',c?:Closed)=>[
+ status,csvText(x.id),csvText(x.symbol),csvText(x.mint),csvText(x.pair),csvDate(x.openedAt),csvDate(x.quoteAt),x.entryQuote,x.entryFill,x.qty,x.cost,x.fee,x.slip,
+ c?csvDate(c.closedAt):'',c?csvDate(c.exitQuoteAt):'',c?.exitQuote??'',c?.exitFill??'',c?.proceeds??'',c?.pnl??''
+ ].join(',');
+ return [header,...l.open.map(x=>row(x,'OPEN')),...l.closed.map(x=>row(x,'CLOSED',x))].join('\r\n')+'\r\n';
+}
