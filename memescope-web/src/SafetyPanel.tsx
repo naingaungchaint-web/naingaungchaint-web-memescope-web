@@ -1,4 +1,6 @@
 import { NA, usd } from './format';
+import { Icon } from './icons';
+import { Tiles } from './states';
 import type { Authority, Safety } from './safety';
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
@@ -9,7 +11,7 @@ const authorityClass = (a: Authority) => (a.state === 'enabled' ? 'down' : a.sta
 
 function Item({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
-    <div>
+    <div className="tile">
       <h2>{label}</h2>
       <div className={`val ${className}`}>{value}</div>
     </div>
@@ -20,19 +22,21 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair }: {
   loading: boolean; data: Safety | null; error: string; onRetry: () => void; selectedPair: string | null;
 }) {
   const tone = { bad: 'down', warn: 'warn', neutral: 'mut' } as const;
+  const badge = data ? `badge ${tone[data.level.tone]}` : '';
   return (
     <section className="panel" id="safety" aria-busy={loading}>
       <div className="row between">
-        <h2>Token safety · RugCheck</h2>
-        <button type="button" onClick={onRetry} disabled={loading}>Check again</button>
+        <h2><Icon name="shield" />Token safety · RugCheck</h2>
+        <button type="button" className="ghost" onClick={onRetry} disabled={loading}>Check again</button>
       </div>
       {loading && <div className="mut loading">Loading RugCheck report…</div>}
+      {loading && !data && <Tiles n={8} />}
       {error && <div className="msg" role="alert">Safety data unavailable: {error} This says nothing about whether the token is safe.</div>}
       {data && (
         <div className="stack">
           {data.problems.map((p) => <div key={p} className="msg">{p}</div>)}
           <div className="grid">
-            <Item label="Risk level" value={data.level.label} className={tone[data.level.tone]} />
+            <Item label="Risk level" value={data.level.label} className={badge} />
             <Item label="Risk score (higher is riskier)" value={data.score === null ? 'Unknown' : `${data.score} / 100`} />
             <Item label="Mint authority" value={authorityText(data.mint)} className={authorityClass(data.mint)} />
             <Item label="Freeze authority" value={authorityText(data.freeze)} className={authorityClass(data.freeze)} />
@@ -43,7 +47,7 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair }: {
           </div>
 
           <div>
-            <h2>Warnings</h2>
+            <h2 className="warn"><Icon name="alert" />Warnings</h2>
             {data.risks === null && <div className="mut">Unknown. RugCheck did not return a risk list.</div>}
             {data.risks?.length === 0 && <div className="mut">RugCheck listed no risk items. That does not prove the token is safe.</div>}
             <ul className="risks">
