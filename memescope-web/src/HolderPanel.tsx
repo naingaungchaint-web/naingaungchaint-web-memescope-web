@@ -1,6 +1,8 @@
 import { THRESHOLDS as T, type Holding } from './holders';
 import { NA, count } from './format';
 import type { Safety } from './safety';
+import { Icon } from './icons';
+import { Tiles } from './states';
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
 const percent = (v: number | null) => (v === null ? NA : `${v.toFixed(2)}%`);
@@ -15,7 +17,7 @@ function Wallet({ address }: { address: string }) {
 
 function Item({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
-    <div>
+    <div className="tile">
       <h2>{label}</h2>
       <div className={`val ${className}`}>{value}</div>
     </div>
@@ -24,7 +26,7 @@ function Item({ label, value, className = '' }: { label: string; value: string; 
 
 function Special({ title, holding }: { title: string; holding: Holding }) {
   return (
-    <div>
+    <div className="tile">
       <h2>{title}</h2>
       <div className="val">{percent(holding.pct)}</div>
       {holding.address && <div><Wallet address={holding.address} /></div>}
@@ -41,10 +43,11 @@ export function HolderPanel({ loading, data, error, onRetry }: {
   return (
     <section className="panel" id="holders" aria-busy={loading}>
       <div className="row between">
-        <h2>Holder analysis · RugCheck</h2>
-        <button type="button" onClick={onRetry} disabled={loading}>Reload holders</button>
+        <h2><Icon name="users" />Holder analysis · RugCheck</h2>
+        <button type="button" className="ghost" onClick={onRetry} disabled={loading}>Reload holders</button>
       </div>
       {loading && <div className="mut loading">Loading holder data…</div>}
+      {loading && !data && <Tiles n={4} />}
       {!loading && (error || (data && !h)) && (
         <div className="msg" role="alert">Holder data unavailable. {error || data?.problems.find((p) => p.startsWith('Full report')) || 'The full RugCheck report did not load.'}</div>
       )}
@@ -54,18 +57,18 @@ export function HolderPanel({ loading, data, error, onRetry }: {
             <Item label="Total holders" value={count(h.total)} />
             <Item label="Top 10, including pools" value={percent(h.includingPools)} />
             <Item label="Top 10, excluding pools" value={percent(h.excludingPools)} />
-            <Item label="Whale dominance" value={h.dominance ?? NA} className={tone} />
+            <Item label="Whale dominance" value={h.dominance ?? NA} className={h.dominance ? `badge ${tone || 'mut'}` : ''} />
           </div>
-          <div className="mut">
+          <div className="note">
             Whale dominance ignores known pool accounts. <b>High:</b> top 10 wallets hold {T.highTop10}% or more, or one
             wallet holds {T.highSingle}% or more. <b>Moderate:</b> top 10 hold {T.moderateTop10}% or more, or one holds{' '}
             {T.moderateSingle}% or more. <b>Lower:</b> below both. This is this app's rule of thumb, not an official rating,
             and "Lower" does not mean safe.
           </div>
-          <div className="grid">
+          <div className="grid three">
             <Special title="Creator holdings" holding={h.creator} />
             <Special title="Bonding curve holdings" holding={h.curve} />
-            <div>
+            <div className="tile">
               <h2>Linked insiders (estimate)</h2>
               <div className="val">{count(h.insiderCount)}</div>
               <div className="mut">RugCheck's estimated linked insider count. It is not confirmed wrongdoing.</div>
