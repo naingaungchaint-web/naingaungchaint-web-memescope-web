@@ -1234,6 +1234,14 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "After modeled entry and exit costs.": {
     "my": "ဝယ်/ရောင်း ကုန်ကျစရိတ် ယူဆချက်များ ပါဝင်သည်။",
     "th": "หลังต้นทุนเข้าและออกตามแบบจำลอง"
+  },
+  "RugCheck rate limit reached.": {
+    "my": "RugCheck API ကန့်သတ်ချက် ပြည့်နေသည်။",
+    "th": "RugCheck ถึงขีดจำกัด API แล้ว"
+  },
+  "Retry after {time}": {
+    "my": "{time} နောက်မှ ပြန်စမ်းပါ။",
+    "th": "ลองอีกครั้งหลัง {time}"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }

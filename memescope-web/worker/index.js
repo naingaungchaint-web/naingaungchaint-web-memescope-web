@@ -146,6 +146,38 @@ async function discovery(request,ctx) {
   return response;
 }
 
+let rugRetryAt=0, rugFailures=0;
+function rugLimited(retryAt) {
+ return new Response(JSON.stringify({error:'RugCheck rate limit reached.',upstreamStatus:429,retryAt}),{
+   status:429,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Retry-After':String(Math.max(1,Math.ceil((retryAt-Date.now())/1000)))}
+ });
+}
+async function rugcheck(url,address,type,ctx){
+ const key=new Request(url.origin+'/api/rugcheck?type='+type+'&address='+address);
+ const cooldownKey=new Request(url.origin+'/api/rugcheck?internal=cooldown');
+ const cache=globalThis.caches?.default;
+ const stored=await cache?.match(key).catch(()=>undefined);
+ if(stored)return stored;
+ try{const marker=await(await cache?.match(cooldownKey))?.json();if(Number.isFinite(marker?.retryAt))rugRetryAt=Math.max(rugRetryAt,marker.retryAt);}catch{/* no marker */}
+ if(rugRetryAt>Date.now())return rugLimited(rugRetryAt);
+ try{
+  const upstream=await fetch(RUGCHECK+address+PATHS[type],{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+  if(upstream.status===429){
+   rugFailures++;
+   rugRetryAt=Math.max(rugRetryAt,Date.now()+retryDelaySeconds(upstream.headers.get('Retry-After'),Date.now(),rugFailures)*1000);
+   if(cache&&ctx)ctx.waitUntil(cache.put(cooldownKey,cacheResponse({retryAt:rugRetryAt},Math.ceil((rugRetryAt-Date.now())/1000))).catch(()=>{}));
+   return rugLimited(rugRetryAt);
+  }
+  if(!upstream.ok)return json({error:'RugCheck request failed.',upstreamStatus:upstream.status},502);
+  const contentType=upstream.headers.get('content-type')||'';
+  if(!/^application\/(?:json|[^;]+\+json)(?:;|$)/i.test(contentType.trim()))return json({error:'RugCheck returned a non-JSON response.'},502);
+  if(rugRetryAt<=Date.now())rugFailures=0;
+  const response=new Response(upstream.body,{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age=60'}});
+  if(cache&&ctx)ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
+  return response;
+ }catch(err){return json({error:err?.name==='TimeoutError'?'RugCheck timed out.':'Could not reach RugCheck.'},err?.name==='TimeoutError'?504:502);}
+}
+
 export default {
   async fetch(request, _env, ctx) {
     const url = new URL(request.url);
@@ -159,24 +191,6 @@ export default {
     if (!validAddress(address)) return json({ error: 'Invalid Solana token address.' }, 400);
     if (!Object.hasOwn(PATHS, type)) return json({ error: 'type must be summary or report.' }, 400);
 
-    try {
-      const upstream = await fetch(RUGCHECK + address + PATHS[type], {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(12000),
-      });
-      if (!upstream.ok) {
-        return json({ error: 'RugCheck request failed.', upstreamStatus: upstream.status }, upstream.status === 429 ? 429 : 502);
-      }
-      const contentType = upstream.headers.get('content-type') || '';
-      if (!/^application\/(?:json|[^;]+\+json)(?:;|$)/i.test(contentType.trim())) {
-        return json({ error: 'RugCheck returned a non-JSON response.' }, 502);
-      }
-      // The body is passed through unread, which keeps CPU use low on large reports.
-      return new Response(upstream.body, {
-        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, max-age=60' },
-      });
-    } catch (err) {
-      return json({ error: err.name === 'TimeoutError' ? 'RugCheck timed out.' : 'Could not reach RugCheck.' }, err.name === 'TimeoutError' ? 504 : 502);
-    }
+    return rugcheck(url,address,type,ctx);
   },
 };

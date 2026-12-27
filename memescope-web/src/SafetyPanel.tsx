@@ -20,8 +20,8 @@ function Item({ label, value, className = '' }: { label: string; value: string; 
   );
 }
 
-export function SafetyPanel({ loading, data, error, onRetry, selectedPair }: {
-  loading: boolean; data: Safety | null; error: string; onRetry: () => void; selectedPair: string | null;
+export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retryAt }: {
+  loading: boolean; data: Safety | null; error: string; onRetry: () => void; selectedPair: string | null; retryAt?:number|null;
 }) {
   const {tr}=useLocale();
   const tone = { bad: 'down', warn: 'warn', neutral: 'mut' } as const;
@@ -30,11 +30,12 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair }: {
     <section className="panel" id="safety" aria-busy={loading}>
       <div className="row between">
         <h2><Icon name="shield" />{tr("Token safety · RugCheck")}</h2>
-        <button type="button" className="ghost" onClick={onRetry} disabled={loading}>{tr("Check again")}</button>
+        <button type="button" className="ghost" onClick={onRetry} disabled={loading||Boolean(retryAt&&retryAt>Date.now())}>{tr("Check again")}</button>
       </div>
+      {retryAt&&retryAt>Date.now()&&<div className="msg" role="status">{tr('RugCheck rate limit reached.')} {tr('Retry after {time}',{time:new Date(retryAt).toLocaleTimeString()})}</div>}
       {loading && <div className="mut loading">{tr("Loading RugCheck report…")}</div>}
       {loading && !data && <Tiles n={8} />}
-      {error && <div className="msg" role="alert">{tr('Safety data unavailable:')} {error} {tr('This says nothing about whether the token is safe.')}</div>}
+      {error && <div className="msg" role="alert">{tr('Safety data unavailable:')} {tr(error)} {tr('This says nothing about whether the token is safe.')}</div>}
       {data && (
         <div className="stack">
           {data.problems.map((p) => <div key={p} className="msg">{tr('Provider details (original language)')}: {p}</div>)}
