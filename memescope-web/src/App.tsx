@@ -6,6 +6,7 @@ import { useSafety } from './safety';
 import { HolderPanel } from './HolderPanel';
 import { Icon } from './icons';
 import { DiscoveryPanel } from './DiscoveryPanel';
+import { RiskPanel } from './RiskPanel';
 
 const TAPP = '2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
 
@@ -47,7 +48,7 @@ export default function App() {
         <a href="#discover">New pools</a>
         {pair && <a href="#chart">Chart</a>}
         {t.pairs.length > 0 && <a href="#pairs">DEX pairs</a>}
-        {t.address && <><a href="#safety">Safety</a><a href="#holders">Holders</a></>}
+        {t.address && <><a href="#risk-engine">Risk engine</a><a href="#safety">Safety</a><a href="#holders">Holders</a></>}
       </nav>
       <section className="scan-area panel" aria-label="Token scanner">
         <div className="scan-caption">
@@ -118,6 +119,8 @@ export default function App() {
       {t.address && (
         <section className="stack" aria-label="Risk and holders">
           <div className="section-label"><span>03</span> Risk &amp; holder intelligence</div>
+          <RiskPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith('Refresh failed')} safetyLoading={safety.loading}
+            onRefresh={() => { void t.refresh(); recheck(); }} />
           {safetyPanel}
           {holderPanel}
         </section>
