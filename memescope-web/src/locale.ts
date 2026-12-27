@@ -3,6 +3,10 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Trade provider request failed.": {"my":"Trade data တောင်းဆိုမှု မအောင်မြင်ပါ။","th":"คำขอข้อมูลธุรกรรมล้มเหลว"},
+  "Trade provider returned non-JSON data.": {"my":"Provider မှ JSON မဟုတ်သော ဒေတာ ပြန်လာသည်။","th":"ผู้ให้บริการส่งข้อมูลที่ไม่ใช่ JSON"},
+  "Trade provider returned no usable records.": {"my":"Provider မှ အသုံးပြုနိုင်သော trade မှတ်တမ်း မရပါ။","th":"ผู้ให้บริการไม่ส่งรายการธุรกรรมที่ใช้ได้"},
+  "Trade provider connection failed.": {"my":"Trade provider ချိတ်ဆက်မှု မအောင်မြင်ပါ။","th":"เชื่อมต่อผู้ให้บริการธุรกรรมไม่สำเร็จ"},
   "Wallet access code (if configured)": {"my":"Wallet အသုံးပြုခွင့်ကုဒ် (သတ်မှတ်ထားလျှင်)","th":"รหัสเข้าถึงวอลเล็ต (หากตั้งค่าไว้)"},
   "Only the access code is entered here, never an API key. It is not saved in browser storage.": {"my":"ဤနေရာတွင် အသုံးပြုခွင့်ကုဒ်သာ ထည့်ပါ။ API key မထည့်ပါနှင့်။ Browser မှတ်ဉာဏ်တွင် မသိမ်းပါ။","th":"กรอกเฉพาะรหัสเข้าถึง ห้ามกรอก API key รหัสจะไม่ถูกบันทึกในเบราว์เซอร์"},
   "Wallet access code required.": {"my":"Wallet အသုံးပြုခွင့်ကုဒ် လိုအပ်ပါသည်။","th":"ต้องใช้รหัสเข้าถึงวอลเล็ต"},
