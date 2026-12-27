@@ -9,6 +9,7 @@ import { Icon } from './icons';
 import { DiscoveryPanel } from './DiscoveryPanel';
 import { RiskPanel } from './RiskPanel';
 import { PaperPanel } from './PaperPanel';
+import { WalletCopyPanel } from './WalletCopyPanel';
 import { WatchPanel } from './WatchPanel';
 import { ResearchPanel } from './ResearchPanel';
 import { LANGUAGES,normalizeLocale } from './locale';
@@ -53,6 +54,7 @@ export default function App() {
       <nav className="section-nav" aria-label={tr("Dashboard sections")}>
         <a href="#overview">{tr("Overview")}</a>
         <a href="#discover">{tr("New pools")}</a>
+        <a href="#wallet-copy">{tr("Wallet tracker & paper copy")}</a>
         <a href="#watchlist">{tr("Watchlist")}</a>
         <a href="#research">{tr("Research brief")}</a>
         <a href="#paper">{tr("Paper trading")}</a>
@@ -135,6 +137,7 @@ export default function App() {
           {holderPanel}
         </section>
       )}
+      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.error.startsWith("Refresh failed")} loading={t.loading} />
       <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
