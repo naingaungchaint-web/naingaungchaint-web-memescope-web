@@ -1,0 +1,56 @@
+export const PAPER_STORAGE='memescope.paper.v1';
+export const START_CASH=1000;
+export interface Quote {mint:string;pair:string;symbol:string;price:number;liquidity:number;fetchedAt:number}
+export interface Position {id:string;mint:string;pair:string;symbol:string;openedAt:number;quoteAt:number;entryQuote:number;entryFill:number;qty:number;cost:number;fee:number;slip:number}
+export interface Closed extends Position {closedAt:number;exitQuoteAt:number;exitFill:number;exitQuote:number;proceeds:number;pnl:number}
+export interface Ledger {version:1;cash:number;open:Position[];closed:Closed[]}
+const finite=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x);
+const positive=(x:unknown):x is number=>finite(x)&&x>0;
+const round=(x:number)=>Math.round((x+Number.EPSILON)*100)/100;
+const addr=(x:unknown):x is string=>typeof x==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(x);
+const short=(x:unknown):x is string=>typeof x==='string'&&x.length>0&&x.length<=80;
+const pct=(x:unknown):x is number=>finite(x)&&x>=0&&x<=20;
+export const newLedger=():Ledger=>({version:1,cash:START_CASH,open:[],closed:[]});
+export function strictPrice(x:unknown):number|null {
+ if(typeof x!=='number'&&(typeof x!=='string'||! /^[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(x.trim())))return null;
+ const n=Number(x);return positive(n)?n:null;
+}
+export function validQuote(q:Quote|null,now:number):q is Quote {
+ return !!q&&addr(q.mint)&&addr(q.pair)&&short(q.symbol)&&positive(q.price)&&positive(q.liquidity)&&finite(q.fetchedAt)&&finite(now)&&q.fetchedAt<=now&&now-q.fetchedAt<=90000;
+}
+export function entry(l:Ledger,q:Quote|null,amount:number,fee:number,slip:number,now:number,id:string):Ledger {
+ if(!validQuote(q,now))throw Error('A fresh market quote with reported liquidity is required.');
+ if(!positive(amount)||round(amount)!==amount||amount<1||amount>l.cash)throw Error('Enter a simulated USD amount within your virtual cash.');
+ if(!pct(fee)||!pct(slip))throw Error('Fee and slippage must be between 0 and 20%.');
+ if(amount>q.liquidity*.01)throw Error('Simulated amount exceeds 1% of reported pool liquidity.');
+ if(l.open.length>=100||l.closed.length>=500)throw Error('Journal limit reached.');
+ if(!short(id)||[...l.open,...l.closed].some(x=>x.id===id))throw Error('Invalid position ID.');
+ const fill=q.price*(1+slip/100),qty=amount*(1-fee/100)/fill;
+ if(!positive(fill)||!positive(qty))throw Error('A fresh market quote with reported liquidity is required.');
+ return {...l,cash:round(l.cash-amount),open:[{id,mint:q.mint,pair:q.pair,symbol:q.symbol,openedAt:now,quoteAt:q.fetchedAt,entryQuote:q.price,entryFill:fill,qty,cost:amount,fee,slip},...l.open]};
+}
+export function exitEstimate(p:Position,q:Quote|null,now:number) {
+ if(!validQuote(q,now)||q.mint!==p.mint||q.pair!==p.pair||q.fetchedAt<p.quoteAt)return null;
+ const exitFill=q.price*(1-p.slip/100),gross=p.qty*exitFill;
+ if(!positive(gross)||gross>q.liquidity*.01)return null;
+ const proceeds=round(gross*(1-p.fee/100));
+ if(!finite(proceeds)||proceeds<0)return null;
+ return {exitFill,exitQuote:q.price,exitQuoteAt:q.fetchedAt,proceeds,pnl:round(proceeds-p.cost)};
+}
+export function close(l:Ledger,id:string,q:Quote|null,now:number):Ledger {
+ const p=l.open.find(x=>x.id===id);if(!p)throw Error('Position not found.');
+ const e=exitEstimate(p,q,now);if(!e)throw Error('Select the same pool with a fresh quote and sufficient liquidity.');
+ if(l.closed.length>=500)throw Error('Journal limit reached.');
+ return {...l,cash:round(l.cash+e.proceeds),open:l.open.filter(x=>x.id!==id),closed:[{...p,...e,closedAt:now},...l.closed]};
+}
+export const realized=(l:Ledger)=>round(l.closed.reduce((sum,p)=>sum+p.pnl,0));
+const validPosition=(p:any):p is Position=>p&&short(p.id)&&addr(p.mint)&&addr(p.pair)&&short(p.symbol)&&finite(p.openedAt)&&finite(p.quoteAt)&&p.quoteAt<=p.openedAt&&positive(p.entryQuote)&&positive(p.entryFill)&&positive(p.qty)&&positive(p.cost)&&round(p.cost)===p.cost&&pct(p.fee)&&pct(p.slip)&&Math.abs(p.entryFill/p.entryQuote-(1+p.slip/100))<1e-8&&Math.abs((p.qty*p.entryFill)/(p.cost*(1-p.fee/100))-1)<1e-8;
+const validClosed=(p:any):p is Closed=>{const x=p as Closed;return validPosition(p)&&finite(x.closedAt)&&x.closedAt>=x.openedAt&&finite(x.exitQuoteAt)&&x.exitQuoteAt>=x.quoteAt&&x.exitQuoteAt<=x.closedAt&&positive(x.exitQuote)&&positive(x.exitFill)&&Math.abs(x.exitFill/x.exitQuote-(1-x.slip/100))<1e-8&&finite(x.proceeds)&&x.proceeds>=0&&round(x.qty*x.exitFill*(1-x.fee/100))===x.proceeds&&x.pnl===round(x.proceeds-x.cost);};
+export function readLedger(raw:string|null):Ledger|null {
+ if(raw===null)return newLedger();
+ try{const d=JSON.parse(raw);if(d?.version!==1||!finite(d.cash)||d.cash<0||round(d.cash)!==d.cash||!Array.isArray(d.open)||!Array.isArray(d.closed)||d.open.length>100||d.closed.length>500||!d.open.every(validPosition)||!d.closed.every(validClosed))return null;
+ const ids=[...d.open,...d.closed].map((p:Position)=>p.id);if(new Set(ids).size!==ids.length)return null;
+ const expected=round(START_CASH-d.open.reduce((n:number,p:Position)=>n+p.cost,0)+d.closed.reduce((n:number,p:Closed)=>n+p.pnl,0));
+ return finite(expected)&&Math.abs(expected-d.cash)<.011?d as Ledger:null;
+ }catch{return null;}
+}

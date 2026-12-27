@@ -990,6 +990,178 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Cached pool data is not current; check the provider timestamp before using it.": {
     "my": "ယခင်ရရှိထားသော Pool ဒေတာဖြစ်၍ လက်ရှိဒေတာ မဟုတ်ပါ။ အသုံးမပြုမီ ဒေတာရရှိချိန်ကို စစ်ပါ။",
     "th": "ข้อมูลพูลจากแคชไม่ใช่ข้อมูลปัจจุบัน ตรวจสอบเวลาที่ดึงข้อมูลก่อนใช้"
+  },
+  "Paper trading": {
+    "my": "ငွေအတုဖြင့် လေ့ကျင့်အရောင်းအဝယ်",
+    "th": "ทดลองซื้อขาย"
+  },
+  "Simulation only": {
+    "my": "လေ့ကျင့်မှုသက်သက်",
+    "th": "จำลองเท่านั้น"
+  },
+  "Practice with $1,000 virtual cash. No wallet, real funds, or real orders. Simplified simulation, not backtesting or a guaranteed fill.": {
+    "my": "ငွေအတု $1,000 ဖြင့် လေ့ကျင့်ပါ။ Wallet၊ ငွေအစစ်၊ Order အစစ် မပါ။ ရိုးရှင်းသော simulation သာဖြစ်ပြီး backtest သို့မဟုတ် အရောင်းအဝယ် အောင်မြင်မှုအာမခံချက် မဟုတ်ပါ။",
+    "th": "ฝึกด้วยเงินเสมือน $1,000 ไม่มีวอลเล็ต เงินจริง หรือคำสั่งจริง เป็นการจำลองแบบง่าย ไม่ใช่การทดสอบย้อนหลังหรือรับประกันการจับคู่"
+  },
+  "Virtual cash": {
+    "my": "ငွေအတု လက်ကျန်",
+    "th": "เงินสดเสมือน"
+  },
+  "Realized simulated P&L": {
+    "my": "ပိတ်ပြီး လေ့ကျင့်မှု အမြတ်/အရှုံး",
+    "th": "กำไร/ขาดทุนจำลองที่เกิดขึ้น"
+  },
+  "Open / closed positions": {
+    "my": "ဖွင့်ထား / ပိတ်ပြီး Position",
+    "th": "สถานะเปิด / ปิด"
+  },
+  "Stored journal is invalid. Reset explicitly before continuing.": {
+    "my": "သိမ်းထားသော Journal ဒေတာ မမှန်ကန်ပါ။ ဆက်မလုပ်မီ reset ကို အတည်ပြုပါ။",
+    "th": "ข้อมูลบันทึกไม่ถูกต้อง โปรดยืนยันรีเซ็ตก่อนดำเนินการ"
+  },
+  "Browser storage is unavailable. Journal may be lost on reload.": {
+    "my": "Browser တွင် မသိမ်းနိုင်ပါ။ Refresh လုပ်ပါက Journal ပျောက်နိုင်သည်။",
+    "th": "พื้นที่จัดเก็บเบราว์เซอร์ไม่พร้อมใช้ บันทึกอาจหายเมื่อโหลดใหม่"
+  },
+  "Selected pool quote": {
+    "my": "ရွေးထားသော Pool ဈေးနှုန်း",
+    "th": "ราคาของพูลที่เลือก"
+  },
+  "A fresh market quote with reported liquidity is required.": {
+    "my": "လတ်ဆတ်သော ဈေးနှုန်းနှင့် ဖော်ပြထားသော Liquidity လိုအပ်သည်။",
+    "th": "ต้องมีราคาตลาดล่าสุดและสภาพคล่องที่รายงาน"
+  },
+  "Simulated amount (USD)": {
+    "my": "လေ့ကျင့်မည့် ပမာဏ (USD)",
+    "th": "จำนวนเงินจำลอง (USD)"
+  },
+  "Fee per side (%)": {
+    "my": "တစ်ဖက်စီ Fee (%)",
+    "th": "ค่าธรรมเนียมต่อฝั่ง (%)"
+  },
+  "Slippage per side (%)": {
+    "my": "တစ်ဖက်စီ Slippage (%)",
+    "th": "Slippage ต่อฝั่ง (%)"
+  },
+  "Open virtual position": {
+    "my": "ငွေအတု Position ဖွင့်ရန်",
+    "th": "เปิดสถานะจำลอง"
+  },
+  "Fees and slippage are adjustable assumptions. Amount limited to 1% of reported liquidity; actual execution may be impossible. Positions retain their initial assumptions.": {
+    "my": "Fee နှင့် slippage တို့သည် ပြောင်းနိုင်သော ယူဆချက်များဖြစ်သည်။ ပမာဏကို ဖော်ပြထားသော Liquidity ၏ 1% အထိ ကန့်သတ်ထားသော်လည်း လက်တွေ့အရောင်းအဝယ် မဖြစ်နိုင်ခြင်း ရှိနိုင်သည်။ Position တစ်ခုစီက စဖွင့်ချိန်ယူဆချက်များကို ထိန်းသိမ်းသည်။",
+    "th": "ค่าธรรมเนียมและ slippage เป็นสมมติฐานที่ปรับได้ จำกัดขนาดไว้ที่ 1% ของสภาพคล่องที่รายงาน แต่การซื้อขายจริงอาจทำไม่ได้ สถานะจะใช้สมมติฐานเริ่มต้น"
+  },
+  "Open virtual positions": {
+    "my": "ဖွင့်ထားသော Position အတုများ",
+    "th": "สถานะจำลองที่เปิดอยู่"
+  },
+  "No open virtual positions.": {
+    "my": "ဖွင့်ထားသော Position မရှိပါ။",
+    "th": "ไม่มีสถานะจำลองที่เปิดอยู่"
+  },
+  "Entry fill": {
+    "my": "လေ့ကျင့်ဝယ်ဈေး",
+    "th": "ราคาซื้อจำลอง"
+  },
+  "Quantity": {
+    "my": "အရေအတွက်",
+    "th": "จำนวน"
+  },
+  "Virtual cost": {
+    "my": "လေ့ကျင့်ကုန်ကျစရိတ်",
+    "th": "ต้นทุนจำลอง"
+  },
+  "Estimated exit P&L": {
+    "my": "ရောင်းထွက်ပါက ခန့်မှန်းအမြတ်/အရှုံး",
+    "th": "ประมาณการกำไร/ขาดทุนเมื่อปิด"
+  },
+  "Select same pool": {
+    "my": "မူလ Pool အတူတူ ရွေးပါ",
+    "th": "เลือกพูลเดิม"
+  },
+  "Close virtually": {
+    "my": "ငွေအတု Position ပိတ်ရန်",
+    "th": "ปิดสถานะจำลอง"
+  },
+  "Closed virtual journal": {
+    "my": "ပိတ်ပြီး Position မှတ်တမ်း",
+    "th": "บันทึกสถานะจำลองที่ปิดแล้ว"
+  },
+  "No closed virtual positions.": {
+    "my": "ပိတ်ပြီး Position မရှိပါ။",
+    "th": "ไม่มีสถานะจำลองที่ปิดแล้ว"
+  },
+  "Opened": {
+    "my": "ဖွင့်ချိန်",
+    "th": "เปิดเมื่อ"
+  },
+  "Closed": {
+    "my": "ပိတ်ချိန်",
+    "th": "ปิดเมื่อ"
+  },
+  "Virtual proceeds": {
+    "my": "လေ့ကျင့်ရောင်းရငွေ",
+    "th": "เงินที่ได้รับจำลอง"
+  },
+  "Journal stored only in this browser, not synced across devices.": {
+    "my": "Journal ကို ဒီ Browser ထဲတွင်သာ သိမ်းသည်။ အခြားစက်နှင့် Sync မလုပ်ပါ။",
+    "th": "บันทึกเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ซิงค์ข้ามอุปกรณ์"
+  },
+  "Clear virtual journal and reset cash?": {
+    "my": "ငွေအတု မှတ်တမ်းဖျက်ပြီး လက်ကျန် ပြန်စမလား?",
+    "th": "ล้างบันทึกและรีเซ็ตเงินเสมือนหรือไม่"
+  },
+  "Confirm reset": {
+    "my": "Reset အတည်ပြုမည်",
+    "th": "ยืนยันรีเซ็ต"
+  },
+  "Cancel": {
+    "my": "မလုပ်တော့ပါ",
+    "th": "ยกเลิก"
+  },
+  "Reset virtual account": {
+    "my": "အကောင့်အတု ပြန်စရန်",
+    "th": "รีเซ็ตบัญชีจำลอง"
+  },
+  "Virtual position opened.": {
+    "my": "ငွေအတု Position ဖွင့်ပြီးပါပြီ။",
+    "th": "เปิดสถานะจำลองแล้ว"
+  },
+  "Virtual position closed.": {
+    "my": "ငွေအတု Position ပိတ်ပြီးပါပြီ။",
+    "th": "ปิดสถานะจำลองแล้ว"
+  },
+  "Enter a simulated USD amount within your virtual cash.": {
+    "my": "ငွေအတု လက်ကျန်အတွင်း USD ပမာဏ ထည့်ပါ။",
+    "th": "กรอกจำนวน USD จำลองไม่เกินเงินเสมือน"
+  },
+  "Fee and slippage must be between 0 and 20%.": {
+    "my": "Fee နှင့် Slippage ကို 0–20% အတွင်း ထားပါ။",
+    "th": "ค่าธรรมเนียมและ slippage ต้องอยู่ระหว่าง 0–20%"
+  },
+  "Simulated amount exceeds 1% of reported pool liquidity.": {
+    "my": "လေ့ကျင့်ပမာဏက Pool Liquidity ၏ 1% ထက်ကျော်နေသည်။",
+    "th": "จำนวนเงินจำลองเกิน 1% ของสภาพคล่องพูลที่รายงาน"
+  },
+  "Journal limit reached.": {
+    "my": "Journal သိမ်းနိုင်သည့်ပမာဏ ပြည့်နေသည်။",
+    "th": "ถึงขีดจำกัดของบันทึก"
+  },
+  "Invalid position ID.": {
+    "my": "Position ID မမှန်ပါ။",
+    "th": "ID สถานะไม่ถูกต้อง"
+  },
+  "Position not found.": {
+    "my": "Position မတွေ့ပါ။",
+    "th": "ไม่พบสถานะ"
+  },
+  "Select the same pool with a fresh quote and sufficient liquidity.": {
+    "my": "လတ်ဆတ်သော ဈေးနှုန်းနှင့် လုံလောက်သော Liquidity ရှိသည့် မူလ Pool ကို ရွေးပါ။",
+    "th": "เลือกพูลเดิมที่มีราคาล่าสุดและสภาพคล่องเพียงพอ"
+  },
+  "Paper trading error.": {
+    "my": "လေ့ကျင့်အရောင်းအဝယ် အမှားဖြစ်နေသည်။",
+    "th": "เกิดข้อผิดพลาดการทดลองซื้อขาย"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }
