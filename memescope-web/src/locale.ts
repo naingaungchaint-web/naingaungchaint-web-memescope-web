@@ -3,6 +3,8 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Current section":{"my":"လက်ရှိအပိုင်း","th":"ส่วนปัจจุบัน"},
+  "Jump to section":{"my":"အပိုင်းရွေးရန်","th":"ไปยังส่วน"},
   "Paper signal lookback": {"my":"Paper copy အချိန်ကန့်သတ်ချက်","th":"ช่วงเวลาสัญญาณจำลอง"},
   "minutes": {"my":"မိနစ်","th":"นาที"},
   "Buy trades only": {"my":"ဝယ်ထားသော trade များသာ","th":"เฉพาะรายการซื้อ"},
