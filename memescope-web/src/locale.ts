@@ -978,6 +978,18 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Pool request timed out.": {
     "my": "Pool ဒေတာတောင်းဆိုမှု အချိန်ကျော်သွားသည်။",
     "th": "คำขอข้อมูลพูลหมดเวลา"
+  },
+  "GeckoTerminal rate limit reached.": {
+    "my": "GeckoTerminal API ကန့်သတ်ချက် ပြည့်နေသည်။",
+    "th": "GeckoTerminal ถึงขีดจำกัด API แล้ว"
+  },
+  "Next request in {seconds}s": {
+    "my": "နောက်တစ်ကြိမ် ဒေတာတောင်းရန် {seconds} စက္ကန့်",
+    "th": "ขอข้อมูลครั้งถัดไปใน {seconds} วินาที"
+  },
+  "Cached pool data is not current; check the provider timestamp before using it.": {
+    "my": "ယခင်ရရှိထားသော Pool ဒေတာဖြစ်၍ လက်ရှိဒေတာ မဟုတ်ပါ။ အသုံးမပြုမီ ဒေတာရရှိချိန်ကို စစ်ပါ။",
+    "th": "ข้อมูลพูลจากแคชไม่ใช่ข้อมูลปัจจุบัน ตรวจสอบเวลาที่ดึงข้อมูลก่อนใช้"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }

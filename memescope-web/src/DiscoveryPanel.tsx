@@ -7,7 +7,8 @@ import { POOL_AGE_WINDOWS, matchesPoolAge } from './poolAge';
 
 type Pool = { poolAddress:string; mint:string; quote:string; name:string; dex:string; createdAt:number|null; price:number|null;
   liquidity:number|null; fdv:number|null; marketCap:number|null; change5m:number|null; volume5m:number|null; buys5m:number|null; sells5m:number|null };
-type Results = { pools:Pool[]; fetchedAt:string };
+type Results = { pools:Pool[]; fetchedAt:string; stale:boolean; retryAt:number|null };
+const cooldown=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>Date.now()?v:null;
 const age = (timestamp:number|null) => {
   if (timestamp === null) return 'Unknown';
   const minutes = Math.max(0,Math.floor((Date.now()-timestamp)/60000));
@@ -29,7 +30,7 @@ function parse(data:unknown):Results {
     }];
   });
   if (result.pools.length && !pools.length) throw new Error('No valid Solana pools in the response.');
-  return {pools,fetchedAt:result.fetchedAt};
+  return {pools,fetchedAt:result.fetchedAt,stale:result.stale===true,retryAt:cooldown(result.retryAt)};
 }
 
 export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
@@ -41,8 +42,13 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
   const [minLiquidity,setMinLiquidity]=useState('0');
   const [windowM,setWindowM]=useState('0');
   const request=useRef<AbortController|null>(null);
+  const retryRef=useRef(0);
+  const [retryAt,setRetryAt]=useState(0);
+  const [clock,setClock]=useState(Date.now);
+  useEffect(()=>{if(retryAt<=Date.now())return;const id=window.setInterval(()=>{const n=Date.now();setClock(n);if(n>=retryAt)clearInterval(id);},1000);return()=>clearInterval(id);},[retryAt]);
+  const remaining=Math.max(0,Math.ceil((retryAt-Math.max(clock,Date.now()))/1000));
   const load=useCallback(async()=>{
-    if (request.current) return;
+    if (request.current||Date.now()<retryRef.current) return;
     const controller=new AbortController();
     request.current=controller;
     setLoading(true);setError('');
@@ -52,12 +58,18 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
       const body:unknown=await res.json().catch(()=>null);
       if (!res.ok) {
         const err=body && typeof body==='object' ? body as Record<string,unknown> : {};
+        if(res.status===429){const next=cooldown(err.retryAt)??Date.now()+60000; if(request.current===controller){retryRef.current=next;setRetryAt(next);setClock(Date.now());}}
         const msg=typeof err.error==='string'?err.error:'New pool data unavailable.';
         const upstream=typeof err.upstreamStatus==='number'?` · upstream ${err.upstreamStatus}`:'';
         throw new Error(`${msg} (HTTP ${res.status}${upstream})`);
       }
       const parsed=parse(body);
-      if (request.current===controller) setResult(parsed);
+      if (request.current===controller) {
+        setResult(parsed);
+        const next=parsed.stale?(parsed.retryAt??Date.now()+60000):0;
+        retryRef.current=next;setRetryAt(next);setClock(Date.now());
+        if(parsed.stale)setError('GeckoTerminal rate limit reached.');
+      }
     } catch(e){
       if (request.current===controller) setError(e instanceof Error?e.message:'New pool data is unavailable.');
     } finally {
@@ -82,11 +94,12 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
       <div className="row discovery-filters">
         <label>{tr("Pool age")} <select value={windowM} onChange={e=>setWindowM(e.target.value)}>{POOL_AGE_WINDOWS.map(({value,label})=><option key={value} value={value}>{tr(label)}</option>)}</select></label>
         <label>{tr("Minimum liquidity")} <select value={minLiquidity} onChange={e=>setMinLiquidity(e.target.value)}><option value="0">{tr("Any / unknown")}</option><option value="1000">$1,000</option><option value="5000">$5,000</option><option value="10000">$10,000</option></select></label>
-        <button type="button" className="ghost" disabled={!active||loading} onClick={()=>void load()}><Icon name="refresh"/>{tr("Refresh pools")}</button>
+        <button type="button" className="ghost" disabled={!active||loading||remaining>0} onClick={()=>void load()}><Icon name="refresh"/>{tr("Refresh pools")}</button>
       </div>
-      <div className="mut status" role="status">{loading?tr('Loading pools…'):result?`${tr('Provider fetched')} ${new Date(result.fetchedAt).toLocaleString()} · ${shown.length} / ${result.pools.length} ${tr('shown')}`:''}{' · '+tr(active?'Refresh every 60s':'Paused')}</div>
-      {error&&<div className="msg" role="alert">{error.startsWith('GeckoTerminal rate limit reached. Try again in a minute.')?tr('GeckoTerminal rate limit reached. Try again in a minute.')+error.slice('GeckoTerminal rate limit reached. Try again in a minute.'.length):tr(error)}{result?' '+tr('Showing last successful results; figures may be stale.'):''}</div>}
+      <div className="mut status" role="status">{loading?tr('Loading pools…'):result?`${tr('Provider fetched')} ${new Date(result.fetchedAt).toLocaleString()} · ${shown.length} / ${result.pools.length} ${tr('shown')}`:''}{' · '+tr(active?'Refresh every 60s':'Paused')}{remaining>0&&' · '+tr('Next request in {seconds}s',{seconds:remaining})}</div>
+      {error&&<div className="msg" role="alert">{error.startsWith('GeckoTerminal rate limit reached.')?tr('GeckoTerminal rate limit reached.')+error.slice('GeckoTerminal rate limit reached.'.length):tr(error)}{result?' '+tr('Showing last successful results; figures may be stale.'):''}</div>}
       {!loading&&result&&!shown.length&&<div className="mut">{tr("No pools match the filters.")}</div>}
+      {result?.stale&&<div className="note">{tr('Cached pool data is not current; check the provider timestamp before using it.')}</div>}
       {!!shown.length&&<div className="scroll"><table>
         <thead><tr>{['Pool / DEX','Pool age','Price','Liquidity','FDV','5m change','5m volume','5m buys / sells','Research'].map(h=><th key={h}>{tr(h)}</th>)}</tr></thead>
         <tbody>{shown.map(p=><tr key={p.poolAddress}>
