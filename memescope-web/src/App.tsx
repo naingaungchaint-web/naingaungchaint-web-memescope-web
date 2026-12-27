@@ -5,6 +5,7 @@ import { SafetyPanel } from './SafetyPanel';
 import { useSafety } from './safety';
 import { HolderPanel } from './HolderPanel';
 import { Icon } from './icons';
+import { DiscoveryPanel } from './DiscoveryPanel';
 
 const TAPP = '2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
 
@@ -43,6 +44,7 @@ export default function App() {
       </header>
       <nav className="section-nav" aria-label="Dashboard sections">
         <a href="#overview">Overview</a>
+        <a href="#discover">New pools</a>
         {pair && <a href="#chart">Chart</a>}
         {t.pairs.length > 0 && <a href="#pairs">DEX pairs</a>}
         {t.address && <><a href="#safety">Safety</a><a href="#holders">Holders</a></>}
@@ -71,6 +73,7 @@ export default function App() {
           {t.diagnostics.map(([k, v]) => <div key={k}><span className="mut">{k}: </span>{v}</div>)}
         </details>
       )}
+      <DiscoveryPanel onScan={(mint) => { setInput(mint); t.scan(mint); recheck(); }} />
       <section id="overview" className="stack section-anchor" aria-label="Market overview">
         <div className="section-label"><span>01</span> Market overview</div>
         {pair ? (

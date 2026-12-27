@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const s=await readFile(new URL('../../worker/index.js',import.meta.url),'utf8');
+const {parseNewPools,default:worker}=await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));
+const mint='2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
+const pool='HQoce93WzqivuD65QCUzKJwTAoW1D1HeRWSSwqU4gBfN';
+const quote='So11111111111111111111111111111111111111112';
+const now=Date.parse('2026-12-27T19:00:00Z');
+const row={attributes:{address:pool,name:'TAPP / SOL',pool_created_at:'2026-12-27T18:59:00Z',reserve_in_usd:'1200',fdv_usd:'2000',market_cap_usd:null,price_change_percentage:{m5:'-10'},transactions:{m5:{buys:4,sells:3}}},relationships:{base_token:{data:{id:'solana_'+mint}},quote_token:{data:{id:'solana_'+quote}},dex:{data:{id:'pumpswap'}}}};
+test('normalizes new pool records and deduplicates without inventing cap',()=>{const [x,...rest]=parseNewPools({data:[row,row]},now);assert.equal(rest.length,0);assert.equal(x.mint,mint);assert.equal(x.liquidity,1200);assert.equal(x.marketCap,null);assert.equal(x.change5m,-10);assert.equal(x.createdAt,now-60000);});
+test('rejects wrong chain or malformed payload',()=>{assert.throws(()=>parseNewPools({data:[{...row,relationships:{base_token:{data:{id:'eth_'+mint}}}}]},now));assert.throws(()=>parseNewPools({data:{}}));});
+test('negative or malformed stats stay unknown',()=>{const [x]=parseNewPools({data:[{...row,attributes:{...row.attributes,reserve_in_usd:'-2',fdv_usd:true,pool_created_at:'tomorrow'}}]},now);assert.equal(x.liquidity,null);assert.equal(x.fdv,null);assert.equal(x.createdAt,null);});
+test('new pools endpoint uses fixed provider with a bounded request and memoizes',async()=>{const original=globalThis.fetch;let calls=0;try{globalThis.fetch=async(url)=>{calls++;assert.equal(url,'https://api.geckoterminal.com/api/v2/networks/solana/new_pools?page=1');return new Response(JSON.stringify({data:[row]}),{headers:{'Content-Type':'application/json'}});};let a=await worker.fetch(new Request('https://example.test/api/new-pools'));assert.equal(a.status,200);assert.equal((await a.json()).pools[0].mint,mint);let b=await worker.fetch(new Request('https://example.test/api/new-pools'));assert.equal(b.status,200);assert.equal(calls,1);assert.equal((await worker.fetch(new Request('https://example.test/api/new-pools?page=99'))).status,400);}finally{globalThis.fetch=original;}});
