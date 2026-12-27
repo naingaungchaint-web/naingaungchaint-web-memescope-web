@@ -1,5 +1,6 @@
 import { useLocale } from './LocaleContext';
 import { useState } from 'react';
+import { SectionNavigation } from './SectionNavigation';
 import { Activity, Chart, MarketStats, PairSelector, PriceHeader } from './components';
 import { useToken } from './useToken';
 import { SafetyPanel } from './SafetyPanel';
@@ -9,6 +10,7 @@ import { Icon } from './icons';
 import { DiscoveryPanel } from './DiscoveryPanel';
 import { RiskPanel } from './RiskPanel';
 import { PaperPanel } from './PaperPanel';
+import { WalletCopyPanel } from './WalletCopyPanel';
 import { WatchPanel } from './WatchPanel';
 import { ResearchPanel } from './ResearchPanel';
 import { LANGUAGES,normalizeLocale } from './locale';
@@ -50,17 +52,8 @@ export default function App() {
           <span className="chip">RugCheck</span>
         </div>
       </header>
-      <nav className="section-nav" aria-label={tr("Dashboard sections")}>
-        <a href="#overview">{tr("Overview")}</a>
-        <a href="#discover">{tr("New pools")}</a>
-        <a href="#watchlist">{tr("Watchlist")}</a>
-        <a href="#research">{tr("Research brief")}</a>
-        <a href="#paper">{tr("Paper trading")}</a>
-        {pair && <a href="#chart">{tr("Chart")}</a>}
-        {t.pairs.length > 0 && <a href="#pairs">{tr("DEX pairs")}</a>}
-        {t.address && <><a href="#risk-engine">{tr("Risk engine")}</a><a href="#safety">{tr("Safety")}</a><a href="#holders">{tr("Holders")}</a></>}
-      </nav>
-      <section className="scan-area panel" aria-label={tr("Token scanner")}>
+      <SectionNavigation hasPair={!!pair} hasPairs={t.pairs.length>0} hasToken={!!t.address} />
+      <section id="scanner" className="scan-area panel section-anchor" aria-label={tr("Token scanner")}>
         <div className="scan-caption">
           <div><p className="eyebrow">{tr("TOKEN SCANNER")}</p><h2>{tr("Analyze a Solana token")}</h2></div>
           <span className="mut scan-hint">{tr("Market refreshes every 30s · not tick-by-tick")}</span>
@@ -135,6 +128,7 @@ export default function App() {
           {holderPanel}
         </section>
       )}
+      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.error.startsWith("Refresh failed")} loading={t.loading} />
       <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
