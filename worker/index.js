@@ -188,20 +188,28 @@ async function poolTrades(request,url,env,ctx){
  const cache=globalThis.caches?.default;
  const key=new Request(url.origin+'/api/pool-trades?pool='+pool+'&mint='+mint+'&internal='+ (demo?'demo':'keyless'));
  const cooldownKey=new Request(url.origin+(demo?'/api/pool-trades?internal=demo-cooldown':'/api/new-pools?internal=cooldown'));
- const stored=await cache?.match(key).catch(()=>undefined);if(stored)return demo?privateTradeResponse(await stored.json()):stored;
+ const stored=await cache?.match(key).catch(()=>undefined);if(stored){try{return demo?privateTradeResponse(await stored.json()):stored;}catch{/* Ignore malformed cache entry */}}
  let retryAt=demo?demoTradeRetryAt:tradeRetryAt;
  try{const marker=await(await cache?.match(cooldownKey))?.json();if(marker?.status===429&&Number.isFinite(marker.body?.retryAt))retryAt=Math.max(retryAt,marker.body.retryAt);}catch{}
  if(retryAt>Date.now())return json({error:'GeckoTerminal rate limit reached.',retryAt},429);
+ let u;
+ const headers={Accept:'application/json',...(demo?{'x-cg-demo-api-key':env.CG_DEMO_API_KEY.trim()}:{})};
  try{
-  const u=await fetch((demo?DEMO_POOL_TRADES:POOL_TRADES)+pool+'/trades?token='+encodeURIComponent(mint),{headers:{Accept:'application/json',...(demo?{'x-cg-demo-api-key':env.CG_DEMO_API_KEY}:{})},redirect:'error',signal:AbortSignal.timeout(12000)});
+  u=await fetch((demo?DEMO_POOL_TRADES:POOL_TRADES)+pool+'/trades?token='+encodeURIComponent(mint),{headers,redirect:'manual',signal:AbortSignal.timeout(10000)});
+ }catch(err){
+  const exception=['TypeError','TimeoutError','AbortError'].includes(err?.name)?err.name:'Other';
+  let ping='not tested';if(demo){try{const r=await fetch('https://api.coingecko.com/api/v3/ping',{headers,redirect:'manual',signal:AbortSignal.timeout(4000)});ping='HTTP '+r.status;}catch(e){ping=['TypeError','TimeoutError','AbortError'].includes(e?.name)?e.name:'Other';}}
+  return privateTradeResponse({error:'Trade provider connection failed.',connection:{stage:'pool fetch',exception,ping}},502);
+ }
+ try{
   if(u.status===429){retryAt=Date.now()+retryDelaySeconds(u.headers.get('Retry-After'))*1000;if(demo)demoTradeRetryAt=retryAt;else tradeRetryAt=retryAt;const body={error:'GeckoTerminal rate limit reached.',retryAt};if(cache&&ctx)ctx.waitUntil(cache.put(cooldownKey,cacheResponse({status:429,body},Math.ceil((retryAt-Date.now())/1000))).catch(()=>{}));return json(body,429);}
   if(demo&&(u.status===401||u.status===403))return privateTradeResponse({error:'Demo API access unavailable.'},502);
   if(!u.ok)return json({error:'Trade provider request failed.',upstreamStatus:u.status},502);
   let raw;try{raw=await u.json();}catch{return json({error:'Trade provider returned non-JSON data.'},502);}
   const now=Date.now();let data;try{data=parsePoolTrades(raw,mint,now,true);}catch(err){return json({error:'Trade provider returned no usable records.',received:err.received??null,diagnostic:err.diagnostic??null},502);}
   const body={source:'GeckoTerminal',pool,mint,fetchedAt:new Date(now).toISOString(),...data};const response=cacheResponse(body,60);
-  if(cache&&ctx)ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));return demo?privateTradeResponse(body):response;
- }catch(err){return json({error:err?.name==='TimeoutError'?'GeckoTerminal timed out.':'Trade provider connection failed.'},err?.name==='TimeoutError'?504:502);}
+  if(cache&&ctx){try{ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));}catch{/* Cache failure must not block a valid response */}}return demo?privateTradeResponse(body):response;
+ }catch(err){return privateTradeResponse({error:'Trade provider connection failed.',connection:{stage:'response handling',exception:['TypeError','TimeoutError','AbortError'].includes(err?.name)?err.name:'Other',ping:'not tested'}},502);}
 }
 
 let rugRetryAt=0, rugFailures=0;
