@@ -37,3 +37,6 @@ export function walletSamples(trades:Trade[]):WalletSample[]{
   return {wallet,buys,sells,matchedSells,unmatchedSells,matchedCost,matchedProceeds,pnl,roi:ratio!==null&&Number.isFinite(ratio)?ratio:null,last:list[list.length-1]};
  }).sort((a,b)=>(b.matchedSells-a.matchedSells)||(b.buys+b.sells-a.buys-a.sells)||b.last.time-a.last.time);
 }
+
+export function withinPaperLookback(time:number,now:number,minutes:number):boolean{return [5,15,30,60].includes(minutes)&&Number.isFinite(time)&&Number.isFinite(now)&&time<=now&&now-time<=minutes*60000;}
+export function freshTradeSample(fetchedAt:string,now:number):boolean{const age=now-Date.parse(fetchedAt);return Number.isFinite(age)&&age>=0&&age<=300000;}

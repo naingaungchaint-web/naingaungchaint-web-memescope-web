@@ -3,6 +3,15 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Paper signal lookback": {"my":"Paper copy အချိန်ကန့်သတ်ချက်","th":"ช่วงเวลาสัญญาณจำลอง"},
+  "minutes": {"my":"မိနစ်","th":"นาที"},
+  "Buy trades only": {"my":"ဝယ်ထားသော trade များသာ","th":"เฉพาะรายการซื้อ"},
+  "Older signals are practice only: simulation uses the current market price, never the original trader fill. Refresh the trade sample if more than five minutes old.": {"my":"အဟောင်း signal များကို လေ့ကျင့်ရန်သာ သုံးပါ။ စမ်းသပ်မှုသည် မူရင်း trader ဝယ်ဈေးမဟုတ်ဘဲ လက်ရှိဈေးနှုန်းကို သုံးသည်။ Trade နမူနာကို ၅ မိနစ်ကျော်လျှင် ပြန်ယူပါ။","th":"สัญญาณเก่ามีไว้ฝึกเท่านั้น การจำลองใช้ราคาตลาดปัจจุบัน ไม่ใช่ราคาที่ผู้ค้าต้นทางได้จริง โหลดตัวอย่างใหม่เมื่อเก่ากว่า 5 นาที"},
+  "{n} min ago": {"my":"လွန်ခဲ့သည့် {n} မိနစ်","th":"{n} นาทีที่แล้ว"},
+  "Follow this wallet first.": {"my":"ဤ wallet ကို အရင်စောင့်ကြည့်ပါ။","th":"ติดตามวอลเล็ตนี้ก่อน"},
+  "Already copied.": {"my":"Copy စမ်းပြီးပြီ။","th":"คัดลอกแล้ว"},
+  "Outside selected lookback.": {"my":"ရွေးထားသော အချိန်အကွာအဝေး ပြင်ပဖြစ်သည်။","th":"อยู่นอกช่วงเวลาที่เลือก"},
+  "Reload recent pool trades.": {"my":"လတ်တလော trade များ ပြန်ယူပါ။","th":"โหลดธุรกรรมล่าสุดของพูลใหม่"},
   "Trade provider request failed.": {"my":"Trade data တောင်းဆိုမှု မအောင်မြင်ပါ။","th":"คำขอข้อมูลธุรกรรมล้มเหลว"},
   "Trade provider returned non-JSON data.": {"my":"Provider မှ JSON မဟုတ်သော ဒေတာ ပြန်လာသည်။","th":"ผู้ให้บริการส่งข้อมูลที่ไม่ใช่ JSON"},
   "Trade provider returned no usable records.": {"my":"Provider မှ အသုံးပြုနိုင်သော trade မှတ်တမ်း မရပါ။","th":"ผู้ให้บริการไม่ส่งรายการธุรกรรมที่ใช้ได้"},
