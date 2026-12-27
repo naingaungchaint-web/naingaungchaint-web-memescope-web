@@ -1162,6 +1162,78 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Paper trading error.": {
     "my": "လေ့ကျင့်အရောင်းအဝယ် အမှားဖြစ်နေသည်။",
     "th": "เกิดข้อผิดพลาดการทดลองซื้อขาย"
+  },
+  "Research brief": {
+    "my": "သုတေသန အကျဉ်းချုပ်",
+    "th": "สรุปการวิจัย"
+  },
+  "Capture research snapshot": {
+    "my": "လက်ရှိ သုတေသနဒေတာ သိမ်းရန်",
+    "th": "บันทึกภาพรวมการวิจัย"
+  },
+  "Rule-based research, not AI-generated. Capture the current pair evidence for review or export it to an analyst. The snapshot is not continuously updated.": {
+    "my": "သတ်မှတ်ချက်အခြေခံ သုတေသနဖြစ်ပြီး AI ဖန်တီးချက် မဟုတ်ပါ။ လက်ရှိအတွဲဒေတာကို သိမ်းပြီး သုံးသပ်ပါ သို့မဟုတ် Analyst အတွက် ထုတ်ယူပါ။ သိမ်းထားသည့်ဒေတာသည် အဆက်မပြတ် update မဖြစ်ပါ။",
+    "th": "การวิจัยตามกฎ ไม่ได้สร้างโดย AI บันทึกหลักฐานคู่ปัจจุบันเพื่อทบทวนหรือส่งออกให้นักวิเคราะห์ ภาพรวมที่บันทึกไม่อัปเดตต่อเนื่อง"
+  },
+  "Select a market and capture a snapshot to review risk and missing evidence.": {
+    "my": "ဈေးကွက်တစ်ခု ရွေးပြီး သုတေသနဒေတာ သိမ်းကာ Risk နှင့် မပြည့်စုံသော အချက်များ စစ်ပါ။",
+    "th": "เลือกตลาดและบันทึกข้อมูลเพื่อทบทวนความเสี่ยงและหลักฐานที่ขาด"
+  },
+  "Data check required": {
+    "my": "ဒေတာ ပြန်စစ်ရန်လိုသည်",
+    "th": "ต้องตรวจสอบข้อมูล"
+  },
+  "Review flagged evidence": {
+    "my": "သတိပေးချက် ဒေတာများ သုံးသပ်ရန်",
+    "th": "ทบทวนหลักฐานที่มีสัญญาณเตือน"
+  },
+  "Continue research": {
+    "my": "သုတေသန ဆက်လုပ်ရန်",
+    "th": "วิจัยเพิ่มเติม"
+  },
+  "Download evidence JSON": {
+    "my": "ဒေတာ JSON ဒေါင်းရန်",
+    "th": "ดาวน์โหลด JSON หลักฐาน"
+  },
+  "No AI service is connected. Export contains only this token snapshot; no wallet data or personal trading journal.": {
+    "my": "AI service မချိတ်ထားပါ။ ထုတ်ယူသောဖိုင်တွင် Token ဒေတာသာ ပါပြီး Wallet သို့မဟုတ် ကိုယ်ပိုင် Trade Journal မပါပါ။",
+    "th": "ยังไม่ได้เชื่อมต่อบริการ AI ไฟล์ส่งออกมีเฉพาะภาพรวมโทเคนนี้ ไม่มีข้อมูลวอลเล็ตหรือบันทึกส่วนตัว"
+  },
+  "Hypothetical entry / exit calculator": {
+    "my": "ယူဆချက်အရ ဝယ်/ရောင်း တွက်ချက်စနစ်",
+    "th": "เครื่องคำนวณเข้า/ออกสมมติ"
+  },
+  "Choose your own price-change scenarios; the calculator does not predict targets, stop execution, or market timing. Includes the estimated impact of your fee and slippage assumptions.": {
+    "my": "ကိုယ်တိုင် ဈေးနှုန်းပြောင်းလဲမှု ယူဆချက်များ ရွေးပါ။ စနစ်က ဈေးနှုန်းပန်းတိုင်၊ Stop order အောင်မြင်မှု သို့မဟုတ် ဝယ်ရောင်းချိန် မခန့်မှန်းပါ။ Fee နှင့် slippage ယူဆချက်များ၏ သက်ရောက်မှုကို တွက်သည်။",
+    "th": "กำหนดสมมติฐานการเปลี่ยนแปลงราคาด้วยตนเอง เครื่องคำนวณไม่พยากรณ์เป้าหมาย การดำเนินการ stop หรือจังหวะตลาด รวมผลประมาณการค่าธรรมเนียมและ slippage"
+  },
+  "Hypothetical rise (%)": {
+    "my": "ယူဆဈေးတက်မှု (%)",
+    "th": "ราคาขึ้นสมมติ (%)"
+  },
+  "Hypothetical fall (%)": {
+    "my": "ယူဆဈေးကျမှု (%)",
+    "th": "ราคาลงสมมติ (%)"
+  },
+  "Enter both price-change scenarios and a valid amount. A fresh quote is required.": {
+    "my": "ဈေးတက်/ဈေးကျ ယူဆချက်နှစ်မျိုးနှင့် မှန်ကန်သောပမာဏ ထည့်ပါ။ လတ်ဆတ်သော ဈေးနှုန်းလိုအပ်သည်။",
+    "th": "กรอกสมมติฐานราคาทั้งสองกรณีและจำนวนเงินที่ถูกต้อง ต้องมีราคาล่าสุด"
+  },
+  "Hypothetical upside": {
+    "my": "ယူဆဈေးတက်ရလဒ်",
+    "th": "กรณีราคาขึ้นสมมติ"
+  },
+  "Hypothetical downside": {
+    "my": "ယူဆဈေးကျရလဒ်",
+    "th": "กรณีราคาลงสมมติ"
+  },
+  "Break-even market price": {
+    "my": "အရှုံးအမြတ်မရှိရန် ဈေးနှုန်း",
+    "th": "ราคาตลาดจุดคุ้มทุน"
+  },
+  "After modeled entry and exit costs.": {
+    "my": "ဝယ်/ရောင်း ကုန်ကျစရိတ် ယူဆချက်များ ပါဝင်သည်။",
+    "th": "หลังต้นทุนเข้าและออกตามแบบจำลอง"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }
