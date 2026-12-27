@@ -97,7 +97,7 @@ async function loadDiscovery() {
         let payload;
         try { payload = await upstream.json(); } catch { result={status:502,body:{error:'GeckoTerminal returned non-JSON data.'}}; }
         if (!result) {
-          try {const pools=parseNewPools(payload);result={status:200,body:{source:'GeckoTerminal',fetchedAt:new Date().toISOString(),pools,stale:false}};}
+          try {const pools=parseNewPools(payload);result={status:200,body:{source:'GeckoTerminal',fetchedAt:new Date(Date.now()).toISOString(),pools,stale:false}};}
           catch {result={status:502,body:{error:'GeckoTerminal returned no usable Solana pool records.'}};}
         }
       }
