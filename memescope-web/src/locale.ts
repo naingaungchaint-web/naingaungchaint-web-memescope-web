@@ -3,6 +3,9 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Paper copy assumptions":{"my":"Paper Copy တွက်ချက်မှု အခြေခံများ","th":"สมมติฐานการคัดลอกจำลอง"},
+  "Practice at current price, not the original trade price.":{"my":"မူရင်း trade ဈေးမဟုတ်ဘဲ လက်ရှိဈေးနဲ့ စမ်းသပ်သည်။","th":"ฝึกด้วยราคาปัจจุบัน ไม่ใช่ราคาธุรกรรมเดิม"},
+  "Access code only. Never enter your API key.":{"my":"Access code သာထည့်ပါ။ API key မထည့်ပါနှင့်။","th":"กรอกเฉพาะรหัสเข้าถึง ห้ามกรอก API key"},
   "Matched sample ROI is not actual wallet profit or a buy signal.":{"my":"နမူနာ ROI သည် အမှန်တကယ် wallet အမြတ် သို့မဟုတ် ဝယ်ရန် အချက်ပြမှု မဟုတ်ပါ။","th":"ROI ของตัวอย่างไม่ใช่กำไรจริงของวอลเล็ตหรือสัญญาณซื้อ"},
   "Paper copy workflow": {"my":"Paper Copy လုပ်ဆောင်ပုံ","th":"ขั้นตอนจำลองการคัดลอก"},
   "Connect & load trades": {"my":"ချိတ်ဆက်ပြီး trade ဒေတာယူရန်","th":"เชื่อมต่อและโหลดธุรกรรม"},
