@@ -89,3 +89,11 @@ test('holder numbers only apply risk color to non-pool top ten and largest walle
  assert.match(source,/value=\{percent\(h.top20IncludingPools\)\} \/>/);
  assert.match(source,/value=\{percent\(h.top20ExcludingPools\)\} \/>/);
 });
+
+test('RugCheck panels share the countdown and enable manual retry at zero',async()=>{
+ for(const name of ['SafetyPanel','HolderPanel']){const source=await read(name);assert.match(source,/disabled=\{loading\|\|retrySeconds>0\}/);assert.match(source,/rugCooldownMessage\(lang,retrySeconds\)/);assert.doesNotMatch(source,/new Date\(retryAt\)/);}
+ const source=await readFile(new URL('../src/safety.ts',import.meta.url),'utf8');assert.match(source,/window.setInterval/);assert.match(source,/rugCooldownSeconds\(retryAt\)/);
+});
+test('header puts Solana before the accessible language selector without redundant label',async()=>{
+ const source=await read('App');assert.match(source,/<span className="chip cyan">Solana<\/span>\s*<label className="locale-switch"><select aria-label=\{tr\("Language"\)\}/);assert.doesNotMatch(source,/<span>\{tr\("Language"\)\}<\/span>/);
+});

@@ -45,8 +45,8 @@ export default function App() {
           </div>
         </div>
         <div className="chips">
-          <label className="locale-switch"><span>{tr("Language")}</span><select aria-label={tr("Language")} value={lang} onChange={e=>setLang(normalizeLocale(e.target.value))}>{LANGUAGES.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
           <span className="chip cyan">Solana</span>
+          <label className="locale-switch"><select aria-label={tr("Language")} value={lang} onChange={e=>setLang(normalizeLocale(e.target.value))}>{LANGUAGES.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
         </div>
       </header>
       <SectionNavigation hasPair={!!pair} hasPairs={t.pairs.length>0} hasToken={!!t.address} />

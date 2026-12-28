@@ -4,6 +4,7 @@ import { NA, count } from './format';
 import type { Safety } from './safety';
 import { Icon } from './icons';
 import { Tiles } from './states';
+import { rugCooldownMessage, RUG_LIMIT_MESSAGE } from './safetyData';
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
 const percent = (v: number | null) => (v === null ? NA : `${v.toFixed(2)}%`);
@@ -38,10 +39,10 @@ function Special({ title, holding }: { title: string; holding: Holding }) {
   );
 }
 
-export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
-  loading: boolean; data: Safety | null; error: string; onRetry: () => void; retryAt?:number|null;
+export function HolderPanel({ loading, data, error, onRetry, retrySeconds = 0 }: {
+  loading: boolean; data: Safety | null; error: string; onRetry: () => void; retrySeconds?:number;
 }) {
-  const {tr}=useLocale();
+  const {tr,lang}=useLocale();
   const h = data?.holders ?? null;
   const dominance = h?.dominance ?? 'Unknown';
   const tone = dominance === 'High' ? 'down' : dominance === 'Moderate' ? 'warn' : dominance === 'Lower' ? 'safety-no-flags' : 'mut';
@@ -51,13 +52,13 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
         <div className="safety-heading"><h2><Icon name="users" />{tr("Holder analysis · RugCheck")}</h2>
           <span className={`safety-badge ${tone}`}><span className="safety-dot" aria-hidden="true" />{tr("Whale dominance")}: {tr(dominance)}</span>
         </div>
-        <button type="button" className="ghost" onClick={onRetry} disabled={loading||Boolean(retryAt&&retryAt>Date.now())}>{tr("Reload holders")}</button>
+        <button type="button" className="ghost" onClick={onRetry} disabled={loading||retrySeconds>0}>{tr("Reload holders")}</button>
       </div>
-      {retryAt&&retryAt>Date.now()&&<div className="msg" role="status">{tr('RugCheck rate limit reached.')} {tr('Retry after {time}',{time:new Date(retryAt).toLocaleTimeString()})}</div>}
+      {(retrySeconds>0||error===RUG_LIMIT_MESSAGE)&&<div className="msg" role="status" aria-live="off">{rugCooldownMessage(lang,retrySeconds)}</div>}
       {loading && <div className="mut loading">{tr("Loading holder data…")}</div>}
       {loading && !data && <Tiles n={4} />}
-      {!loading && (error || (data && !h)) && (
-        <div className="msg" role="alert">{tr('Holder data unavailable.')} {tr(error) || data?.problems.find((p) => p.startsWith('Full report')) || tr('The full RugCheck report did not load.')}</div>
+      {!loading && ((error && error!==RUG_LIMIT_MESSAGE) || (data && !h)) && (
+        <div className="msg" role="alert">{tr('Holder data unavailable.')} {tr(error) || data?.problems.find((p) => p.startsWith('Full report'))?.replace(RUG_LIMIT_MESSAGE,rugCooldownMessage(lang,retrySeconds)) || tr('The full RugCheck report did not load.')}</div>
       )}
       {data && h && (
         <div className="stack">

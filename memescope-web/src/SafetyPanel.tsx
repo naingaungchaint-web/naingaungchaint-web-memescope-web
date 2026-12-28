@@ -2,6 +2,7 @@ import { useLocale } from './LocaleContext';
 import { NA, usd } from './format';
 import { Icon } from './icons';
 import { Tiles } from './states';
+import { rugCooldownMessage, RUG_LIMIT_MESSAGE } from './safetyData';
 import type { Authority, Safety } from './safety';
 
 const short = (a: string) => (a.length > 12 ? `${a.slice(0, 4)}…${a.slice(-4)}` : a);
@@ -20,10 +21,10 @@ function Item({ label, value, className = '' }: { label: string; value: string; 
   );
 }
 
-export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retryAt }: {
-  loading: boolean; data: Safety | null; error: string; onRetry: () => void; selectedPair: string | null; retryAt?:number|null;
+export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retrySeconds = 0 }: {
+  loading: boolean; data: Safety | null; error: string; onRetry: () => void; selectedPair: string | null; retrySeconds?:number;
 }) {
-  const {tr}=useLocale();
+  const {tr,lang}=useLocale();
   const level = data?.level.label ?? 'Unknown';
   const badgeTone = data?.level.tone === 'bad' ? 'down' : data?.level.tone === 'warn' ? 'warn' : level === 'No flags reported' ? 'safety-no-flags' : 'mut';
   return (
@@ -32,15 +33,15 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retry
         <div className="safety-heading"><h2><Icon name="shield" />{tr("Token safety · RugCheck")}</h2>
           <span className={`safety-badge ${badgeTone}`} aria-label={`${tr("Risk level")}: ${tr(level)}`}><span className="safety-dot" aria-hidden="true" />{tr(level)}</span>
         </div>
-        <button type="button" className="ghost" onClick={onRetry} disabled={loading||Boolean(retryAt&&retryAt>Date.now())}>{tr("Check again")}</button>
+        <button type="button" className="ghost" onClick={onRetry} disabled={loading||retrySeconds>0}>{tr("Check again")}</button>
       </div>
-      {retryAt&&retryAt>Date.now()&&<div className="msg" role="status">{tr('RugCheck rate limit reached.')} {tr('Retry after {time}',{time:new Date(retryAt).toLocaleTimeString()})}</div>}
+      {(retrySeconds>0||error===RUG_LIMIT_MESSAGE)&&<div className="msg" role="status" aria-live="off">{rugCooldownMessage(lang,retrySeconds)}</div>}
       {loading && <div className="mut loading">{tr("Loading RugCheck report…")}</div>}
       {loading && !data && <Tiles n={8} />}
-      {error && <div className="msg" role="alert">{tr('Safety data unavailable:')} {tr(error)} {tr('This says nothing about whether the token is safe.')}</div>}
+      {error && error!==RUG_LIMIT_MESSAGE && <div className="msg" role="alert">{tr('Safety data unavailable:')} {tr(error)} {tr('This says nothing about whether the token is safe.')}</div>}
       {data && (
         <div className="stack">
-          {data.problems.map((p) => <div key={p} className="msg">{tr('Provider details (original language)')}: {p}</div>)}
+          {data.problems.map((p) => <div key={p} className="msg">{tr('Provider details (original language)')}: {p.includes(RUG_LIMIT_MESSAGE) ? p.replace(RUG_LIMIT_MESSAGE,rugCooldownMessage(lang,retrySeconds)) : p}</div>)}
           <div className="grid">
             <Item label={tr("Risk score (higher is riskier)")} value={data.score === null ? 'Unknown' : `${data.score} / 100`} />
             <Item label={tr("Mint authority")} value={authorityText(data.mint)} className={authorityClass(data.mint)} />
