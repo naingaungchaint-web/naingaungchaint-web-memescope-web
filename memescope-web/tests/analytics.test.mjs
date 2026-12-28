@@ -74,3 +74,29 @@ test('only exact, quote-only output in USDC is accepted and price impact stays i
  for (const bad of [{transaction:'tx'},{taker:'wallet'},{inputMint:'other'},{outputMint:'other'},{inAmount:'12'},{outAmount:'0'},{outAmount:'bad'},{errorCode:1}])
    assert.equal(parseExitQuote({...base,...bad},mint,'123'),null);
 });
+
+const {walletFlow,replay,unusualMove}=await load('observation');
+const event=(seconds,price,more={})=>({mint,pool,at:t+seconds*1000,price,buys:12,sells:8,poolFlag:'none',...more});
+test('backtest enters on next observation, ignores overlapping signals and subtracts round trip cost',()=>{
+ const r=replay([event(0,50),event(30,100),event(60,60),event(330,110,{buys:0})],5,1,'all',60);
+ assert.equal(r.completed,1);assert.equal(r.mean.toFixed(2),'9.00');assert.equal(r.win,100);assert.equal(r.pending,false);
+});
+test('simulation rejects missing and cross-pool data',()=>{
+ const r=replay([event(0,50),event(30,100),event(391,120)],5,1,'all',60);
+ assert.equal(r.missing,1);assert.equal(r.mean,null);assert.equal(r.pending,true);
+ assert.throws(()=>replay([event(0,1),event(1,2,{pool:'other'})],5,1,'all',60));
+});
+test('simulation honors sample threshold and flag filter',()=>{
+ for(const options of [{buys:1,sells:0},{buys:11,sells:9},{poolFlag:'high'}]){
+ const r=replay([event(0,1,options),event(10,1),event(310,2)],5,1,'none',60);
+ assert.equal(r.completed,0);}
+});
+test('creator sell matching and wallet ranking use only the loaded sample',()=>{
+ const trades=[{wallet:'a',side:'buy',usd:20},{wallet:'b',side:'sell',usd:80},{wallet:'a',side:'sell',usd:3}];
+ assert.deepEqual(walletFlow(trades,'a'),{sales:1,amount:3,leaders:[['b',-80],['a',17]]});
+ assert.equal(walletFlow(trades,null).sales,0);
+});
+test('unusual activity requires fresh volume and a sufficient trade sample',()=>{
+ assert.equal(unusualMove(-10,100,20,false),'down');assert.equal(unusualMove(10,100,20,false),'up');
+ for(const input of [[10,99,20,false],[10,100,19,false],[10,100,20,true],[null,100,20,false]])assert.equal(unusualMove(...input),null);
+});

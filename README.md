@@ -83,6 +83,6 @@ The overview separates token controls, concentration, selected-pool liquidity ri
 
 ## Limitations
 
-No automated trade execution, trained predictive model, independently verified wallet ownership, complete holder census, market-depth slippage model, or historical backtest. Risk flags are transparent heuristics; a lack of flags does not guarantee safety. Provider retrieval timestamps do not necessarily equal the underlying observation time. Paper trading is a hypothetical simulation with assumed fees and slippage, not evidence of real returns. No paid LLM service or live X API is connected.
+No automated trade execution, trained predictive model, independently verified wallet ownership, complete holder census, market-depth slippage model, or market-wide historical backtest. Risk flags are transparent heuristics; a lack of flags does not guarantee safety. Provider retrieval timestamps do not necessarily equal the underlying observation time. Paper trading is a hypothetical simulation with assumed fees and slippage, not evidence of real returns. No paid LLM service or live X API is connected.
 
 **Not financial advice.**

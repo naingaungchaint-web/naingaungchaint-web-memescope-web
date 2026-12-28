@@ -3,6 +3,23 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Backtest on saved prices": {"my": "သိမ်းထားသောဈေးများဖြင့် စမ်းတွက်ရန်", "th": "ทดสอบย้อนหลังด้วยราคาที่บันทึก"},
+  "Uses the pool filter above and at least 20 trades in 5m. Entry at the next quote within 60s. One position at a time. Exit within 60s after the holding period.": {"my": "အပေါ်က Pool စစ်ထုတ်မှုကို သုံးပြီး ၅ မိနစ်အတွင်း အနည်းဆုံး အရောင်းအဝယ် ၂၀ ရှိရမည်။ စက္ကန့် ၆၀ အတွင်း နောက်ဈေးဖြင့် ဝယ်ပြီး သတ်မှတ်ချိန်ပြည့်ပြီးနောက် စက္ကန့် ၆၀ အတွင်း ပြန်ရောင်းသည်ဟု ယူဆသည်။ တစ်ကြိမ်လျှင် တစ်ခုသာ တွက်သည်။", "th": "ใช้ตัวกรองพูลด้านบนและอย่างน้อย 20 ธุรกรรมใน 5 นาที เข้าเมื่อมีราคาถัดไปภายใน 60 วินาที ถือครั้งละหนึ่งสถานะ ออกภายใน 60 วินาทีหลังครบกำหนด"},
+  "Minimum buy share": {"my": "အနည်းဆုံး အဝယ်အချိုး", "th": "สัดส่วนซื้อขั้นต่ำ"},
+  "Hold time": {"my": "ကိုင်ထားချိန်", "th": "ระยะเวลาถือ"},
+  "Total cost per trade": {"my": "တစ်ကြိမ်စာ ဝယ်ရောင်းစရိတ်", "th": "ต้นทุนรวมต่อรอบ"},
+  "Completed / missing / pending": {"my": "ပြီးစီး / ဒေတာပျောက် / စောင့်ဆဲ", "th": "เสร็จ / ข้อมูลขาด / รอ"},
+  "Mean after cost": {"my": "ကုန်ကျစရိတ်နုတ်ပြီး ပျမ်းမျှ", "th": "เฉลี่ยหลังหักต้นทุน"},
+  "Worst after cost": {"my": "စရိတ်နုတ်ပြီး အနိမ့်ဆုံး", "th": "ต่ำสุดหลังหักต้นทุน"},
+  "Positive after cost": {"my": "စရိတ်နုတ်ပြီး အမြတ်ရှိသည့်အချိုး", "th": "สัดส่วนกำไรหลังหักต้นทุน"},
+  "Too few completed trades for a reliable comparison.": {"my": "ယုံကြည်စွာ နှိုင်းယှဉ်ရန် ပြီးစီးသောအကြိမ်ရေ နည်းနေသည်။", "th": "จำนวนรอบยังน้อยเกินไปสำหรับการเปรียบเทียบที่น่าเชื่อถือ"},
+  "Simulated price changes less the selected cost as a percentage of entry value. Missing trades are excluded and can bias results. Execution is not guaranteed.": {"my": "ဝယ်ယူတန်ဖိုးအပေါ် ရွေးထားသော စရိတ်ရာခိုင်နှုန်းကို နုတ်တွက်သည်။ ဒေတာပျောက်သည့်အကြိမ်များ ဖယ်ထား၍ ရလဒ်လွဲနိုင်သည်။ လက်တွေ့တွင် ထိုဈေးဖြင့် ရောင်းဝယ်နိုင်မည်ဟု အာမခံမရှိပါ။", "th": "จำลองการเปลี่ยนแปลงราคาหักต้นทุนตามสัดส่วนมูลค่าเข้า การตัดรอบที่ข้อมูลขาดอาจทำให้ผลเอนเอียง ไม่รับประกันการซื้อขายจริง"},
+  "Reported creator sells in sample": {"my": "နမူနာထဲတွင် ဖော်ပြထားသော Creator လိပ်စာ၏ အရောင်းများ", "th": "ยอดขายของที่อยู่ผู้สร้างที่รายงานในตัวอย่าง"},
+  "Top wallets by absolute net flow": {"my": "အသားတင် ဝင်ထွက်ပမာဏအများဆုံး Wallet များ", "th": "กระเป๋าที่มียอดสุทธิสูงสุดตามค่าสัมบูรณ์"},
+  "Buy USD less sell USD in this sample. Wallet ownership and profitability are unverified.": {"my": "နမူနာထဲမှ ဝယ်ငွေကို ရောင်းငွေနုတ်ထားသည်။ ပိုင်ရှင်နှင့် အမြတ်ရရှိမှုကို အတည်မပြုထားပါ။", "th": "ยอดซื้อหักยอดขายในตัวอย่าง หน่วย USD ยังไม่ได้ยืนยันเจ้าของหรือกำไร"},
+  "Rapid rise": {"my": "ဈေးအလျင်အမြန်တက်နေသည်", "th": "ราคาขึ้นเร็ว"},
+  "Rapid fall": {"my": "ဈေးအလျင်အမြန်ကျနေသည်", "th": "ราคาลงเร็ว"},
+  "5m price move ≥10% with at least twice the usual volume and 20+ trades. Cause unknown.": {"my": "၅ မိနစ်အတွင်း ဈေး ၁၀% နှင့်အထက် ပြောင်းပြီး Volume အနည်းဆုံး ၂ ဆ၊ အရောင်းအဝယ် အကြိမ် ၂၀ နှင့်အထက် ရှိသည်။ အကြောင်းရင်း မသိရသေးပါ။", "th": "ราคาเปลี่ยนอย่างน้อย 10% ใน 5 นาที ปริมาณอย่างน้อย 2 เท่าและอย่างน้อย 20 รายการ ยังไม่ทราบสาเหตุ"},
   "Exit estimate": {"my": "ပြန်ရောင်းလျှင် ရနိုင်မည့် တန်ဖိုး", "th": "ประมาณการเมื่อขาย"},
   "Requests a hypothetical token-to-USDC quote from Jupiter. Routes may use other pools. No wallet or trade. Estimates expire after 30 seconds and exclude network costs.": {"my": "Jupiter မှ Token ကို USDC သို့ လဲလှယ်မည့် နမူနာဈေးနှုန်းကို တောင်းယူသည်။ အခြား Pool များလည်း သုံးနိုင်သည်။ Wallet မချိတ်ပါ။ အရောင်းအဝယ် မလုပ်ပါ။ စက္ကန့် ၃၀ အကြာတွင် သက်တမ်းကုန်ပြီး ကွန်ရက်ခ မပါဝင်ပါ။", "th": "ขอราคาจำลองแลกโทเคนเป็น USDC จาก Jupiter เส้นทางอาจผ่านพูลอื่น ไม่เชื่อมวอลเล็ตและไม่มีการซื้อขาย ราคาใช้ได้ 30 วินาทีและไม่รวมค่าธรรมเนียมเครือข่าย"},
   "No verified Jupiter quote available.": {"my": "Jupiter မှ အတည်ပြုနိုင်သောဈေး မရပါ။", "th": "ไม่มีราคาที่ตรวจสอบได้จาก Jupiter"},

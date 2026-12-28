@@ -1,3 +1,4 @@
+import {Replay} from './Replay';
 import {useEffect,useMemo,useState} from 'react';
 import type {Pair} from './api';
 import type {Safety} from './safetyData';
@@ -66,6 +67,7 @@ export function HistoryPanel({pair,updated,stale,safety}:{pair:Pair;updated:Date
         <label className="row">{tr('Pool flag at observation')} <select value={filter} onChange={e=>setFilter(e.target.value as Filter)}>
           {(Object.keys(groupNames) as Filter[]).map(k=><option key={k} value={k}>{tr(groupNames[k])}</option>)}
         </select></label>
+        <Replay rows={rows} filter={filter} />
         <div className="scroll"><table><thead><tr>{['Window','Matched / eligible','Mean price change','Positive changes'].map(k=><th key={k}>{tr(k)}</th>)}</tr></thead>
           <tbody>{stats.map((r,i)=><tr key={i}><td>{horizonsText[i]}</td><td>{r.matched} / {r.eligible}</td><td>{r.mean==null?'—':pct(r.mean)}</td>
             <td>{r.positivePct==null?'—':r.positivePct.toFixed(1)+'%'}</td></tr>)}</tbody></table></div>

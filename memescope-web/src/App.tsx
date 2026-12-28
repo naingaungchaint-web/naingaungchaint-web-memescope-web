@@ -146,7 +146,7 @@ export default function App() {
           {holderPanel}
         </section>
       )}
-      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.stale} loading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
+      <WalletCopyPanel creator={safety.data?.holders?.creator.address ?? null} pair={pair} updated={t.updated} stale={t.stale} loading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.stale} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.stale} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
