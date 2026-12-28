@@ -100,3 +100,26 @@ test('unusual activity requires fresh volume and a sufficient trade sample',()=>
  assert.equal(unusualMove(-10,100,20,false),'down');assert.equal(unusualMove(10,100,20,false),'up');
  for(const input of [[10,99,20,false],[10,100,19,false],[10,100,20,true],[null,100,20,false]])assert.equal(unusualMove(...input),null);
 });
+
+const {buildReview}=await load('riskEngine');
+const reviewInput={now:t,marketUpdated:new Date(t),marketStale:false,safetyLoading:false,safety:null,
+ pair:{baseToken:{address:mint,name:'UNTRUSTED'},pairAddress:pool,priceChange:{m5:10,h1:12},txns:{m5:{buys:16,sells:4}},volume:{m5:500,h1:1600},liquidity:{usd:4000},accessCode:'PRIVATE'}};
+test('local review uses validated numeric inputs and public identifiers only',()=>{
+ const r=buildReview(reviewInput,'my');
+ assert.equal(r.grades.momentum,3);assert.equal(r.grades.whale,null);assert.equal(r.grades.liquidity,2);
+ assert.match(r.prompt,/Burmese/);assert.doesNotMatch(r.prompt,/UNTRUSTED|PRIVATE/);
+ assert.equal(JSON.parse(r.prompt.split('\n').slice(1).join('\n')).dexScreener.transactions5m.share,80);
+});
+test('stale or thin observations cannot yield a momentum score',()=>{
+ for(const change of [{marketStale:true},{now:t+90001},{pair:{...reviewInput.pair,txns:{m5:{buys:1,sells:0}}}}]){
+  assert.equal(buildReview({...reviewInput,...change},'th').grades.momentum,null);
+ }
+ assert.equal(buildReview({...reviewInput,marketStale:true},'en').grades.coverage,0);
+});
+test('pool lock is scoped and expired safety is removed',()=>{
+ const safety={checked:new Date(t),mint:{state:'revoked'},freeze:{state:'revoked'},problems:[],markets:[{address:'Other',lockedPct:99}],risks:[],rugged:false};
+ const read=opts=>JSON.parse(buildReview({...reviewInput,safety,...opts},'en').prompt.split('\n').slice(1).join('\n'));
+ assert.equal(read({}).rugCheck.selectedPoolLockedPct,null);
+ assert.equal(read({safetyLoading:true}).rugCheck,null);
+ assert.equal(read({now:t+300001}).rugCheck,null);
+});

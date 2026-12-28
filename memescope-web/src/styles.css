@@ -446,3 +446,10 @@ tr[aria-selected=true],tr[aria-selected=true]:hover{background:#14251c;box-shado
 .study-tools details summary{font-size:13px;cursor:pointer}
 .study-tools p{margin:8px 0;line-height:1.65}
 @media(max-width:500px){.study-tools{grid-template-columns:minmax(0,1fr)}}
+.local-review{min-width:0}
+.local-review>.row{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.local-review h3{margin:0}
+.local-review p{line-height:1.7;margin:8px 0;font-size:14px}
+.local-review .flow-metrics{border-block:1px solid var(--line);margin-bottom:10px}
+.local-review textarea{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--line);padding:12px;font:14px/1.6 monospace;resize:vertical;border-radius:6px;overflow-wrap:anywhere}
+.local-review .stack .row{flex-wrap:wrap}

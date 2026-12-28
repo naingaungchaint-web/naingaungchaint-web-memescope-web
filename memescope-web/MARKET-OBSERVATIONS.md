@@ -26,3 +26,9 @@ For each mature observation, the outcome table uses the first same-pool quote at
 Rapid moves require a fresh five-minute change of at least 10% in either direction, 20 trades and twice the prior five-minute volume baseline. These thresholds are illustrative. The wallet table ranks the five largest absolute net flows from the loaded sample. Creator sales match only the reported address.
 
 The local backtest applies the pool flag filter and minimum buy share at signal time. Entry uses the next snapshot within 60 seconds. The first price within 60 seconds after the holding period closes the simulated position. Positions never overlap. Missing prices count separately. The arithmetic mean, worst return and positive fraction deduct an illustrative round-trip cost from each percentage return. Results exclude missing trades, assume fills and may be biased by gaps, filtering and short samples.
+
+## Local review and ChatGPT
+
+The overview uses a descriptive momentum index from −3 to +3. Add the direction of the five-minute price change and buy share relative to 50%. Repeat the price direction when volume exceeds its trailing baseline. This is an illustrative rule. Risk bands map existing flags to 0, 1 and 2. Coverage counts assessable categories from current inputs. Missing scores display a dash.
+
+Analyze with ChatGPT prepares a local prompt using public token and pool identifiers, numeric observations, times, rule flags and gaps. It omits private wallet samples, free-text token metadata, access codes and journals. Copy the preview and paste it into ChatGPT to request a separate analysis. No OpenAI key, background transmission or automatic submission is used.
