@@ -391,3 +391,10 @@ tr[aria-selected=true],tr[aria-selected=true]:hover{background:#14251c;box-shado
 .safety-badge.warn{background:#2a220d}
 .safety-badge.safety-no-flags{color:var(--fg);background:transparent}
 .safety-badge.mut{background:transparent}
+
+/* Put the access warning inside the empty field; keep it available while typing. */
+.wallet-code-caption{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.wallet-code-hint{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wallet-code-label.has-code .wallet-code-hint,.wallet-code-label:focus-within .wallet-code-hint{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}
+.wallet-code-label input::placeholder{color:var(--mut);opacity:1}
+@media(max-width:600px){.wallet-code-hint{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}.wallet-code-label input::placeholder{color:transparent}}

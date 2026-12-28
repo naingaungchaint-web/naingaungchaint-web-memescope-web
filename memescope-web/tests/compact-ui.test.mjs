@@ -64,3 +64,11 @@ test('Holder heading distinguishes high, moderate, lower and unknown dominance',
  assert.match(source,/\{tr\("Whale dominance"\)\}: \{tr\(dominance\)\}/);
  assert.match(source,/Whale dominance is a screening heuristic, not a safety rating/);
 });
+
+test('wallet access warning is in the input and remains accessible while typing',async()=>{
+ const source=await read('WalletCopyPanel');
+ assert.match(source,/type="password"[^>]*aria-describedby="wallet-code-hint"[^>]*placeholder=\{tr\('Access code only. Never enter your API key.'\)\}/);
+ assert.match(source,/id="wallet-code-hint"/);
+ const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+ assert.match(css,/\.wallet-code-label\.has-code \ .wallet-code-hint|\.wallet-code-label\.has-code \.wallet-code-hint/);
+});
