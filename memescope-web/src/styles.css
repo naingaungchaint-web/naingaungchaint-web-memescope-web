@@ -252,3 +252,24 @@ html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}
 .market-strip dt{font-size:11px;color:var(--mut);line-height:1.35;font-weight:600;white-space:nowrap}
 .market-strip dd{margin:0;font:700 clamp(15px,1.7vw,20px)/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.market-strip{grid-template-columns:repeat(4,minmax(120px,max-content))}.market-strip>div{padding:8px 11px}.market-strip dd{font-size:15px}}
+
+
+/* True-black terminal theme: neutral surfaces, high-contrast typography,
+   and preserved green/red/yellow/cyan semantic indicators. */
+:root{
+  --bg:#000000;--panel:#080808;--raised:#111111;--line:#2b2b2b;--line-hi:#484848;
+  --fg:#f5f5f5;--mut:#a9a9a9;--acc:#62b5ff;
+}
+html,body{background:#000000}
+.top{border-color:var(--line)}
+.panel,.hero,.risk-hero{background:var(--panel);border-color:var(--line);box-shadow:none}
+.tile,.copy-stage{background:var(--raised);border-color:var(--line);box-shadow:none}
+.section-nav,.section-nav.section-dock{background:#000000;border-color:var(--line);box-shadow:none}
+.hero .link,.pair-picker select,.discovery .note{background:var(--raised)}
+thead th{background:#141414;color:var(--fg)}
+tbody tr:hover{background:#141414}
+.risk-coverage{border-color:var(--line)}
+.skel{background:linear-gradient(90deg,#161616 25%,#252525 45%,#161616 65%);background-size:300% 100%}
+.change.up{background:#0b2a20;border-color:#1d5a43}
+.change.down{background:#2b111a;border-color:#64283a}
+.copy-next{background:#08252b}
