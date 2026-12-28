@@ -6,3 +6,5 @@ The keyless GeckoTerminal endpoint repeatedly returned HTTP 429 in the preview. 
 4. Test the preview, then configure the production deployment secrets only if the owner chooses to release. The authenticated data route uses no public browser cache, an internal sixty-second data cache and honors provider cooldown. No key is returned to the browser. Free quota and provider availability still apply. Do not enable a paid plan.
 5. For the free Demo plan the official API supports recent pool trades; longer history and full wallet P&L may require paid plans.
 Official docs: https://docs.coingecko.com/demo/reference/authentication
+
+Paper copy results: reopen the exact pool with Analyze token, then Close virtually to exit a simulated position without waiting for a source wallet sell. Closed-trade metrics include estimated fees and slippage; the CSV identifies wallet, source transactions, and manual versus copied exits. No private access code or API key is exported.

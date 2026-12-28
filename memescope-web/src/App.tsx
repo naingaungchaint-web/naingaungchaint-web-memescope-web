@@ -128,7 +128,7 @@ export default function App() {
           {holderPanel}
         </section>
       )}
-      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.error.startsWith("Refresh failed")} loading={t.loading} />
+      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.error.startsWith("Refresh failed")} loading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />

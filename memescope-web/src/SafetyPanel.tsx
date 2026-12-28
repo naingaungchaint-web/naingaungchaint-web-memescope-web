@@ -69,8 +69,8 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retry
             </ul>
           </div>
 
-          <div>
-            <h2>{tr("Liquidity pools")}</h2>
+          <details className="compact-details">
+            <summary>{tr("Liquidity pools")}</summary>
             {!data.markets?.length ? (
               <div className="mut">{tr(data.markets ? 'RugCheck listed no pools.' : 'Pool data unavailable.')}</div>
             ) : (
@@ -91,10 +91,11 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retry
                 </table>
               </div>
             )}
-          </div>
-          <div className="mut">
+          </details>
+          <div className="mut">{tr("Provider fetched")} {data.checked.toLocaleString()}</div>
+          <details className="compact-details"><summary>{tr("Data source & limits")}</summary><div className="mut">
             {tr("Checked {date}. RugCheck's figures may be cached. It reports LP as locked and does not list burned LP separately here. This is not financial advice.",{date:data.checked.toLocaleString()})}
-          </div>
+          </div></details>
         </div>
       )}
     </section>

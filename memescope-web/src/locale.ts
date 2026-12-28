@@ -1353,6 +1353,58 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Retry after {time}": {
     "my": "{time} နောက်မှ ပြန်စမ်းပါ။",
     "th": "ลองอีกครั้งหลัง {time}"
+  },
+  "Exit method": {
+    "my": "ထွက်သည့်နည်းလမ်း",
+    "th": "วิธีปิดสถานะ"
+  },
+  "Copied sell": {
+    "my": "Wallet ရောင်းမှုအတိုင်း",
+    "th": "ขายตามวอลเล็ต"
+  },
+  "Manual exit": {
+    "my": "ကိုယ်တိုင်ပိတ်ခြင်း",
+    "th": "ปิดเอง"
+  },
+  "Close virtually uses the current same-pool quote without waiting for a wallet sell.": {
+    "my": "Wallet ရောင်းတာကို မစောင့်ဘဲ တူညီတဲ့ pool ရဲ့ လက်ရှိဈေးနဲ့ စမ်းရောင်းနိုင်ပါတယ်။",
+    "th": "ปิดสถานะจำลองด้วยราคาปัจจุบันของพูลเดิมได้โดยไม่ต้องรอวอลเล็ตขาย"
+  },
+  "Whale dominance is a screening heuristic, not a safety rating.": {
+    "my": "Whale dominance သည် သုံးသပ်ရန်အညွှန်းသာဖြစ်ပြီး လုံခြုံမှုအဆင့် မဟုတ်ပါ။",
+    "th": "การกระจุกตัวของวาฬเป็นเกณฑ์คัดกรอง ไม่ใช่คะแนนความปลอดภัย"
+  },
+  "Whale dominance methodology": {
+    "my": "Whale dominance တွက်ချက်ပုံ",
+    "th": "วิธีคำนวณการกระจุกตัวของวาฬ"
+  },
+  "Data source & limits": {
+    "my": "ဒေတာရင်းမြစ်နှင့် ကန့်သတ်ချက်များ",
+    "th": "แหล่งข้อมูลและข้อจำกัด"
+  },
+  "New pool age is not token age.": {
+    "my": "Pool အသက်သည် Token အသက် မဟုတ်ပါ။",
+    "th": "อายุพูลไม่ใช่อายุโทเคน"
+  },
+  "Saved snapshots, not live alerts.": {
+    "my": "သိမ်းထားသောဒေတာသာ ဖြစ်သည်။",
+    "th": "ข้อมูลที่บันทึกไว้ ไม่ใช่การแจ้งเตือนสด"
+  },
+  "Rule-based research (not AI-generated)": {
+    "my": "စည်းမျဉ်းအခြေခံ သုံးသပ်ချက် (AI မဟုတ်ပါ)",
+    "th": "วิจัยตามกฎ (ไม่ได้สร้างโดย AI)"
+  },
+  "Hypothetical scenarios only; no predictions.": {
+    "my": "ယူဆချက်များသာ၊ ခန့်မှန်းချက် မဟုတ်ပါ။",
+    "th": "สถานการณ์สมมติเท่านั้น ไม่ใช่การพยากรณ์"
+  },
+  "Simulation assumptions": {
+    "my": "စမ်းသပ်မှု ယူဆချက်များ",
+    "th": "สมมติฐานการจำลอง"
+  },
+  "Performance definitions": {
+    "my": "ရလဒ်များ တွက်ချက်ပုံ",
+    "th": "วิธีคำนวณผลการจำลอง"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }

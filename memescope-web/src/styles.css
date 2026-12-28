@@ -202,17 +202,13 @@ html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}
 
 .research-panel{display:flex;flex-direction:column;gap:14px}.research-panel hr{border:0;border-top:1px solid var(--line);width:100%}
 
-/* Sticky section dock: a persistent location label plus scrollable tabs. */
+/* Sticky section dock: compact scrollable tabs with active section highlighting. */
 .section-nav.section-dock{position:sticky;top:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:8px;background:#0b1222fa;overflow:visible;box-shadow:0 8px 18px #0006;align-self:start}
-.section-current{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px;color:var(--mut)}
-.section-current strong{color:var(--cyan);overflow-wrap:anywhere;font-size:13px;min-width:0}
-.section-jump{margin-left:auto;min-width:0;max-width:48%}
-.section-jump select{max-width:100%;padding:5px 8px;font-size:12px;background:var(--raised);color:var(--fg);border:1px solid var(--line-hi);border-radius:6px}
 .section-links{display:flex;min-width:0;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
 .section-links a{flex:none;border:1px solid transparent;white-space:nowrap}
 .section-links a[aria-current="location"]{color:var(--cyan);background:#143344;border-color:#38d6ee88;text-decoration:none}
-.section-anchor,#safety,#holders,#risk-engine{scroll-margin-top:calc(var(--section-nav-height,105px) + 14px)}
-@media(max-width:600px){.section-nav.section-dock{padding:6px;gap:3px}.section-current{font-size:11px;gap:5px}.section-current strong{font-size:12px}.section-jump{max-width:45%}.section-links a{padding:7px 9px;font-size:11px}}
+.section-anchor,#safety,#holders,#risk-engine{scroll-margin-top:calc(var(--section-nav-height,60px) + 14px)}
+@media(max-width:600px){.section-nav.section-dock{padding:6px;gap:3px}.section-links a{padding:7px 9px;font-size:11px}}
 
 /* Guided paper-copy workflow */
 .copy-workflow{display:flex;gap:6px;overflow-x:auto;min-width:0;padding:3px 0}
@@ -234,3 +230,11 @@ html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}
 .copy-feedback.success{background:#0b3024;border:1px solid #1f6647;color:var(--up);padding:12px;border-radius:8px}
 .copy-stage .scroll td:nth-child(2){text-align:left}
 @media(max-width:600px){.copy-stage{padding:10px}.copy-stage h3{font-size:14px}.copy-workflow{gap:4px}.copy-step-tab{flex-basis:115px;padding:6px 8px}.copy-stage .copy-primary{padding:8px 10px;font-size:12px}}
+
+/* Compact disclosure rows preserve evidence without a wall of text. */
+.compact-details{border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--mut);font-size:12px;min-width:0}
+.compact-details>summary{font-weight:650;color:var(--fg);cursor:pointer;line-height:1.5}
+.compact-details>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.compact-details[open]>summary{margin-bottom:10px;color:var(--cyan)}
+.compact-details p{margin:6px 0;overflow-wrap:anywhere}
+.risk-limit-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}.risk-limit-list>div{padding:10px;border:1px solid var(--line);border-radius:7px}.risk-limit-list p{margin:6px 0}
