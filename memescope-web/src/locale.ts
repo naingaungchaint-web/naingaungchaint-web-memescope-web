@@ -1405,6 +1405,38 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Performance definitions": {
     "my": "ရလဒ်များ တွက်ချက်ပုံ",
     "th": "วิธีคำนวณผลการจำลอง"
+  },
+  "Performance by source wallet": {
+    "my": "Wallet တစ်ခုချင်းစီ၏ စမ်းသပ်ရလဒ်",
+    "th": "ผลการจำลองแยกตามวอลเล็ตต้นทาง"
+  },
+  "Your own simulated results, including manual exits and copied sells. Net return uses closed position cost; these are not actual wallet returns or predictions.": {
+    "my": "ကိုယ်တိုင် စမ်းသပ်ရရှိသော ရလဒ်များပါ။ ကိုယ်တိုင်ပိတ်ခြင်းနှင့် Wallet ရောင်းမှုအတိုင်းပိတ်ခြင်း နှစ်မျိုးပါဝင်သည်။ ပိတ်ပြီးသော position ၏ မူလကုန်ကျငွေဖြင့် အမြတ်နှုန်းတွက်ထားပြီး Wallet အစစ်၏ အမြတ် သို့မဟုတ် ခန့်မှန်းချက် မဟုတ်ပါ။",
+    "th": "ผลการจำลองของคุณเอง รวมการปิดเองและขายตามวอลเล็ต อัตราผลตอบแทนสุทธิคิดจากต้นทุนสถานะที่ปิดแล้ว ไม่ใช่ผลตอบแทนจริงของวอลเล็ตหรือการพยากรณ์"
+  },
+  "No paper copies yet.": {
+    "my": "စမ်းသပ်ကူးယူထားသည့် trade မရှိသေးပါ။",
+    "th": "ยังไม่มีรายการคัดลอกจำลอง"
+  },
+  "Net simulated return": {
+    "my": "စမ်းသပ်အမြတ်နှုန်း (အသားတင်)",
+    "th": "ผลตอบแทนจำลองสุทธิ"
+  },
+  "Manual exits": {
+    "my": "ကိုယ်တိုင်ပိတ်သည့်အရေအတွက်",
+    "th": "จำนวนการปิดเอง"
+  },
+  "Small sample (<5 closed)": {
+    "my": "နမူနာနည်းသည် (ပိတ်ပြီး ၅ ခုအောက်)",
+    "th": "ตัวอย่างน้อย (ปิดแล้วน้อยกว่า 5)"
+  },
+  "Fresh trade sample": {
+    "my": "လတ်ဆတ်သော Trade ဒေတာ",
+    "th": "ตัวอย่างรายการซื้อขายล่าสุด"
+  },
+  "Trade sample expired — reload before copying": {
+    "my": "Trade ဒေတာ သက်တမ်းကျော်နေပြီ။ ပြန်ယူပြီးမှ စမ်းပါ။",
+    "th": "ข้อมูลรายการซื้อขายหมดอายุ โหลดใหม่ก่อนคัดลอก"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }
