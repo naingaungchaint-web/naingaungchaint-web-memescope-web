@@ -4,3 +4,12 @@ import {readFile} from 'node:fs/promises';
 const read=n=>readFile(new URL('../src/'+n+'.tsx',import.meta.url),'utf8');
 test('holder and liquidity tables use native disclosure controls',async()=>{assert.match(await read('HolderPanel'),/<details className="compact-details">\s*<summary>\{tr\("Top 20 reported holders, pools included"\)\}/);assert.match(await read('SafetyPanel'),/<details className="compact-details">\s*<summary>\{tr\("Liquidity pools"\)\}/);});
 test('risk data gaps and actual safety warnings remain directly visible',async()=>{assert.match(await read('RiskPanel'),/<div className="risk-gap" role="status">/);assert.match(await read('SafetyPanel'),/<h2 className="warn">.*Warnings/);assert.match(await read('WalletCopyPanel'),/Matched sample ROI is not actual wallet profit or a buy signal/);});
+test('market overview renders one metric strip and keeps all detailed metrics',async()=>{
+ const source=await read('components');
+ assert.match(source,/<dl className="panel market-strip"/);
+ assert.match(source,/FRAMES\.slice\(0,2\)/);
+ assert.match(source,/More market metrics/);
+ const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+ assert.match(css,/\.market-strip\{[^}]*grid-template-columns:repeat\(4/);
+ assert.match(css,/\.market-strip\{[^}]*overflow-x:auto/);
+});

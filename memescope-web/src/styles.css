@@ -244,3 +244,11 @@ html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}
 .market-links small{max-width:240px}.pool-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .risk-quick-flags{display:flex;gap:6px;flex-wrap:wrap}.risk-quick-flags:empty{display:none}
 @media(max-width:600px){.market-links{align-items:flex-start;text-align:left}.pool-actions{min-width:110px}}
+
+/* Four primary market metrics share one low-profile row, even on phones. */
+.market-strip{margin:0;display:grid;grid-template-columns:repeat(4,minmax(132px,1fr));gap:0;overflow-x:auto;padding:0;scrollbar-width:thin}
+.market-strip>div{min-width:0;padding:9px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.market-strip>div:last-child{border-right:0}
+.market-strip dt{font-size:11px;color:var(--mut);line-height:1.35;font-weight:600;white-space:nowrap}
+.market-strip dd{margin:0;font:700 clamp(15px,1.7vw,20px)/1.4 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.market-strip{grid-template-columns:repeat(4,minmax(120px,max-content))}.market-strip>div{padding:8px 11px}.market-strip dd{font-size:15px}}

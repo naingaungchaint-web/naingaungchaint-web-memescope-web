@@ -102,19 +102,13 @@ export function MarketStats({ pair: p }: { pair: Pair }) {
   const {tr}=useLocale();
   return (
     <>
-      <div className="grid">
-        <Stat icon="cap" title={tr("Market cap")} value={usd(p.marketCap)} />
-        <Stat icon="drop" title={tr("Liquidity (USD)")} value={usd(p.liquidity?.usd)} />
-        {FRAMES.slice(0,2).map(([k, label]) => {
-          const change = p.priceChange?.[k];
-          return (
-            <section className={`panel change ${tone(change)}`} key={k}>
-              <h2>{label} {tr('price change')}</h2>
-              <div className="val">{tr(pct(change))}</div>
-            </section>
-          );
-        })}
-      </div>
+      <dl className="panel market-strip" aria-label={tr("Market overview")}>
+        <div><dt>{tr("Market cap")}</dt><dd className="cyan">{tr(usd(p.marketCap))}</dd></div>
+        <div><dt>{tr("Liquidity (USD)")}</dt><dd className="cyan">{tr(usd(p.liquidity?.usd))}</dd></div>
+        {FRAMES.slice(0,2).map(([k, label]) => <div key={k}>
+          <dt>{label} {tr('price change')}</dt><dd className={tone(p.priceChange?.[k])}>{tr(pct(p.priceChange?.[k]))}</dd>
+        </div>)}
+      </dl>
       <details className="compact-details panel"><summary>{tr("More market metrics")}</summary><div className="grid"><Stat icon="layers" title={tr("FDV")} value={usd(p.fdv)} /><Stat icon="bars" title={tr("24h volume")} value={usd(p.volume?.h24)} />{FRAMES.slice(2).map(([k,label])=><section className={`panel change ${tone(p.priceChange?.[k])}`} key={k}><h2>{label} {tr('price change')}</h2><div className="val">{tr(pct(p.priceChange?.[k]))}</div></section>)}</div></details>
     </>
   );
