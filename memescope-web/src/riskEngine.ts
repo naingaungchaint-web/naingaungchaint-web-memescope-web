@@ -69,9 +69,8 @@ export function assessRisk(input:RiskInput):RiskReport {
   else if(risks&&safety?.rugged===false)rugFlag='none';
   findings.push(finding('RugCheck flags',rugFlag,`Rugged flag: ${safety?.rugged===true?'Yes':safety?.rugged===false?'Not flagged':'Unknown'}. ${risks?.length??'Unknown'} reported risk items.`,sourceSafety,'An absent flag is not a guarantee against a rug pull.'));
   const change=number(pair?.priceChange?.h1,true);
-  const b=number(pair?.txns?.m5?.buys),s=number(pair?.txns?.m5?.sells);
-  const total=b!==null&&s!==null&&Number.isSafeInteger(b)&&Number.isSafeInteger(s)?b+s:null;
-  const side=total!==null&&total>=SCREEN.minimumTrades?Math.max(b!,s!)/total:null;
+  const {buys,sells,total,share}=tradeSample(pair?.txns?.m5);
+  const side=share!==null?Math.max(buys!,sells!)/total!:null;
   const activityFlag:Flag=change!==null&&Math.abs(change)>=SCREEN.volatility1h?'caution':side!==null&&side>=SCREEN.extremeSide?'caution':change===null||side===null?'unknown':'none';
   findings.push(finding('Trading activity / volatility',activityFlag,`1h price change: ${pct(change)}; 5m transactions: ${total??'Unknown'}; dominant side: ${pct(side===null?null:side*100)}.`,sourceMarket,
     'Unusual price/transaction activity is a screening flag, not proof of wash trading or manipulation. Fewer than 20 trades is insufficient for imbalance.'));
@@ -80,4 +79,29 @@ export function assessRisk(input:RiskInput):RiskReport {
   // Preserve high/caution evidence even when stale; explicitly surface staleness. No positive "safe" verdict.
   const overall=findings.some(f=>f.flag==='high')?'High-risk flags':findings.some(f=>f.flag==='caution')?'Caution flags':gaps.length?'Insufficient data':'No modeled flags';
   return{findings,overall,completeness:`${assessed} of ${findings.length} categories assessable`,gaps,marketAge,safetyAge};
+}
+
+export function tradeSample(frame?: {buys?:number; sells?:number}) {
+  const count = (v:unknown) => {
+    const n=number(v);
+    return n!==null && Number.isSafeInteger(n) ? n : null;
+  };
+  const buys=count(frame?.buys),sells=count(frame?.sells);
+  const total=buys!==null && sells!==null && Number.isSafeInteger(buys+sells) ? buys+sells : null;
+  return {buys,sells,total,share:total!==null && total>=SCREEN.minimumTrades ? buys!/total*100 : null};
+}
+
+// Remove the current five minutes before computing the eleven-window baseline.
+export function volumePulse(pair:Pair) {
+  const current=number(pair.volume?.m5), hour=number(pair.volume?.h1);
+  const avg=current!==null && hour!==null && hour>current ? (hour-current)/11 : null;
+  const delta=avg!==null && avg>0 && current!==null ? (current/avg-1)*100 : null;
+  return {current,average:avg,change:delta!==null&&Number.isFinite(delta)?delta:null};
+}
+
+export function riskSummary(report:RiskReport) {
+  const byName=(name:string):Flag=>report.findings.find(f=>f.category===name)?.flag??'unknown';
+  const tokenFlags=['Token authorities','Creator holdings','RugCheck flags'].map(byName);
+  const token:Flag=tokenFlags.includes('high')?'high':tokenFlags.includes('caution')?'caution':tokenFlags.includes('unknown')?'unknown':'none';
+  return {token, holders:byName('Holder concentration'),pool:byName('Liquidity and pool lock'),activity:byName('Trading activity / volatility')};
 }

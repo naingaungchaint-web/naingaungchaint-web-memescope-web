@@ -1,4 +1,4 @@
-// Website Worker: serves /api/rugcheck. All other requests are the static site.
+// Public market, safety and discovery data, plus the existing gated trade route.
 const RUGCHECK = 'https://api.rugcheck.xyz/v1/tokens/';
 const validAddress = (address) => {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) return false;
@@ -238,17 +238,104 @@ async function rugcheck(url,address,type,ctx){
   const contentType=upstream.headers.get('content-type')||'';
   if(!/^application\/(?:json|[^;]+\+json)(?:;|$)/i.test(contentType.trim()))return json({error:'RugCheck returned a non-JSON response.'},502);
   if(rugRetryAt<=Date.now())rugFailures=0;
-  const response=new Response(upstream.body,{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age=60'}});
+  const response=new Response(upstream.body,{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public,max-age=60','X-MemeScope-Fetched-At':String(Date.now())}});
   if(cache&&ctx)ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
   return response;
  }catch(err){return json({error:err?.name==='TimeoutError'?'RugCheck timed out.':'Could not reach RugCheck.'},err?.name==='TimeoutError'?504:502);}
 }
 
+// Only public DexScreener observations are shared. Keep the original retrieval
+// time when returning a cached sample, including after a provider failure.
+const MARKET_FRESH = 30_000, MARKET_MAX_AGE = 600_000;
+const marketRequests = new Map();
+const recentMarkets = new Map();
+let marketRetryAt = 0, marketFailures = 0;
+const marketURL = 'https://api.dexscreener.com/token-pairs/v1/solana/';
+
+async function cachedJSON(cache, key) {
+  try { return await (await cache?.match(key))?.json(); }
+  catch { return null; }
+}
+
+function storeJSON(cache, ctx, key, data, seconds) {
+  if (!cache || !ctx) return;
+  const write = async () => cache.put(key, cacheResponse(data, seconds));
+  ctx.waitUntil(write().catch(() => {}));
+}
+
+async function requestMarket(mint, cache, ctx, cooldownKey, key) {
+  try {
+    const r = await fetch(marketURL + mint, {
+      headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(12000)
+    });
+    if (r.status === 429) {
+      const now = Date.now();
+      const delay = retryDelaySeconds(r.headers.get('Retry-After'), now, ++marketFailures);
+      marketRetryAt = Math.max(marketRetryAt, now + delay * 1000);
+      const body = { retryAt: marketRetryAt, upstreamStatus: 429 };
+      storeJSON(cache, ctx, cooldownKey, body, Math.ceil((marketRetryAt - now) / 1000));
+      return { status: 429, body };
+    }
+    if (!r.ok) return { status: 502, body: { upstreamStatus: r.status } };
+    const raw = await r.json();
+    if (!Array.isArray(raw)) throw Error('Invalid market response');
+    // Reject unrelated data instead of putting it into another mint's cache.
+    const pairs = raw.filter(p => p?.chainId === 'solana' && typeof p.pairAddress === 'string'
+      && validAddress(p.pairAddress) && (p.baseToken?.address === mint || p.quoteToken?.address === mint));
+    if (raw.length && !pairs.length) throw Error('Mismatched market response');
+    const fetchedAt = Date.now();
+    if (marketRetryAt <= fetchedAt) marketFailures = 0;
+    const body = { mint, pairs, fetchedAt };
+    if (recentMarkets.size >= 32) recentMarkets.delete(recentMarkets.keys().next().value);
+    recentMarkets.set(mint, body);
+    storeJSON(cache, ctx, key, body, MARKET_MAX_AGE / 1000);
+    return { status: 200, body };
+  } catch (e) {
+    return { status: e?.name === 'TimeoutError' ? 504 : 502, body: {} };
+  }
+}
+
+async function market(url, ctx) {
+  const mint = url.searchParams.get('address') || '';
+  if (!validAddress(mint) || [...url.searchParams].length !== 1) return json({error:'Invalid Solana token address.'},400);
+  const cache = globalThis.caches?.default;
+  const key = new Request(url.origin + '/api/market?address=' + mint);
+  const cooldownKey = new Request(url.origin + '/api/market?internal=cooldown');
+  const local = recentMarkets.get(mint);
+  const valid = v => v?.mint === mint && Array.isArray(v.pairs) && Number.isFinite(v.fetchedAt)
+    && v.fetchedAt <= Date.now() && Date.now() - v.fetchedAt <= MARKET_MAX_AGE;
+  const fresh = v => valid(v) && Date.now() - v.fetchedAt < MARKET_FRESH;
+  if (fresh(local)) return json(local, 200);
+  const [previous, marker] = await Promise.all([cachedJSON(cache, key), cachedJSON(cache, cooldownKey)]);
+  const latest = recentMarkets.get(mint);
+  const last = valid(previous) && (!valid(latest) || previous.fetchedAt > latest.fetchedAt) ? previous : latest;
+  if (fresh(last)) return json(last, 200);
+  if (Number.isFinite(marker?.retryAt)) marketRetryAt = Math.max(marketRetryAt, marker.retryAt);
+  let result;
+  if (marketRetryAt > Date.now()) {
+    result = {status:429,body:{upstreamStatus:429,retryAt:marketRetryAt}};
+  } else {
+    let pending = marketRequests.get(mint);
+    if (!pending) {
+      pending = requestMarket(mint, cache, ctx, cooldownKey, key).finally(() => marketRequests.delete(mint));
+      marketRequests.set(mint, pending);
+    }
+    result = await pending;
+  }
+  if (result.status === 200) return json(result.body, 200);
+  const fallback = valid(last) && last.pairs.length > 0;
+  const data = { ...result.body, error: result.status === 429 ? 'DexScreener rate limit reached.' : 'Market data unavailable.' };
+  const response = fallback ? json({...last, ...data, stale:true}, 200) : json(data, result.status);
+  if (result.status === 429) response.headers.set('Retry-After', String(Math.max(1, Math.ceil((data.retryAt - Date.now()) / 1000))));
+  return response;
+}
+
 export default {
   async fetch(request, _env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname !== '/api/rugcheck' && url.pathname !== '/api/new-pools' && url.pathname !== '/api/pool-trades') return new Response('Not found', { status: 404 });
+    if (url.pathname !== '/api/market' && url.pathname !== '/api/rugcheck' && url.pathname !== '/api/new-pools' && url.pathname !== '/api/pool-trades') return new Response('Not found', { status: 404 });
     if (request.method !== 'GET') return json({ error: 'Only GET is allowed.' }, 405);
+    if (url.pathname === '/api/market') return market(url,ctx);
     if (url.pathname === '/api/pool-trades') return poolTrades(request,url,_env,ctx);
     if (url.pathname === '/api/new-pools') return discovery(request,ctx);
 

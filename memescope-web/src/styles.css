@@ -411,3 +411,38 @@ tr[aria-selected=true],tr[aria-selected=true]:hover{background:#14251c;box-shado
 .sol-quote{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
 .sol-quote strong{font-variant-numeric:tabular-nums;font-weight:700}
 @media(max-width:600px){.top{align-items:start;gap:6px 8px}.header-left{gap:5px 8px}.locale-switch select{min-width:80px;max-width:100px}.brand h1{font-size:17px}}
+
+/* Compact market overview. Keep long Burmese and Thai labels within the grid. */
+.feed-strip,.summary-foot{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.feed-strip>span{display:inline-flex;align-items:center;gap:6px}
+.feed-fresh::before,.feed-warning::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--up)}
+.feed-warning::before{background:var(--warn)}
+.feed-warning,.sample-note{color:var(--warn)}
+.sample-note{font-size:12px;white-space:normal;display:inline-block;line-height:1.55;max-width:11rem}
+.overview-signals{display:block;padding:0}
+.overview-signals dl,.flow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.overview-signals dl>div,.flow-metrics>div{min-width:0;padding:10px 12px;border-right:1px solid var(--line);overflow-wrap:anywhere}
+.overview-signals dl>div:last-child,.flow-metrics>div:last-child{border-right:0}
+.overview-signals dt,.overview-signals small,.flow-metrics dt{font-size:12px;line-height:1.6;color:var(--mut)}
+.overview-signals dd,.flow-metrics dd{font-size:16px;line-height:1.55;font-weight:650;margin:3px 0;font-variant-numeric:tabular-nums}
+.summary-foot{justify-content:space-between;padding:7px 12px;border-top:1px solid var(--line)}
+.summary-foot a{color:var(--up)}
+@media(max-width:820px){
+  .overview-signals dl,.flow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview-signals dl>div,.flow-metrics>div{padding:9px 10px}
+  .overview-signals dl>div:nth-child(2n),.flow-metrics>div:nth-child(2n){border-right:0}
+  .overview-signals dl>div:nth-child(n+3),.flow-metrics>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .overview-signals dd,.flow-metrics dd{font-size:14px}
+}
+.history-panel[open]>summary{margin-bottom:9px}
+.history-panel .row{flex-wrap:wrap}
+.history-panel select{min-width:0;max-width:100%;padding:7px;color:var(--fg);background:var(--bg);border:1px solid var(--line-hi);border-radius:4px}
+.history-panel[open]{display:block}
+.history-panel td,.history-panel th{white-space:nowrap}
+
+.study-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.study-tools details[open]{grid-column:1/-1}
+.study-tools details:not([open]){display:block}
+.study-tools details summary{font-size:13px;cursor:pointer}
+.study-tools p{margin:8px 0;line-height:1.65}
+@media(max-width:500px){.study-tools{grid-template-columns:minmax(0,1fr)}}

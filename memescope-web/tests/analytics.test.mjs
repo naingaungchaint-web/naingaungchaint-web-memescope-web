@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import ts from 'typescript';
+const load=async name=>{
+ const src=await readFile(new URL('../src/'+name+'.ts',import.meta.url),'utf8');
+ const js=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+ return import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+};
+const {tradeSample,volumePulse,riskSummary}=await load('riskEngine');
+const {observe,outcomes,observationCSV,sampleFlows}=await load('observation');
+test('1 buy and 0 sells never displays 100%, including larger windows',()=>{
+ assert.deepEqual(tradeSample({buys:1,sells:0}),{buys:1,sells:0,total:1,share:null});
+ assert.equal(tradeSample({buys:19,sells:0}).share,null);
+ assert.equal(tradeSample({buys:19,sells:1}).share,95);
+ assert.equal(tradeSample({buys:0,sells:20}).share,0);
+ for(const buys of [null,-1,0.1,true,'',2**53]) assert.equal(tradeSample({buys,sells:25}).share,null);
+});
+test('TAPP volume comparison excludes the current 5m, not the entire 1h as baseline',()=>{
+ const p=volumePulse({volume:{m5:302.50,h1:25581.92}});
+ assert.equal(p.average.toFixed(2),'2298.13');assert.equal(p.change.toFixed(1),'-86.8');
+ assert.equal(volumePulse({volume:{m5:0,h1:250}}).change,-100);
+ for(const volume of [{m5:0,h1:0},{m5:100,h1:99},{h1:2},{m5:1,h1:1},{m5:true,h1:1}])assert.equal(volumePulse({volume}).change,null);
+});
+test('token, pool and concentration findings remain separate',()=>{
+ const findings=['Token authorities','Creator holdings','RugCheck flags','Liquidity and pool lock','Holder concentration'].map((category,i)=>({category,flag:i===3?'high':i===4?'caution':'none'}));
+ assert.deepEqual(riskSummary({findings}),{token:'none',pool:'high',holders:'caution',activity:'unknown'});
+ assert.equal(riskSummary({findings:findings.slice(1)}).token,'unknown');
+});
+const mint='Mint',pool='Pool',t=2_000_000;
+const pair={baseToken:{address:mint},pairAddress:pool,priceUsd:'2.50',txns:{m5:{buys:5,sells:2}}};
+const point=(minutes,p,flag='none')=>({...observe(pair,t,false,null,flag,t),at:t+minutes*60_000,price:p});
+test('never record stale quotes or forward-fill later holder evidence into earlier observations',()=>{
+ assert.equal(observe(pair,t,true,null,'none',t),null);
+ assert.equal(observe(pair,t,false,null,'none',t+90001),null);
+ assert.equal(observe({...pair,priceUsd:'0'},t,false,null,'none',t),null);
+ const h={checked:new Date(t+1),holders:{total:23,excludingPools:11,creator:{pct:0}}};
+ assert.equal(observe(pair,t,false,h,'none',t).holders,null);h.checked=new Date(t-1000);
+ const good=observe(pair,t,false,h,'none',t);assert.equal(good.holders,23);assert.equal(good.creator,0);
+ assert.equal(observe(pair,t,false,{...h,checked:new Date(t-300001)},'none',t).safetyAt,null);
+});
+test('forward returns count missing horizons, never interpolate, match flags at entry only',()=>{
+ const rows=[point(0,100,'caution'),point(2,50),point(5,110,'high'),point(10.5,55)];
+ const stats=outcomes(rows,5);
+ assert.equal(stats.eligible,3);assert.equal(stats.matched,2);assert.equal(stats.positivePct,50);
+ assert.equal(stats.mean.toFixed(1),'-20.0');
+ assert.equal(outcomes(rows,5,'high').mean,-50);
+ assert.equal(outcomes(rows,5,'caution').mean.toFixed(1),'10.0');
+ assert.equal(outcomes(rows,60).mean,null);assert.equal(outcomes([rows[0],{...rows[2],pool:'Other'}],5).matched,0);
+});
+test('CSV keeps null fields empty and never includes wallet data or arbitrary formula text',()=>{
+ const csv=observationCSV([{...point(0,5),pool:'=1+1',wallet:'sensitive'}]);assert.doesNotMatch(csv,/sensitive|=1\+1/);
+ assert.match(csv,/market_fetched_utc/);assert.match(csv,/,5,,,,5,2,none,/);
+});
+test('wallet sample calculates dollars independently of transaction counts and repeated addresses',()=>{
+ const orders=[['Alice','buy',25],['Alice','buy',15],['Bob','sell',80],['Alice','sell',20]];
+ const stats=sampleFlows(orders.map(([wallet,side,usd])=>({wallet,side,usd})));
+ assert.deepEqual(stats,{buyers:1,sellers:2,buy:40,sell:100,net:-60,average:35});assert.equal(sampleFlows([]),null);
+});
+const {exitUnits,parseExitQuote,USDC}=await load('quoteMath');
+test('exit estimates floor token units without floating point rounding or unverified decimals',()=>{
+ assert.equal(exitUnits(100,'0.0002',6),'500000000000');
+ assert.equal(exitUnits(10,'3',6),'3333333');
+ assert.equal(exitUnits(10,'3e-5',6),'333333333333');
+ assert.equal(exitUnits(10,'10',null),null);
+ assert.equal(exitUnits(100,'1e-40',9),null);
+ assert.equal(exitUnits(100,'0.00002',-1),null);
+ assert.equal(exitUnits(100,'0',9),null);
+ assert.equal(exitUnits(101,'1',9),null);
+});
+test('only exact, quote-only output in USDC is accepted and price impact stays in percentage points',()=>{
+ const base={inputMint:mint,outputMint:USDC,inAmount:'123',outAmount:'99123456',priceImpact:-0.4,priceImpactPct:'0.001'};
+ assert.deepEqual(parseExitQuote(base,mint,'123',t),{usdc:99.123456,impact:-0.4,units:'123',fetchedAt:t});
+ for (const bad of [{transaction:'tx'},{taker:'wallet'},{inputMint:'other'},{outputMint:'other'},{inAmount:'12'},{outAmount:'0'},{outAmount:'bad'},{errorCode:1}])
+   assert.equal(parseExitQuote({...base,...bad},mint,'123'),null);
+});

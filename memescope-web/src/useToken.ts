@@ -1,90 +1,111 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { diagnose, errorText, getPairs, isSolanaAddress, num, requestUrl, selectPairs, type Pair } from './api';
+import { getPairs, isSolanaAddress, MarketError, num, requestUrl, type Pair } from './api';
 
-const REFRESH_MS = 30000;
-
+const REFRESH_MS = 30_000;
 interface State {
+  address: string | null;
   pairs: Pair[];
   selected: string | null;
   excluded: number;
   updated: Date | null;
   loading: boolean;
   error: string;
+  stale: boolean;
   diagnostics: [string, string][] | null;
 }
-
-const EMPTY: State = { pairs: [], selected: null, excluded: 0, updated: null, loading: false, error: '', diagnostics: null };
+const EMPTY: State = { address:null, pairs:[], selected:null, excluded:0, updated:null, loading:false, error:'', stale:false, diagnostics:null };
+const limited = 'DexScreener rate limit reached.';
 
 export function useToken(initial: string) {
   const [state, setState] = useState<State>(EMPTY);
-  const token = useRef<string | null>(null);
-  const busy = useRef(false);
-  const seq = useRef(0);
+  const [clock, setClock] = useState(Date.now);
+  const address = useRef<string | null>(null);
+  const active = useRef<AbortController | null>(null);
+  const retryAt = useRef(0);
+  const next = useRef(0);
+  const failures = useRef(0);
+  const clockAt = useRef(0);
 
   const load = useCallback(async () => {
-    const address = token.current;
-    if (!address || busy.current) return; // never overlap requests
-    busy.current = true;
-    const id = ++seq.current;
-    setState((s) => ({ ...s, loading: true }));
+    const mint = address.current;
+    if (!mint || active.current || Date.now() < retryAt.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setState(s => ({ ...s, loading:true }));
     try {
-      const { pairs, excluded } = selectPairs(await getPairs(address), address);
-      if (id !== seq.current) return;
-      if (!pairs.length)
-        throw new Error('No Solana pairs found with this token as the base token. Check the address, or the token may not be trading yet.');
-      setState((s) => {
-        const kept = pairs.some((p) => p.pairAddress === s.selected);
-        const primary = num(pairs[0].liquidity?.usd) === null ? null : pairs[0].pairAddress;
-        return {
-          pairs,
-          excluded,
-          updated: new Date(),
-          loading: false,
-          diagnostics: null,
-          selected: kept ? s.selected : primary,
-          error: !kept && s.selected ? 'The pair you were viewing is no longer returned. Showing the primary pair.' : '',
-        };
+      const {pairs,excluded,updated,retryAt:retry,stale} = await getPairs(mint,controller.signal);
+      if (controller.signal.aborted) return;
+      retryAt.current = retry;
+      failures.current = 0;
+      next.current = Math.max(retry, Date.now() + REFRESH_MS);
+      setState(s => {
+        const kept = pairs.some(p => p.pairAddress === s.selected);
+        const primary = (num(pairs[0].liquidity?.usd) ?? -1) >= 0 ? pairs[0].pairAddress : null;
+        const switched = !kept && s.selected;
+        return {address:mint,pairs,excluded,updated,loading:false,stale,diagnostics:null,
+          selected:kept ? s.selected : primary,
+          error:retry ? limited : stale ? 'Market data refresh failed' : switched ? 'The pair you were viewing is no longer returned. Showing the primary pair.' : ''};
       });
     } catch (e) {
-      if (id !== seq.current) return;
-      setState((s) => ({
-        ...s,
-        loading: false,
-        error: s.updated ? `Refresh failed: ${errorText(e)} The figures below are old, from ${s.updated.toLocaleString()}.` : errorText(e),
-      }));
-      const diagnostics = await diagnose(requestUrl(address), e);
-      if (id === seq.current) setState((s) => ({ ...s, diagnostics }));
+      if (controller.signal.aborted) return;
+      const err = e instanceof MarketError ? e : new MarketError('Market data unavailable.');
+      retryAt.current = err.retryAt;
+      const delay = Math.min(5*60_000, REFRESH_MS * 2 ** Math.min(failures.current++,4));
+      next.current = err.retryAt || Date.now()+delay;
+      setState(s => ({...s, loading:false, stale:true, error:err.message,
+        diagnostics:[['Request URL',requestUrl(mint)],['HTTP status',String(err.status || '—')],['Error message',err.message]]}));
     } finally {
-      if (id === seq.current) busy.current = false;
+      if (active.current === controller) {
+        active.current = null;
+        setClock(Date.now());
+      }
     }
   }, []);
 
-  const scan = useCallback(
-    (input: string, preferredPair?: string) => {
-      const address = input.trim();
-      seq.current++; // ignore any older response
-      busy.current = false;
-      if (!isSolanaAddress(address)) {
-        token.current = null;
-        setState({ ...EMPTY, error: 'That is not a valid Solana address. It should be 32 to 44 base58 characters.' });
-        return;
-      }
-      token.current = address;
-      setState({ ...EMPTY, selected: preferredPair && isSolanaAddress(preferredPair) ? preferredPair : null });
+  const scan = useCallback((input: string, preferredPair?: string) => {
+    const mint = input.trim();
+    if (mint === address.current) {
+      if (preferredPair) setState(s => s.pairs.some(p=>p.pairAddress===preferredPair) ? {...s,selected:preferredPair} : s);
       void load();
-    },
-    [load],
-  );
+      return;
+    }
+    active.current?.abort();
+    active.current = null;
+    if (!isSolanaAddress(mint)) {
+      address.current = null;
+      setState({...EMPTY,error:'That is not a valid Solana address. It should be 32 to 44 base58 characters.'});
+      return;
+    }
+    address.current = mint;
+    failures.current = 0;
+    setState({...EMPTY,address:mint,selected:preferredPair && isSolanaAddress(preferredPair)?preferredPair:null,
+      error:Date.now()<retryAt.current ? limited : ''});
+    void load();
+  }, [load]);
 
   useEffect(() => {
     scan(initial);
-    const timer = window.setInterval(() => {
-      if (!document.hidden) void load();
-    }, REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, [initial, scan, load]);
+    const tick = () => {
+      if (document.hidden) return;
+      const now = Date.now();
+      if (retryAt.current || now >= clockAt.current) { setClock(now); clockAt.current = now + 10_000; }
+      if (now >= next.current && address.current) void load();
+    };
+    const timer = window.setInterval(tick,1000);
+    document.addEventListener('visibilitychange',tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange',tick);
+      active.current?.abort();
+      active.current = null;
+    };
+  }, [scan,initial,load]);
 
-  const select = useCallback((pairAddress: string) => setState((s) => ({ ...s, selected: pairAddress })), []);
-
-  return { ...state, address: token.current, hasToken: token.current !== null, scan, refresh: load, select };
+  const select = useCallback((selected: string) => setState(s=>({...s,selected})), []);
+  const now = Math.max(Date.now(),clock);
+  const age = state.updated ? now-state.updated.getTime() : null;
+  const expired = age !== null && age > 600_000;
+  const stale = state.stale || (age !== null && (age < 0 || age > 90_000));
+  return {...state,...(expired ? {pairs:[],selected:null} : {}),stale,hasToken:!!state.address,
+    retrySeconds:Math.max(0,Math.ceil((retryAt.current-now)/1000)),scan,refresh:load,select};
 }
