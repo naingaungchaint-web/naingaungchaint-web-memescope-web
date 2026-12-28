@@ -41,6 +41,7 @@ export default function App() {
           <div className="logo"><Icon name="logo" /></div>
           <div>
             <h1>MEMESCOPE <em>AI</em> <span className="version">V3</span></h1>
+            <p className="mut">{tr("Solana Market Research & Risk Analysis")}</p>
           </div>
         </div>
         <div className="chips">

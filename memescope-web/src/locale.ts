@@ -3,6 +3,7 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Solana Market Research & Risk Analysis":{"my":"Solana ဈေးကွက်နှင့် Risk ခွဲခြမ်းလေ့လာမှု","th":"การวิจัยตลาดและวิเคราะห์ความเสี่ยง Solana"},
   "Metric guide":{"my": "တိုင်းတာချက်များ၏ အဓိပ္ပာယ်", "th": "คำอธิบายตัวชี้วัด"},
   "Market cap: estimated circulating token value (price × circulating supply), when the provider reports it.":{"my": "Market cap: လည်ပတ်နေသော token ပမာဏ × ဈေးနှုန်း။ Provider တွင် ဒေတာရှိမှ ပြသည်။", "th": "มูลค่าตลาด: มูลค่าโทเคนหมุนเวียนโดยประมาณ (ราคา × อุปทานหมุนเวียน) เมื่อผู้ให้บริการมีข้อมูล"},
   "Liquidity: reported value of assets in the selected trading pool. It is not a guarantee that a trade can execute at the displayed price.":{"my": "Liquidity: ရွေးထားသည့် pool ထဲရှိ ပိုင်ဆိုင်မှုတန်ဖိုး။ ပြထားသောဈေးဖြင့် အရောင်းအဝယ်ဖြစ်မည်ဟု အာမမခံပါ။", "th": "สภาพคล่อง: มูลค่าสินทรัพย์ที่รายงานในพูลที่เลือก ไม่รับประกันว่าจะซื้อขายได้ตามราคาที่แสดง"},

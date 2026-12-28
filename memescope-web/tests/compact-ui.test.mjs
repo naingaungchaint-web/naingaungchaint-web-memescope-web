@@ -44,3 +44,7 @@ test('critical warning descriptions are visible; supplemental explanations use c
  assert.match(holder,/<details className="explanation inline-explanation"><summary>\{tr\("Estimate details"\)\}/);
  assert.match(holder,/Whale dominance is a screening heuristic, not a safety rating/);
 });
+test('header explains the project purpose with a concise subtitle',async()=>{
+ const source=await read('App');
+ assert.match(source,/<h1>MEMESCOPE .*?<\/h1>\s*<p className="mut">\{tr\("Solana Market Research & Risk Analysis"\)\}<\/p>/);
+});
