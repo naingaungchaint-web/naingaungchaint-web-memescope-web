@@ -43,11 +43,14 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
 }) {
   const {tr}=useLocale();
   const h = data?.holders ?? null;
-  const tone = h?.dominance === 'High' ? 'down' : h?.dominance === 'Moderate' ? 'warn' : '';
+  const dominance = h?.dominance ?? 'Unknown';
+  const tone = dominance === 'High' ? 'down' : dominance === 'Moderate' ? 'warn' : dominance === 'Lower' ? 'safety-no-flags' : 'mut';
   return (
     <section className="panel" id="holders" aria-busy={loading}>
       <div className="row between">
-        <h2><Icon name="users" />{tr("Holder analysis · RugCheck")}</h2>
+        <div className="safety-heading"><h2><Icon name="users" />{tr("Holder analysis · RugCheck")}</h2>
+          <span className={`safety-badge ${tone}`}><span className="safety-dot" aria-hidden="true" />{tr("Whale dominance")}: {tr(dominance)}</span>
+        </div>
         <button type="button" className="ghost" onClick={onRetry} disabled={loading||Boolean(retryAt&&retryAt>Date.now())}>{tr("Reload holders")}</button>
       </div>
       {retryAt&&retryAt>Date.now()&&<div className="msg" role="status">{tr('RugCheck rate limit reached.')} {tr('Retry after {time}',{time:new Date(retryAt).toLocaleTimeString()})}</div>}
@@ -65,7 +68,6 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
             <Item label={tr("Top 20, including pools")} value={percent(h.top20IncludingPools)} />
             <Item label={tr("Top 20, excluding known pools/burn")} value={percent(h.top20ExcludingPools)} />
             <Item label={tr("Largest reported non-pool wallet")} value={percent(h.largestWallet)} />
-            <Item label={tr("Whale dominance")} value={h.dominance ?? NA} className={h.dominance ? `badge ${tone || 'mut'}` : ''} />
           </div>
           <details className="compact-details explanation"><summary>{tr("Whale dominance is a screening heuristic, not a safety rating.")}</summary><p><strong>{tr("Whale dominance methodology")}</strong></p><p>{tr("Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.",{highTop:T.highTop10,highSingle:T.highSingle,modTop:T.moderateTop10,modSingle:T.moderateSingle})}</p>
           </details>

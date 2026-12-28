@@ -48,3 +48,19 @@ test('header explains the project purpose with a concise subtitle',async()=>{
  const source=await read('App');
  assert.match(source,/<h1>MEMESCOPE .*?<\/h1>\s*<p className="mut">\{tr\("Solana Market Research & Risk Analysis"\)\}<\/p>/);
 });
+
+test('RugCheck status is compact, labelled, and white for no flags rather than green',async()=>{
+ const source=await read('SafetyPanel');
+ assert.match(source,/data\?\.level\.tone === 'bad' \? 'down' : data\?\.level\.tone === 'warn' \? 'warn' : level === 'No flags reported' \? 'safety-no-flags' : 'mut'/);
+ assert.match(source,/aria-label=\{`\$\{tr\("Risk level"\)\}: \$\{tr\(level\)\}`\}/);
+ assert.match(source,/RugCheck listed no risk items. That does not prove the token is safe./);
+ const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
+ assert.match(css,/\.safety-badge\.safety-no-flags\{color:var\(--fg\)/);
+});
+
+test('Holder heading distinguishes high, moderate, lower and unknown dominance',async()=>{
+ const source=await read('HolderPanel');
+ assert.match(source,/dominance === 'High' \? 'down' : dominance === 'Moderate' \? 'warn' : dominance === 'Lower' \? 'safety-no-flags' : 'mut'/);
+ assert.match(source,/\{tr\("Whale dominance"\)\}: \{tr\(dominance\)\}/);
+ assert.match(source,/Whale dominance is a screening heuristic, not a safety rating/);
+});

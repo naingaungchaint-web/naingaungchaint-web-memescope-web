@@ -24,12 +24,14 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retry
   loading: boolean; data: Safety | null; error: string; onRetry: () => void; selectedPair: string | null; retryAt?:number|null;
 }) {
   const {tr}=useLocale();
-  const tone = { bad: 'down', warn: 'warn', neutral: 'mut' } as const;
-  const badge = data ? `badge ${tone[data.level.tone]}` : '';
+  const level = data?.level.label ?? 'Unknown';
+  const badgeTone = data?.level.tone === 'bad' ? 'down' : data?.level.tone === 'warn' ? 'warn' : level === 'No flags reported' ? 'safety-no-flags' : 'mut';
   return (
     <section className="panel" id="safety" aria-busy={loading}>
       <div className="row between">
-        <h2><Icon name="shield" />{tr("Token safety · RugCheck")}</h2>
+        <div className="safety-heading"><h2><Icon name="shield" />{tr("Token safety · RugCheck")}</h2>
+          <span className={`safety-badge ${badgeTone}`} aria-label={`${tr("Risk level")}: ${tr(level)}`}><span className="safety-dot" aria-hidden="true" />{tr(level)}</span>
+        </div>
         <button type="button" className="ghost" onClick={onRetry} disabled={loading||Boolean(retryAt&&retryAt>Date.now())}>{tr("Check again")}</button>
       </div>
       {retryAt&&retryAt>Date.now()&&<div className="msg" role="status">{tr('RugCheck rate limit reached.')} {tr('Retry after {time}',{time:new Date(retryAt).toLocaleTimeString()})}</div>}
@@ -40,7 +42,6 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retry
         <div className="stack">
           {data.problems.map((p) => <div key={p} className="msg">{tr('Provider details (original language)')}: {p}</div>)}
           <div className="grid">
-            <Item label={tr("Risk level")} value={data.level.label} className={badge} />
             <Item label={tr("Risk score (higher is riskier)")} value={data.score === null ? 'Unknown' : `${data.score} / 100`} />
             <Item label={tr("Mint authority")} value={authorityText(data.mint)} className={authorityClass(data.mint)} />
             <Item label={tr("Freeze authority")} value={authorityText(data.freeze)} className={authorityClass(data.freeze)} />
