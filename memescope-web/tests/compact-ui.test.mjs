@@ -28,3 +28,19 @@ test('flat header removes redundant decoration but preserves language and source
  assert.match(source,/Market refreshes every 30s/);
  assert.match(source,/Source-backed data, not guaranteed outcomes or financial advice/);
 });
+test('market definitions are optional, and primary data stays outside their disclosure',async()=>{
+ const source=await read('components');
+ const guide=source.indexOf('<summary>{tr("Metric guide")}</summary>');
+ assert.ok(guide>source.indexOf('</dl>',source.indexOf('className="panel market-strip"')));
+ assert.match(source,/<details className="compact-details explanation"><summary>\{tr\("Metric guide"\)\}/);
+ assert.match(source,/<details className="compact-details explanation"><summary>\{tr\("Volume and transactions guide"\)\}/);
+ assert.match(source,/not a buy or sell signal/);
+});
+test('critical warning descriptions are visible; supplemental explanations use closed native disclosures',async()=>{
+ const safety=await read('SafetyPanel');
+ assert.match(safety,/r\.level === 'danger' \|\| r\.level === 'critical'\) \? <div className="mut">\{r\.description\}<\/div>/);
+ assert.match(safety,/<details className="explanation inline-explanation"><summary>\{tr\("Warning details"\)\}/);
+ const holder=await read('HolderPanel');
+ assert.match(holder,/<details className="explanation inline-explanation"><summary>\{tr\("Estimate details"\)\}/);
+ assert.match(holder,/Whale dominance is a screening heuristic, not a safety rating/);
+});

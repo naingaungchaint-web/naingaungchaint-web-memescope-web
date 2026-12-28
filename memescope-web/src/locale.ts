@@ -3,6 +3,18 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Metric guide":{"my": "တိုင်းတာချက်များ၏ အဓိပ္ပာယ်", "th": "คำอธิบายตัวชี้วัด"},
+  "Market cap: estimated circulating token value (price × circulating supply), when the provider reports it.":{"my": "Market cap: လည်ပတ်နေသော token ပမာဏ × ဈေးနှုန်း။ Provider တွင် ဒေတာရှိမှ ပြသည်။", "th": "มูลค่าตลาด: มูลค่าโทเคนหมุนเวียนโดยประมาณ (ราคา × อุปทานหมุนเวียน) เมื่อผู้ให้บริการมีข้อมูล"},
+  "Liquidity: reported value of assets in the selected trading pool. It is not a guarantee that a trade can execute at the displayed price.":{"my": "Liquidity: ရွေးထားသည့် pool ထဲရှိ ပိုင်ဆိုင်မှုတန်ဖိုး။ ပြထားသောဈေးဖြင့် အရောင်းအဝယ်ဖြစ်မည်ဟု အာမမခံပါ။", "th": "สภาพคล่อง: มูลค่าสินทรัพย์ที่รายงานในพูลที่เลือก ไม่รับประกันว่าจะซื้อขายได้ตามราคาที่แสดง"},
+  "Price change: percentage movement over the indicated period. Green means up; red means down, not a buy or sell signal.":{"my": "Price change: ဖော်ပြထားသည့် အချိန်အတွင်း ဈေးနှုန်း ရာခိုင်နှုန်းပြောင်းလဲမှု။ အစိမ်းသည် တက်ခြင်း၊ အနီသည် ကျခြင်းသာဖြစ်ပြီး ဝယ်/ရောင်း အချက်ပြမဟုတ်ပါ။", "th": "การเปลี่ยนแปลงราคา: ร้อยละการเคลื่อนไหวในช่วงเวลาที่ระบุ สีเขียวคือขึ้น สีแดงคือลง ไม่ใช่สัญญาณซื้อขาย"},
+  "Volume and transactions guide":{"my": "Volume နှင့် အရောင်းအဝယ် ရှင်းလင်းချက်", "th": "คำอธิบายปริมาณและธุรกรรม"},
+  "Volume is reported trading value. Buys and sells are transaction counts, not unique wallets; buy share is the fraction of transactions classified as buys.":{"my": "Volume သည် ဖော်ပြထားသော အရောင်းအဝယ်တန်ဖိုး။ Buys/Sells သည် trade အရေအတွက်ဖြစ်ပြီး wallet အရေအတွက် မဟုတ်ပါ။ Buy share သည် buy trade အချိုးဖြစ်သည်။", "th": "ปริมาณคือมูลค่าซื้อขายที่รายงาน จำนวนซื้อและขายคือจำนวนธุรกรรม ไม่ใช่จำนวนวอลเล็ตที่ไม่ซ้ำ สัดส่วนซื้อคือสัดส่วนธุรกรรมที่จัดเป็นการซื้อ"},
+  "Estimate details":{"my": "ခန့်မှန်းချက် အသေးစိတ်", "th": "รายละเอียดการประมาณการ"},
+  "Warning details":{"my": "သတိပေးချက် အသေးစိတ်", "th": "รายละเอียดคำเตือน"},
+  "Research details":{"my": "လေ့လာမှု အသေးစိတ်", "th": "รายละเอียดการวิเคราะห์"},
+  "How paper copy works":{"my": "Paper Copy လုပ်ဆောင်ပုံ", "th": "วิธีทำงานของการคัดลอกจำลอง"},
+  "Local journal only":{"my": "ဤ browser တွင်သာ မှတ်တမ်းရှိသည်", "th": "บันทึกในเบราว์เซอร์นี้เท่านั้น"},
+  "No modeled flag does not mean safe.":{"my": "Risk အချက်ပြမရှိခြင်းသည် လုံခြုံသည်ဟု မဆိုလိုပါ။", "th": "ไม่มีสัญญาณความเสี่ยงไม่ได้หมายความว่าปลอดภัย"},
   "Search X ↗":{"my": "X တွင်ရှာရန် ↗", "th": "ค้นหาบน X ↗"},
   "X search only; live news not connected.":{"my": "X တွင်ရှာရန်သာ။ Live news မချိတ်ရသေးပါ။", "th": "ค้นหา X เท่านั้น ยังไม่เชื่อมข่าวสด"},
   "Liquidity screen only; safety and X posts not checked.":{"my": "Liquidity စစ်ဆေးချက်သာ။ Safety နှင့် X သတင်း မစစ်ရသေးပါ။", "th": "คัดกรองสภาพคล่องเท่านั้น ยังไม่ตรวจความปลอดภัยและโพสต์ X"},

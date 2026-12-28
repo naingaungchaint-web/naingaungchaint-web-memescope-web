@@ -361,3 +361,23 @@ tr[aria-selected=true],tr[aria-selected=true]:hover{background:#14251c;box-shado
 .paper-inputs input:not([type="checkbox"]):focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .paper-inputs input[type="checkbox"]{width:16px;height:16px;flex:none;accent-color:var(--cyan);padding:0}
 .paper-inputs label:has(>input[type="checkbox"]){flex-direction:row;align-items:center;gap:7px}
+
+/* Optional definitions stay closed by default; native disclosure works by
+   touch, mouse and keyboard without hiding market figures or risk flags. */
+.explanation{font-size:12px;color:var(--mut);background:transparent}
+.explanation>summary{display:flex;align-items:center;gap:7px;min-height:28px;cursor:pointer;font-weight:550;color:var(--mut);list-style:none}
+.explanation>summary::-webkit-details-marker{display:none}
+.explanation>summary::before{content:"▸";font-size:14px;color:var(--cyan);flex:none}
+.explanation[open]>summary::before{content:"▾"}
+.explanation>summary:hover,.explanation[open]>summary{color:var(--fg)}
+.explanation>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.explanation p,.explanation-list{margin:4px 0 4px 16px;overflow-wrap:anywhere;line-height:1.55}
+.explanation-list{padding-left:15px}
+.explanation-list li+li{margin-top:6px}
+.inline-explanation{margin-top:4px}
+.inline-explanation p{white-space:normal}
+@media(max-width:600px){.explanation>summary{min-height:34px}}
+
+.metric-disclosures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+.metric-disclosures>details[open]{grid-column:1/-1}
+@media(max-width:480px){.metric-disclosures{grid-template-columns:minmax(0,1fr)}}
