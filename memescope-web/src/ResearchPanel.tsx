@@ -25,7 +25,7 @@ export function ResearchPanel({pair,safety,marketUpdated,marketStale,safetyLoadi
  {!!active.gaps.length&&<div className="risk-gap"><strong>{tr('Data gaps – review before decisions')}</strong><ul>{active.gaps.map(g=><li key={g}>{tr(g)}</li>)}</ul></div>}
  <div className="risk-categories">{active.findings.filter(x=>x.flag!=='none').map(f=><div key={f.category} className="tile"><h3>{tr(f.category)}</h3><span className={'badge '+(f.flag==='high'?'down':f.flag==='caution'?'warn':'mut')}>{tr(f.flag==='high'?'High flag':f.flag==='caution'?'Caution':'Unknown')}</span><p>{translateEvidence(lang,f.evidence)}</p><details className="compact-details"><summary>{tr("Data source & limits")}</summary><div className="mut">{tr(f.limitation)}</div></details><span className="chip">{tr(f.source)}</span></div>)}</div>
  <div className="mut">{tr('No AI service is connected. Export contains only this token snapshot; no wallet data or personal trading journal.')}</div></div>}
- <hr/><h2>{tr('Hypothetical entry / exit calculator')}</h2>
+ <details className="compact-details"><summary>{tr('Hypothetical entry / exit calculator')}</summary><div className="stack">
  <details className="compact-details"><summary>{tr("Hypothetical scenarios only; no predictions.")}</summary><p className="note">{tr('Choose your own price-change scenarios; the calculator does not predict targets, stop execution, or market timing. Includes the estimated impact of your fee and slippage assumptions.')}</p></details>
  <div className="mut">{tr('Selected pool quote')}: {fresh&&Number.isFinite(current)&&current>0?price(current):tr('N/A')}</div>
  <div className="row paper-inputs">
@@ -35,5 +35,6 @@ export function ResearchPanel({pair,safety,marketUpdated,marketStale,safetyLoadi
  <label>{tr('Fee per side (%)')}<input type="number" min="0" max="20" value={fee} onChange={e=>setFee(e.target.value)}/></label>
  <label>{tr('Slippage per side (%)')}<input type="number" min="0" max="20" value={slip} onChange={e=>setSlip(e.target.value)}/></label></div>
  {!result?<div className="mut">{tr('Enter both price-change scenarios and a valid amount. A fresh quote is required.')}</div>:<div className="grid three"><div className="tile"><h2>{tr('Hypothetical upside')}</h2><div>{price(result.target)}</div><strong className={result.targetPnl>=0?'up':'down'}>{money(result.targetPnl)}</strong></div><div className="tile"><h2>{tr('Hypothetical downside')}</h2><div>{price(result.stop)}</div><strong className="down">{money(result.stopPnl)}</strong></div><div className="tile"><h2>{tr('Break-even market price')}</h2><div>{price(result.breakEven)}</div><p className="mut">{tr('After modeled entry and exit costs.')}</p></div></div>}
+ </div></details>
  </section>;
 }

@@ -28,9 +28,10 @@ export function RiskPanel({pair,safety,marketUpdated,marketStale,safetyLoading,o
      <div className="risk-coverage"><span className="eyebrow">{tr("EVIDENCE COVERAGE")}</span><strong>{tr('{n} of {total} categories assessable',{n:assessed,total:report.findings.length})}</strong><div className="mut">{tr('Market fetched')} {seconds(report.marketAge)} · {tr('Safety fetched')} {seconds(report.safetyAge)}</div></div>
    </div>
    {!!report.gaps.length&&<div className="risk-gap" role="status"><strong>{tr("Data gaps – review before decisions")}</strong><ul>{report.gaps.map(g=><li key={g}>{tr(g)}</li>)}</ul></div>}
-   <div className="risk-categories">{report.findings.map(f=>
+   <div className="risk-quick-flags">{report.findings.filter(f=>f.flag==="high"||f.flag==="caution").map(f=><span key={f.category} className={'badge '+tones[f.flag]}>{tr(f.category)} · {tr(labels[f.flag])}</span>)}</div>
+   <details className="compact-details"><summary>{tr("All risk evidence")}</summary><div className="risk-categories">{report.findings.map(f=>
      <article key={f.category} className="tile risk-category"><div className="row between"><h3>{tr(f.category)}</h3><span className={`badge ${tones[f.flag]}`}>{tr(labels[f.flag])}</span></div>
-       <p>{translateEvidence(lang,f.evidence)}</p><span className="chip">{tr(f.source)}</span></article>)}</div>
+       <p>{translateEvidence(lang,f.evidence)}</p><span className="chip">{tr(f.source)}</span></article>)}</div></details>
    <details className="risk-method"><summary>{tr("Screening methodology and limits")}</summary>
      <div className="risk-limit-list">{report.findings.map(f=><div key={f.category}><strong>{tr(f.category)}</strong><p className="mut">{tr(f.limitation)}</p></div>)}</div>
      <p>{tr("Overall flag = highest observed category flag, not a weighted score. Missing and stale inputs are reported separately. Holder concentration uses the existing RugCheck-based documented thresholds.")}</p>

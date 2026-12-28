@@ -3,6 +3,19 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Search X ↗":{"my": "X တွင်ရှာရန် ↗", "th": "ค้นหาบน X ↗"},
+  "X search only; live news not connected.":{"my": "X တွင်ရှာရန်သာ။ Live news မချိတ်ရသေးပါ။", "th": "ค้นหา X เท่านั้น ยังไม่เชื่อมข่าวสด"},
+  "Liquidity screen only; safety and X posts not checked.":{"my": "Liquidity စစ်ဆေးချက်သာ။ Safety နှင့် X သတင်း မစစ်ရသေးပါ။", "th": "คัดกรองสภาพคล่องเท่านั้น ยังไม่ตรวจความปลอดภัยและโพสต์ X"},
+  "Fewer pool metrics":{"my": "အချက်အလက် လျှော့ပြရန်", "th": "แสดงข้อมูลน้อยลง"},
+  "All pool metrics":{"my": "Pool အချက်အလက် အားလုံး", "th": "ข้อมูลพูลทั้งหมด"},
+  "Stale or paused data":{"my": "ဒေတာဟောင်း သို့မဟုတ် ရပ်ထားသည်", "th": "ข้อมูลเก่าหรือหยุดชั่วคราว"},
+  "High liquidity risk":{"my": "Liquidity အန္တရာယ်မြင့်", "th": "ความเสี่ยงสภาพคล่องสูง"},
+  "Liquidity caution":{"my": "Liquidity သတိထားရန်", "th": "ระวังสภาพคล่อง"},
+  "Market data only":{"my": "ဈေးကွက်ဒေတာသာ", "th": "ข้อมูลตลาดเท่านั้น"},
+  "All risk evidence":{"my": "Risk အထောက်အထား အားလုံး", "th": "หลักฐานความเสี่ยงทั้งหมด"},
+  "Token and pair addresses":{"my": "Token နှင့် Pool လိပ်စာများ", "th": "ที่อยู่โทเคนและคู่ซื้อขาย"},
+  "More market metrics":{"my": "ဈေးကွက်အချက်အလက် ထပ်ကြည့်ရန်", "th": "ดูข้อมูลตลาดเพิ่มเติม"},
+
   "Paper copy assumptions":{"my":"Paper Copy တွက်ချက်မှု အခြေခံများ","th":"สมมติฐานการคัดลอกจำลอง"},
   "Practice at current price, not the original trade price.":{"my":"မူရင်း trade ဈေးမဟုတ်ဘဲ လက်ရှိဈေးနဲ့ စမ်းသပ်သည်။","th":"ฝึกด้วยราคาปัจจุบัน ไม่ใช่ราคาธุรกรรมเดิม"},
   "Access code only. Never enter your API key.":{"my":"Access code သာထည့်ပါ။ API key မထည့်ပါနှင့်။","th":"กรอกเฉพาะรหัสเข้าถึง ห้ามกรอก API key"},

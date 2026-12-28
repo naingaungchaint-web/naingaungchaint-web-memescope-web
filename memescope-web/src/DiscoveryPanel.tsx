@@ -4,6 +4,7 @@ import { isSolanaAddress } from './api';
 import { count, pct, price, tone, usd } from './format';
 import { Icon } from './icons';
 import { POOL_AGE_WINDOWS, matchesPoolAge } from './poolAge';
+import { poolFlag, xMintSearch } from './poolResearch';
 
 type Pool = { poolAddress:string; mint:string; quote:string; name:string; dex:string; createdAt:number|null; price:number|null;
   liquidity:number|null; fdv:number|null; marketCap:number|null; change5m:number|null; volume5m:number|null; buys5m:number|null; sells5m:number|null };
@@ -33,9 +34,10 @@ function parse(data:unknown):Results {
   return {pools,fetchedAt:result.fetchedAt,stale:result.stale===true,retryAt:cooldown(result.retryAt)};
 }
 
-export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
+export function DiscoveryPanel({onScan}:{onScan:(mint:string,pool:string)=>void}) {
   const {tr}=useLocale();
   const [active,setActive]=useState(false);
+  const [showMetrics,setShowMetrics]=useState(false);
   const [result,setResult]=useState<Results|null>(null);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
@@ -100,15 +102,15 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string)=>void}) {
       {error&&<div className="msg" role="alert">{error.startsWith('GeckoTerminal rate limit reached.')?tr('GeckoTerminal rate limit reached.')+error.slice('GeckoTerminal rate limit reached.'.length):tr(error)}{result?' '+tr('Showing last successful results; figures may be stale.'):''}</div>}
       {!loading&&result&&!shown.length&&<div className="mut">{tr("No pools match the filters.")}</div>}
       {result?.stale&&<div className="note">{tr('Cached pool data is not current; check the provider timestamp before using it.')}</div>}
-      {!!shown.length&&<div className="scroll"><table>
-        <thead><tr>{['Pool / DEX','Pool age','Price','Liquidity','FDV','5m change','5m volume','5m buys / sells','Research'].map(h=><th key={h}>{tr(h)}</th>)}</tr></thead>
-        <tbody>{shown.map(p=><tr key={p.poolAddress}>
+      {!!shown.length&&<div className="stack"><div className="row between"><span className="mut">{tr("Liquidity screen only; safety and X posts not checked.")}</span><button className="ghost" type="button" aria-pressed={showMetrics} onClick={()=>setShowMetrics(x=>!x)}>{tr(showMetrics?'Fewer pool metrics':'All pool metrics')}</button></div><div className="scroll"><table>
+        <thead><tr>{['Pool / DEX','Pool age','Liquidity','5m change','5m buys / sells',...(showMetrics?['Price','FDV','5m volume']:[]),'Research'].map(h=><th key={h}>{tr(h)}</th>)}</tr></thead>
+        <tbody>{shown.map(p=>{const flag=poolFlag(p.liquidity,result!.fetchedAt,!active||result!.stale||!!error);return <tr key={p.poolAddress}>
           <td><strong>{p.name}</strong><div className="mut">{p.dex}</div><div className="mut" title={p.mint}>{p.mint.slice(0,6)}…{p.mint.slice(-4)}</div></td>
-          <td>{tr(age(p.createdAt))}</td><td>{tr(price(p.price))}</td><td>{tr(usd(p.liquidity))}</td><td>{tr(usd(p.fdv))}</td>
-          <td className={tone(p.change5m)}>{tr(pct(p.change5m))}</td><td>{tr(usd(p.volume5m))}</td><td>{tr(count(p.buys5m))} / {tr(count(p.sells5m))}</td>
-          <td><button type="button" className="ghost" onClick={()=>onScan(p.mint)}>{tr("Analyze token")}</button></td>
-        </tr>)}</tbody>
-      </table></div>}
+          <td>{tr(age(p.createdAt))}</td><td>{tr(usd(p.liquidity))}<div className={flag==="High liquidity risk"?"down":flag==="Liquidity caution"?"warn":"mut"}>{tr(flag)}</div></td>
+          <td className={tone(p.change5m)}>{tr(pct(p.change5m))}</td><td>{tr(count(p.buys5m))} / {tr(count(p.sells5m))}</td>{showMetrics&&<><td>{tr(price(p.price))}</td><td>{tr(usd(p.fdv))}</td><td>{tr(usd(p.volume5m))}</td></>}
+          <td><div className="pool-actions"><button type="button" className="ghost" onClick={()=>onScan(p.mint,p.poolAddress)}>{tr("Analyze token")}</button><a href={xMintSearch(p.mint)} target="_blank" rel="noopener noreferrer">{tr("Search X ↗")}</a></div></td>
+        </tr>})}</tbody>
+      </table></div></div>}
     </div>}
   </section>;
 }

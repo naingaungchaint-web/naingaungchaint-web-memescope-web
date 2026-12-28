@@ -238,3 +238,9 @@ html[lang=my] .section-nav a,html[lang=th] .section-nav a{line-height:1.55}
 .compact-details[open]>summary{margin-bottom:10px;color:var(--cyan)}
 .compact-details p{margin:6px 0;overflow-wrap:anywhere}
 .risk-limit-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0}.risk-limit-list>div{padding:10px;border:1px solid var(--line);border-radius:7px}.risk-limit-list p{margin:6px 0}
+
+/* Focused research: full evidence is still available through disclosure. */
+.market-links{display:flex;align-items:flex-end;flex-direction:column;gap:6px;text-align:right}
+.market-links small{max-width:240px}.pool-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.risk-quick-flags{display:flex;gap:6px;flex-wrap:wrap}.risk-quick-flags:empty{display:none}
+@media(max-width:600px){.market-links{align-items:flex-start;text-align:left}.pool-actions{min-width:110px}}
