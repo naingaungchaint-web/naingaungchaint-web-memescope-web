@@ -72,3 +72,11 @@ test('wallet access warning is in the input and remains accessible while typing'
  const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');
  assert.match(css,/\.wallet-code-label\.has-code \ .wallet-code-hint|\.wallet-code-label\.has-code \.wallet-code-hint/);
 });
+
+test('pool liquidity colors the value and keeps stale or insufficient warnings visible',async()=>{
+ const source=await read('DiscoveryPanel');
+ assert.match(source,/flag==="High liquidity risk"\?"down":flag==="Liquidity caution"\?"warn"/);
+ assert.match(source,/title=\{tr\(flag\)\}>\{tr\(usd\(p.liquidity\)\)\}<span className="sr-only"/);
+ assert.match(source,/flag==="Stale or paused data"\|\|flag==="Insufficient data"/);
+ assert.match(source,/className="row liquidity-legend"/);
+});
