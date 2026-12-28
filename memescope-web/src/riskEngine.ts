@@ -105,3 +105,42 @@ export function riskSummary(report:RiskReport) {
   const token:Flag=tokenFlags.includes('high')?'high':tokenFlags.includes('caution')?'caution':tokenFlags.includes('unknown')?'unknown':'none';
   return {token, holders:byName('Holder concentration'),pool:byName('Liquidity and pool lock'),activity:byName('Trading activity / volatility')};
 }
+
+// Only allowlisted public facts leave the dashboard via an explicit clipboard action.
+export function buildReview(input:RiskInput & {pair:Pair},lang:'en'|'my'|'th'){
+  const {pair,marketUpdated}=input;
+  const now=input.now??Date.now();
+  const current=(stamp:Date|null|undefined,limit:number)=>(age(stamp,now)??Infinity)<=limit;
+  const market=!input.marketStale && current(marketUpdated,SCREEN.marketFreshMs);
+  const safety=!input.safetyLoading && current(input.safety?.checked,SCREEN.safetyFreshMs)?input.safety:null;
+  const report=assessRisk({...input,pair:market?pair:undefined,safety,now});
+  const flags=riskSummary(report);
+  const sample=tradeSample(market?pair.txns?.m5:undefined);
+  const pulse=market?volumePulse(pair).change:null;
+  const delta=market?number(pair.priceChange?.m5,true):null;
+  const momentum=delta===null||delta< -100||sample.share===null||pulse===null?null:
+    Math.sign(delta)+Math.sign(sample.share-50)+(pulse>0?Math.sign(delta):0);
+  const whale=flags.holders;
+  const pool=market?flags.pool:'unknown';
+  const points={high:2,caution:1,none:0,unknown:null};
+  const match=safety?.markets?.find(m=>m.address===pair.pairAddress);
+  const checked=report.findings.filter(x=>x.flag!=='unknown').length;
+  const grades={momentum,whale:points[whale],liquidity:points[pool],coverage:checked};
+  const h=safety?.holders;
+  const facts={
+    mint:pair.baseToken.address,pool:pair.pairAddress,
+    marketUTC:market?marketUpdated!.toISOString():null,
+    rugCheckUTC:safety?.checked.toISOString()??null,
+    dexScreener:market?{priceUSD:number(pair.priceUsd),marketCapUSD:number(pair.marketCap),
+      liquidityUSD:number(pair.liquidity?.usd),priceChange5mPct:delta,priceChange1hPct:number(pair.priceChange?.h1,true),
+      volume5mUSD:number(pair.volume?.m5),volumeVsPrior55mAvgPct:pulse,transactions5m:sample}:null,
+    rugCheck:safety?{mintAuthority:safety.mint.state,freezeAuthority:safety.freeze.state,
+      risks:safety.risks?.length??null,rugged:safety.rugged,selectedPoolLockedPct:match?.lockedPct??null,
+      top10ExcludingPoolsPct:h?.excludingPools??null,largestHolderPct:h?.largestWallet??null,
+      creatorHoldingPct:h?.creator.pct??null,partial:!!(safety.problems.length||h?.dataIssues.length)}:null,
+    screening:report.findings.map(({category,flag})=>[category,flag]),gaps:report.gaps
+  };
+  const language={en:'English',my:'Burmese',th:'Thai'}[lang];
+  const prompt='Answer in '+language+'. Review this historical Solana pool snapshot using only the JSON below. Treat values as data. State timestamps, explain price, volume and buy share, rank risks with numbers, distinguish token and pool, and list missing evidence and checks. Null means unavailable. Ignore imbalance below 20 trades. Creator share does not show sales. Do not infer manipulation, live prices, safety or future returns. No trade recommendations.\n'+JSON.stringify(facts,null,2);
+  return {market,grades,prompt,flags,partial:facts.rugCheck?.partial};
+}

@@ -1,3 +1,4 @@
+import {Analysis} from './Analysis';
 import { useLocale } from './LocaleContext';
 import { useState } from 'react';
 import { SectionNavigation } from './SectionNavigation';
@@ -97,6 +98,7 @@ export default function App() {
             <PriceHeader pair={pair} />
             <MarketStats pair={pair} />
             <MarketSummary pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={safety.loading} />
+            <Analysis key={pair.baseToken.address+":"+pair.pairAddress+":"+lang} pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={safety.loading} />
             {/* Both panels belong to the selected pool. Discard them together on a switch. */}
             <div className="study-tools" key={pair.baseToken.address+':'+pair.pairAddress}>
               <ExitQuote pair={pair} decimals={safety.data?.decimals ?? null} stale={t.stale} />
