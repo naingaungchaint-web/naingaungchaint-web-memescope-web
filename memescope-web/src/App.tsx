@@ -97,9 +97,10 @@ export default function App() {
             <PriceHeader pair={pair} />
             <MarketStats pair={pair} />
             <MarketSummary pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={safety.loading} />
-            <div className="study-tools">
-            <ExitQuote key={pair.baseToken.address+':'+pair.pairAddress} pair={pair} decimals={safety.data?.decimals ?? null} stale={t.stale} />
-            {t.updated && <HistoryPanel key={pair.baseToken.address+':'+pair.pairAddress} pair={pair} updated={t.updated} stale={t.stale} safety={safety.data} />}
+            {/* Both panels belong to the selected pool. Discard them together on a switch. */}
+            <div className="study-tools" key={pair.baseToken.address+':'+pair.pairAddress}>
+              <ExitQuote pair={pair} decimals={safety.data?.decimals ?? null} stale={t.stale} />
+              {t.updated && <HistoryPanel pair={pair} updated={t.updated} stale={t.stale} safety={safety.data} />}
             </div>
           </>
         ) : (
