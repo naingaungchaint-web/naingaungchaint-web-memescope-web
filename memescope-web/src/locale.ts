@@ -3,6 +3,19 @@ export type Locale = typeof LANGUAGES[number]['value'];
 export type Values = Record<string,string|number>;
 export const STORAGE_KEY='memescope.locale.v1';
 export const MESSAGES: Record<string,{my:string;th:string}> = {
+  "Search X ↗":{"my": "X တွင်ရှာရန် ↗", "th": "ค้นหาบน X ↗"},
+  "X search only; live news not connected.":{"my": "X တွင်ရှာရန်သာ။ Live news မချိတ်ရသေးပါ။", "th": "ค้นหา X เท่านั้น ยังไม่เชื่อมข่าวสด"},
+  "Liquidity screen only; safety and X posts not checked.":{"my": "Liquidity စစ်ဆေးချက်သာ။ Safety နှင့် X သတင်း မစစ်ရသေးပါ။", "th": "คัดกรองสภาพคล่องเท่านั้น ยังไม่ตรวจความปลอดภัยและโพสต์ X"},
+  "Fewer pool metrics":{"my": "အချက်အလက် လျှော့ပြရန်", "th": "แสดงข้อมูลน้อยลง"},
+  "All pool metrics":{"my": "Pool အချက်အလက် အားလုံး", "th": "ข้อมูลพูลทั้งหมด"},
+  "Stale or paused data":{"my": "ဒေတာဟောင်း သို့မဟုတ် ရပ်ထားသည်", "th": "ข้อมูลเก่าหรือหยุดชั่วคราว"},
+  "High liquidity risk":{"my": "Liquidity အန္တရာယ်မြင့်", "th": "ความเสี่ยงสภาพคล่องสูง"},
+  "Liquidity caution":{"my": "Liquidity သတိထားရန်", "th": "ระวังสภาพคล่อง"},
+  "Market data only":{"my": "ဈေးကွက်ဒေတာသာ", "th": "ข้อมูลตลาดเท่านั้น"},
+  "All risk evidence":{"my": "Risk အထောက်အထား အားလုံး", "th": "หลักฐานความเสี่ยงทั้งหมด"},
+  "Token and pair addresses":{"my": "Token နှင့် Pool လိပ်စာများ", "th": "ที่อยู่โทเคนและคู่ซื้อขาย"},
+  "More market metrics":{"my": "ဈေးကွက်အချက်အလက် ထပ်ကြည့်ရန်", "th": "ดูข้อมูลตลาดเพิ่มเติม"},
+
   "Paper copy assumptions":{"my":"Paper Copy တွက်ချက်မှု အခြေခံများ","th":"สมมติฐานการคัดลอกจำลอง"},
   "Practice at current price, not the original trade price.":{"my":"မူရင်း trade ဈေးမဟုတ်ဘဲ လက်ရှိဈေးနဲ့ စမ်းသပ်သည်။","th":"ฝึกด้วยราคาปัจจุบัน ไม่ใช่ราคาธุรกรรมเดิม"},
   "Access code only. Never enter your API key.":{"my":"Access code သာထည့်ပါ။ API key မထည့်ပါနှင့်။","th":"กรอกเฉพาะรหัสเข้าถึง ห้ามกรอก API key"},
@@ -1405,6 +1418,38 @@ export const MESSAGES: Record<string,{my:string;th:string}> = {
   "Performance definitions": {
     "my": "ရလဒ်များ တွက်ချက်ပုံ",
     "th": "วิธีคำนวณผลการจำลอง"
+  },
+  "Performance by source wallet": {
+    "my": "Wallet တစ်ခုချင်းစီ၏ စမ်းသပ်ရလဒ်",
+    "th": "ผลการจำลองแยกตามวอลเล็ตต้นทาง"
+  },
+  "Your own simulated results, including manual exits and copied sells. Net return uses closed position cost; these are not actual wallet returns or predictions.": {
+    "my": "ကိုယ်တိုင် စမ်းသပ်ရရှိသော ရလဒ်များပါ။ ကိုယ်တိုင်ပိတ်ခြင်းနှင့် Wallet ရောင်းမှုအတိုင်းပိတ်ခြင်း နှစ်မျိုးပါဝင်သည်။ ပိတ်ပြီးသော position ၏ မူလကုန်ကျငွေဖြင့် အမြတ်နှုန်းတွက်ထားပြီး Wallet အစစ်၏ အမြတ် သို့မဟုတ် ခန့်မှန်းချက် မဟုတ်ပါ။",
+    "th": "ผลการจำลองของคุณเอง รวมการปิดเองและขายตามวอลเล็ต อัตราผลตอบแทนสุทธิคิดจากต้นทุนสถานะที่ปิดแล้ว ไม่ใช่ผลตอบแทนจริงของวอลเล็ตหรือการพยากรณ์"
+  },
+  "No paper copies yet.": {
+    "my": "စမ်းသပ်ကူးယူထားသည့် trade မရှိသေးပါ။",
+    "th": "ยังไม่มีรายการคัดลอกจำลอง"
+  },
+  "Net simulated return": {
+    "my": "စမ်းသပ်အမြတ်နှုန်း (အသားတင်)",
+    "th": "ผลตอบแทนจำลองสุทธิ"
+  },
+  "Manual exits": {
+    "my": "ကိုယ်တိုင်ပိတ်သည့်အရေအတွက်",
+    "th": "จำนวนการปิดเอง"
+  },
+  "Small sample (<5 closed)": {
+    "my": "နမူနာနည်းသည် (ပိတ်ပြီး ၅ ခုအောက်)",
+    "th": "ตัวอย่างน้อย (ปิดแล้วน้อยกว่า 5)"
+  },
+  "Fresh trade sample": {
+    "my": "လတ်ဆတ်သော Trade ဒေတာ",
+    "th": "ตัวอย่างรายการซื้อขายล่าสุด"
+  },
+  "Trade sample expired — reload before copying": {
+    "my": "Trade ဒေတာ သက်တမ်းကျော်နေပြီ။ ပြန်ယူပြီးမှ စမ်းပါ။",
+    "th": "ข้อมูลรายการซื้อขายหมดอายุ โหลดใหม่ก่อนคัดลอก"
   }
 };
 export function normalizeLocale(value:unknown):Locale { return value==='my'||value==='th'?value:'en'; }

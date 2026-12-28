@@ -65,6 +65,31 @@ export function paperPerformance(l:Ledger){
 const csvText=(v:string)=>'"'+(/^[\s\u0000-\u001f]*[=+\-@]/.test(v)||/^[\t\r\n]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
 const csvDate=(n:number)=>Number.isFinite(n)&&Math.abs(n)<=8640000000000000?new Date(n).toISOString():'';
 export interface CopyJournalRecord {id:string;wallet:string;sig:string;side:'buy'|'sell';time:number}
+
+/** Group personal virtual outcomes by the wallet that supplied each opening trade.
+ * Closing may be manual or copied; no source-wallet profit is inferred.
+ * Closed-cost weighted return is net P&L divided by the simulated cost of closed positions.
+ */
+export function copyWalletPerformance(l:Ledger,records:readonly CopyJournalRecord[]){
+ const byId=new Map<string,string>(),ambiguous=new Set<string>(),sells=new Set<string>();
+ for(const r of records){
+  if(r.side==='buy'){if(byId.has(r.id))ambiguous.add(r.id);else byId.set(r.id,r.wallet);}
+  else if(r.side==='sell')sells.add(r.id);
+ }
+ const groups=new Map<string,{open:number;closed:Closed[]}>();
+ const group=(id:string)=>{if(ambiguous.has(id))return null;const w=byId.get(id);if(!w)return null;
+  let g=groups.get(w);if(!g){g={open:0,closed:[]};groups.set(w,g);}return g;};
+ for(const p of l.open){const g=group(p.id);if(g)g.open++;}
+ for(const p of l.closed){const g=group(p.id);if(g)g.closed.push(p);}
+ return [...groups].map(([wallet,g])=>{
+  const closed=g.closed.length,wins=g.closed.filter(p=>p.pnl>0).length;
+  const cost=round(g.closed.reduce((n,p)=>n+p.cost,0));
+  const pnl=closed?round(g.closed.reduce((n,p)=>n+p.pnl,0)):null;
+  return {wallet,open:g.open,closed,wins,manualExits:g.closed.filter(p=>!sells.has(p.id)).length,
+   netPnl:pnl,netRoi:pnl!==null&&cost>0?pnl/cost*100:null,winRate:closed?wins/closed*100:null};
+ }).sort((a,b)=>b.closed-a.closed||b.open-a.open||a.wallet.localeCompare(b.wallet));
+}
+
 export function paperCsv(l:Ledger,copyRecords?:readonly CopyJournalRecord[]):string {
  const header='status,position_id,token_symbol,token_mint,pool_address,opened_utc,entry_quote_fetched_utc,entry_quote_usd,entry_fill_usd,quantity,cost_usd,fee_per_side_pct,slippage_per_side_pct,closed_utc,exit_quote_fetched_utc,exit_quote_usd,exit_fill_usd,proceeds_usd,realized_pnl_usd'+(copyRecords?',source_wallet,source_buy_signature,source_buy_utc,exit_method,source_sell_signature,source_sell_utc':'');
  const row=(x:Position,status:'OPEN'|'CLOSED',c?:Closed)=>{

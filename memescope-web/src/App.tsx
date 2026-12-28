@@ -77,7 +77,7 @@ export default function App() {
           {t.diagnostics.map(([k, v]) => <div key={k}><span className="mut">{k}: </span>{v}</div>)}
         </details>
       )}
-      <DiscoveryPanel onScan={(mint) => { setInput(mint); t.scan(mint); recheck(); }} />
+      <DiscoveryPanel onScan={(mint,pool) => { setInput(mint); t.scan(mint,pool); recheck(); document.getElementById("overview")?.scrollIntoView({behavior:"smooth",block:"start"}); }} />
       <section id="overview" className="stack section-anchor" aria-label={tr("Market overview")}>
         <div className="section-label"><span>01</span> {tr('Market overview')}</div>
         {pair ? (

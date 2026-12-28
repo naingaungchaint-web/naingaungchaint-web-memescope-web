@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { num, type Pair } from './api';
 import { NA, count, pct, price, tone, usd } from './format';
 import { Icon, type IconName } from './icons';
+import { xMintSearch } from './poolResearch';
 
 const FRAMES = [['m5', '5m'], ['h1', '1h'], ['h6', '6h'], ['h24', '24h']] as const;
 const wrap = { overflowWrap: 'anywhere' } as const;
@@ -41,14 +42,14 @@ export function PriceHeader({ pair: p }: { pair: Pair }) {
             <span className={`delta ${tone(p.priceChange?.h24)}`}>{tr(pct(p.priceChange?.h24))} <small>24h</small></span>
           </div>
         </div>
-        <a className="link" href={`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}`} target="_blank" rel="noopener">
+        <div className="market-links"><a className="link" href={`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}`} target="_blank" rel="noopener">
           {tr('Open on DexScreener ↗')}
-        </a>
+        </a><a className="link" href={xMintSearch(p.baseToken.address)} target="_blank" rel="noopener noreferrer">{tr('Search X ↗')}</a><small className="mut">{tr('X search only; live news not connected.')}</small></div>
       </div>
-      <dl className="addresses">
+      <details className="compact-details"><summary>{tr("Token and pair addresses")}</summary><dl className="addresses">
         <div><dt>{tr("Pair")}</dt><dd>{p.pairAddress}</dd></div>
         <div><dt>{tr("Token")}</dt><dd>{p.baseToken.address}</dd></div>
-      </dl>
+      </dl></details>
     </section>
   );
 }
@@ -101,23 +102,14 @@ export function MarketStats({ pair: p }: { pair: Pair }) {
   const {tr}=useLocale();
   return (
     <>
-      <div className="grid">
-        <Stat icon="cap" title={tr("Market cap")} value={usd(p.marketCap)} />
-        <Stat icon="layers" title={tr("FDV")} value={usd(p.fdv)} />
-        <Stat icon="drop" title={tr("Liquidity (USD)")} value={usd(p.liquidity?.usd)} />
-        <Stat icon="bars" title={tr("24h volume")} value={usd(p.volume?.h24)} />
-      </div>
-      <div className="grid">
-        {FRAMES.map(([k, label]) => {
-          const change = p.priceChange?.[k];
-          return (
-            <section className={`panel change ${tone(change)}`} key={k}>
-              <h2>{label} {tr('price change')}</h2>
-              <div className="val">{tr(pct(change))}</div>
-            </section>
-          );
-        })}
-      </div>
+      <dl className="panel market-strip" aria-label={tr("Market overview")}>
+        <div><dt>{tr("Market cap")}</dt><dd className="cyan">{tr(usd(p.marketCap))}</dd></div>
+        <div><dt>{tr("Liquidity (USD)")}</dt><dd className="cyan">{tr(usd(p.liquidity?.usd))}</dd></div>
+        {FRAMES.slice(0,2).map(([k, label]) => <div key={k}>
+          <dt>{label} {tr('price change')}</dt><dd className={tone(p.priceChange?.[k])}>{tr(pct(p.priceChange?.[k]))}</dd>
+        </div>)}
+      </dl>
+      <details className="compact-details panel"><summary>{tr("More market metrics")}</summary><div className="grid"><Stat icon="layers" title={tr("FDV")} value={usd(p.fdv)} /><Stat icon="bars" title={tr("24h volume")} value={usd(p.volume?.h24)} />{FRAMES.slice(2).map(([k,label])=><section className={`panel change ${tone(p.priceChange?.[k])}`} key={k}><h2>{label} {tr('price change')}</h2><div className="val">{tr(pct(p.priceChange?.[k]))}</div></section>)}</div></details>
     </>
   );
 }
