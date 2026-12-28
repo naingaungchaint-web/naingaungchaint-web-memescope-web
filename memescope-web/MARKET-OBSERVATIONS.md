@@ -1,0 +1,22 @@
+# Market observations
+
+## Data quality
+
+The dashboard requests Solana market data from its own GET /api/market route. The Worker uses the fixed [DexScreener token pairs endpoint](https://docs.dexscreener.com/api/reference). It coalesces overlapping requests for the same mint within one Worker isolate. Edge cache entries are local to a Cloudflare data center. This does not reserve provider capacity.
+
+Market observations are reused for 30 seconds. During an outage a prior observation can be returned for at most ten minutes with its original timestamp and a stale warning. A failed refresh immediately blocks paper entries. The market and discovery routes back off independently and honor longer provider Retry-After values. The SOL header quote is separate from the selected token feed. RugCheck retrieval time is the earlier of the available responses. Provider observations may predate retrieval.
+
+## Calculations
+
+* The token column combines authority, creator and RugCheck flags. The highest warning wins. Unavailable inputs cannot create an all-clear verdict. Concentration has its own column. LP lock matches the selected pool address only. The original six-category risk panel provides full evidence.
+* Each buy-share bar requires at least 20 valid transactions for its own window. Counts describe trades. In the wallet panel, unique buyers, unique sellers and dollar flow use only the loaded, validated sample and may omit trades. Net buy volume equals the sum of buy dollars minus sell dollars.
+* The volume baseline is (60-minute volume minus 5-minute volume) divided by 11. Momentum equals 100 times (5-minute volume divided by that baseline minus 1). Absent, inconsistent or zero baselines leave momentum unavailable. A change in volume has no inherent price direction.
+* The optional exit check uses the selected market price and token decimals to floor an illustrative dollar amount to token units. It requests a [Jupiter quote](https://developers.jup.ag/docs/api-reference/swap/order) directly in the browser with the mint pair and amount only. Output is USDC. Price impact uses the provider's percentage-point field. No wallet address, access code, signature or execution is involved. Routing may span multiple pools. The quote expires after 30 seconds. No guaranteed fill or net return is implied.
+
+## Local collection
+
+Expand Pool history and press Record this pool. Only fresh prices already retrieved for the selected pool are eligible. The tab must remain visible. Switching pools or reloading stops recording. No server-side storage or extra polling is required. IndexedDB keeps observations separate by mint, pool and retrieval time. Cleanup on access retains up to seven days and 12,000 rows in total. Clearing is confirmed and limited to that pool. CSV export uses UTC and leaves missing fields blank. The file excludes credentials, account history and wallet lists.
+
+Holder changes require two distinct safety observations. Use the safety refresh when appropriate. Figures from a later check are never applied to an earlier price.
+
+For each mature observation, the outcome table uses the first same-pool quote at or after the specified horizon within a 60-second tolerance. Matched / eligible exposes missing outcomes. A filter uses only the pool flag available at the start. Positive changes count strictly higher prices. Observations can overlap, omit failed pools and exclude costs. This tool measures changes in observed prices. It cannot validate a trading strategy or estimate a probability of profit.

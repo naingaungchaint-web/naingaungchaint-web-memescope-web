@@ -19,6 +19,7 @@ export interface Safety {
   checked: Date;
   holders: HolderInfo | null;
   supply: string | null;
+  decimals: number | null;
   metadata: {name: string; symbol: string} | null;
 }
 
@@ -115,6 +116,7 @@ export function parseSafety(summary: Obj | null, report: Obj | null, problems: s
   const lpLocked = numeric(summary?.lpLockedPct,100);
   if (summary?.lpLockedPct != null && lpLocked === null) issues.push('RugCheck returned an invalid LP lock percentage.');
   if ((report?.score_normalised != null || summary?.score_normalised != null) && score === null) issues.push('RugCheck returned an invalid normalized risk score.');
+  const decimals = numeric(obj(report?.token)?.decimals,18);
   const meta = obj(report?.tokenMeta);
   const metadata = meta && (typeof meta.name === 'string' || typeof meta.symbol === 'string') ? {
     name: typeof meta.name === 'string' ? meta.name : '', symbol: typeof meta.symbol === 'string' ? meta.symbol : ''
@@ -141,6 +143,7 @@ export function parseSafety(summary: Obj | null, report: Obj | null, problems: s
     markets: markets(report),
     problems: issues,
     supply: tokenSupply(report),
+    decimals: Number.isInteger(decimals) ? decimals : null,
     metadata,
     checked: new Date(),
     holders: report ? parseHolders(report, curve) : null,

@@ -27,7 +27,7 @@ The demo is publicly viewable. Wallet-tracker access may be restricted; no crede
 
 | Capability | Example |
 | --- | --- |
-| Data acquisition | DexScreener market API, GeckoTerminal pool data, RugCheck token reports, CoinGecko on-chain trade endpoint when configured |
+| Data acquisition | DexScreener market API via the local /api/market Worker, GeckoTerminal pool data, RugCheck token reports, CoinGecko on-chain trade endpoint when configured |
 | Data preparation | Base58 input validation, matching token and selected pool, deduplicating transaction signatures, rejecting malformed numbers |
 | Exploratory analysis | Holder concentration, liquidity, volume, price change and transaction counts across time windows |
 | Risk analysis | Six independent rule-based categories, coverage and explicit unknown/stale evidence |
@@ -48,7 +48,7 @@ Cloudflare Workers + React/TypeScript validation
 Research dashboard ── JSON evidence / simulated CSV journal
 ```
 
-- Market refresh runs approximately every 30 seconds when visible. The on-demand pool scanner normally refreshes every 60 seconds. Safety is fetched on scan or manual refresh.
+- Market refresh runs approximately every 30 seconds when visible, with a shared market cache and rate-limit backoff. The on-demand pool scanner normally refreshes every 60 seconds. Safety is fetched on scan or manual refresh.
 - New-pool age is not necessarily token age. The scanner supports illustrative liquidity flags, not buy signals.
 - The trade provider uses CoinGecko's public on-chain demo endpoint when configured, otherwise the keyless GeckoTerminal route. Samples cover recent trades in a selected pool, **not a full wallet transaction history**. Matched sample ROI excludes unobserved trades, transfers, other pools and fees.
 - Data quality: explicit stale or missing status, provider timestamps, request cooldowns, numeric validation, and matched same-pool evidence. A screening flag is not a calibrated probability.
@@ -68,6 +68,10 @@ npm run build
 The build runs automated tests, TypeScript checks and Vite compilation. Use `npm run dev` for the frontend; the same-origin API routes need the configured Cloudflare Worker. Source code lives in [memescope-web/src](memescope-web/src/) and [the Worker](memescope-web/worker/index.js).
 
 **Validation:** 88 regression tests passed for the compact-dashboard preview at commit `cafd7dd`. Browser checks confirmed real market data, the compact metric row, pool filters and disclosure controls, and removal of duplicate wallet workflow shortcuts. The preview can be ahead of the live production URL. Synthetic tests validate the logic, not predictive trading accuracy.
+
+### Market observations
+
+The overview separates token controls, concentration, selected-pool liquidity risk, and five-minute volume momentum. The optional pool history records fresh samples locally and reports observed price changes. The optional exit estimate requests an unsigned quote from Jupiter. See [Market observations](memescope-web/MARKET-OBSERVATIONS.md) for formulas, time limits, sampling and privacy.
 
 ### Methodology
 

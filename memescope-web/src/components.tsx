@@ -1,6 +1,7 @@
 import { useLocale } from './LocaleContext';
 import type { ReactNode } from 'react';
 import { num, type Pair } from './api';
+import { tradeSample, SCREEN } from './riskEngine';
 import { NA, count, pct, price, tone, usd } from './format';
 import { Icon, type IconName } from './icons';
 import { xMintSearch } from './poolResearch';
@@ -135,10 +136,11 @@ export function Chart({ pair }: { pair: Pair }) {
   );
 }
 
-export function Activity({ pair: p }: { pair: Pair }) {
+export function Activity({ pair: p, stale }: { pair: Pair; stale: boolean }) {
   const {tr}=useLocale();
   return (
     <Panel icon="bars" title={tr("Volume and buy/sell transactions")}>
+      {stale && <p className="warn">{tr("Showing last successful results; figures may be stale.")}</p>}
       <div className="scroll">
         <table>
           <thead>
@@ -146,9 +148,7 @@ export function Activity({ pair: p }: { pair: Pair }) {
           </thead>
           <tbody>
             {FRAMES.map(([k, label]) => {
-              const b = num(p.txns?.[k]?.buys);
-              const s = num(p.txns?.[k]?.sells);
-              const share = b !== null && s !== null && b + s > 0 ? (b / (b + s)) * 100 : null;
+              const {buys:b, sells:s, share, total} = tradeSample(p.txns?.[k]);
               return (
                 <tr key={k}>
                   <td>{label}</td>
@@ -156,7 +156,9 @@ export function Activity({ pair: p }: { pair: Pair }) {
                   <td className="up">{tr(count(b))}</td>
                   <td className="down">{tr(count(s))}</td>
                   <td>
-                    {share === null ? tr(NA) : (
+                    {stale ? tr('stale') : total !== null && total > 0 && total < SCREEN.minimumTrades
+                      ? <span className="sample-note" title={tr('At least {n} trades are needed for a buy share.',{n:SCREEN.minimumTrades})}>{tr('Low sample · {n}',{n:total})}</span>
+                      : share === null ? tr(NA) : (
                       <div className="share">
                         <div className="bar" title={`${share.toFixed(1)}% buys`}><i style={{ width: `${share}%` }} /></div>
                         <span>{share.toFixed(0)}%</span>
@@ -169,7 +171,7 @@ export function Activity({ pair: p }: { pair: Pair }) {
           </tbody>
         </table>
       </div>
-      <details className="compact-details explanation"><summary>{tr("Volume and transactions guide")}</summary><p>{tr("Volume is reported trading value. Buys and sells are transaction counts, not unique wallets; buy share is the fraction of transactions classified as buys.")}</p></details>
+      <details className="compact-details explanation"><summary>{tr("Volume and transactions guide")}</summary><p>{tr('At least {n} trades are needed for a buy share.',{n:SCREEN.minimumTrades})}</p><p>{tr("Volume is reported trading value. Buys and sells are transaction counts, not unique wallets; buy share is the fraction of transactions classified as buys.")}</p></details>
     </Panel>
   );
 }

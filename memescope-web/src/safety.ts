@@ -6,9 +6,10 @@ export type { Authority, Safety } from './safetyData';
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Obj : null);
 
+type Report = {body:Obj;fetchedAt:number};
 let rugRetryAt=0;
 const limitMessage=RUG_LIMIT_MESSAGE;
-async function get(address: string, type: 'summary' | 'report', parent: AbortSignal): Promise<Obj> {
+async function get(address: string, type: 'summary' | 'report', parent: AbortSignal): Promise<Report> {
   if(rugRetryAt>Date.now())throw new Error(limitMessage);
   const controller = new AbortController();
   const abort = () => controller.abort(parent.reason);
@@ -26,7 +27,9 @@ async function get(address: string, type: 'summary' | 'report', parent: AbortSig
     }
     if (!body || !('risks' in body || 'score' in body || 'score_normalised' in body)) throw new Error('Unexpected response from RugCheck.');
     if ('mint' in body && body.mint !== address) throw new Error('RugCheck returned a different or invalid token.');
-    return body;
+    const timestamp = Number(res.headers.get('X-MemeScope-Fetched-At'));
+    const now = Date.now();
+    return {body, fetchedAt:Number.isSafeInteger(timestamp) && timestamp>0 ? Math.min(now,timestamp) : now};
   } finally {
     clearTimeout(timer);
     parent.removeEventListener('abort', abort);
@@ -44,7 +47,7 @@ export function useSafety(address: string | null, nonce: number) {
     void (async () => {
       const [summary, report] = await Promise.allSettled([get(address, 'summary', controller.signal), get(address, 'report', controller.signal)]);
       if (!live) return;
-      const reason = (r: PromiseSettledResult<Obj>) => (r.status === 'rejected' ? (r.reason as Error).message : '');
+      const reason = (r: PromiseSettledResult<Report>) => (r.status === 'rejected' ? (r.reason as Error).message : '');
       if (summary.status === 'rejected' && report.status === 'rejected') {
         setResult({ key, data: null, error: reason(report) });
         return;
@@ -53,10 +56,13 @@ export function useSafety(address: string | null, nonce: number) {
         summary.status === 'rejected' ? `Summary unavailable: ${reason(summary)}` : '',
         report.status === 'rejected' ? `Full report unavailable: ${reason(report)}` : '',
       ].filter(Boolean);
-      const value = (r: PromiseSettledResult<Obj>) => (r.status === 'fulfilled' ? r.value : null);
+      const value = (r: PromiseSettledResult<Report>) => (r.status === 'fulfilled' ? r.value.body : null);
       const curve = await bondingCurveAddress(address).catch(() => null);
       if (!live) return;
-      setResult({ key, data: parseSafety(value(summary), value(report), problems, curve), error: '' });
+      const data=parseSafety(value(summary), value(report), problems, curve);
+      const times=[summary,report].flatMap(r=>r.status==='fulfilled'?[r.value.fetchedAt]:[]);
+      data.checked=new Date(Math.min(...times));
+      setResult({ key, data, error: '' });
     })();
     return () => { live = false; controller.abort(); };
   }, [address, key]);

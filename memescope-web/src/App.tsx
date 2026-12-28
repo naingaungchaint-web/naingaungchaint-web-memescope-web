@@ -3,6 +3,10 @@ import { useState } from 'react';
 import { SectionNavigation } from './SectionNavigation';
 import { Activity, Chart, MarketStats, PairSelector, PriceHeader } from './components';
 import { useToken } from './useToken';
+import { ExitQuote } from './ExitQuote';
+import { HistoryPanel } from './HistoryPanel';
+import { MarketSummary } from './MarketSummary';
+import { SCREEN } from './riskEngine';
 import { SolPrice } from './SolPrice';
 import { SafetyPanel } from './SafetyPanel';
 import { useSafety } from './safety';
@@ -29,10 +33,13 @@ export default function App() {
   const safetyPanel = t.address && <SafetyPanel {...safety} onRetry={recheck} selectedPair={t.selected} />;
   const holderPanel = t.address && <HolderPanel {...safety} onRetry={recheck} />;
 
+  const marketState = t.retrySeconds ? 'Rate limited' : t.stale && t.updated ? 'stale' : t.loading ? 'Updating' : t.updated ? 'Fresh' : 'Unavailable';
+  const safetyState = safety.retrySeconds ? 'Rate limited' : safety.loading ? 'Updating' : !safety.data ? 'Unavailable'
+    : Date.now()-safety.data.checked.getTime()>SCREEN.safetyFreshMs ? 'stale' : safety.data.problems.length ? 'Partial data' : 'Fresh';
   const status = t.loading
     ? tr('Loading DexScreener data through your Worker…')
     : t.updated
-      ? `${tr('Last successful update')}: ${t.updated.toLocaleString()}${t.error.startsWith('Refresh failed') ? ' ('+tr('stale')+')' : ''}`
+      ? `${tr('Last successful update')}: ${t.updated.toLocaleString()}${t.stale ? ' ('+tr('stale')+')' : ''}`
       : t.error ? tr('No data loaded.') : '';
 
   return (
@@ -61,13 +68,21 @@ export default function App() {
             <input id="token-address" placeholder={tr("Paste a Solana token mint address")} autoComplete="off" spellCheck={false}
               value={input} onChange={(e) => setInput(e.target.value)} />
           </div>
-          <button id="scan" disabled={t.loading}><Icon name="search" />{tr("Scan token")}</button>
-          <button id="refresh" type="button" className="ghost" disabled={t.loading || !t.hasToken}
+          <button id="scan" disabled={t.loading || (t.retrySeconds > 0 && input.trim()===t.address)}><Icon name="search" />{tr("Scan token")}</button>
+          <button id="refresh" type="button" className="ghost" disabled={t.loading || !t.hasToken || t.retrySeconds>0}
             onClick={() => { void t.refresh(); recheck(); }}><Icon name="refresh" />{tr("Refresh")}</button>
         </form>
         <div className={`status mut ${t.loading ? 'loading' : ''}`} role="status">{status}</div>
+        <div className="feed-strip">
+          {([['DexScreener',marketState],['RugCheck',safetyState]] as const).map(([source,state])=>
+            <span key={source} className={state==='Fresh'?'feed-fresh':state==='Updating'?'mut':'feed-warning'}>{source} · {tr(state)}</span>)}
+          {t.retrySeconds>0 && <span className="mut">{tr('Next request in {seconds}s',{seconds:t.retrySeconds})}</span>}
+        </div>
       </section>
-      {t.error && <div className="msg" role="alert">{t.error.startsWith('Refresh failed')?tr('Market data refresh failed')+' · '+tr('Original diagnostic')+': '+t.error:tr(t.error)}</div>}
+      {(t.error || t.stale) && <div className="msg" role="alert">
+        {tr(t.error || 'Market data refresh failed')}
+        {t.stale && t.pairs.length>0 && ' '+tr('Showing last successful results; figures may be stale.')}
+      </div>}
       {t.diagnostics && (
         <details id="diag" className="panel">
           <summary>{tr("Connection diagnostics")}</summary>
@@ -81,6 +96,11 @@ export default function App() {
           <>
             <PriceHeader pair={pair} />
             <MarketStats pair={pair} />
+            <MarketSummary pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={safety.loading} />
+            <div className="study-tools">
+            <ExitQuote key={pair.baseToken.address+':'+pair.pairAddress} pair={pair} decimals={safety.data?.decimals ?? null} stale={t.stale} />
+            {t.updated && <HistoryPanel key={pair.baseToken.address+':'+pair.pairAddress} pair={pair} updated={t.updated} stale={t.stale} safety={safety.data} />}
+            </div>
           </>
         ) : (
           <section className="panel empty">
@@ -112,23 +132,23 @@ export default function App() {
           <div className="section-label">{tr('Market activity')}</div>
           <div className="chart-layout">
             <Chart pair={pair} />
-            <Activity pair={pair} />
+            <Activity pair={pair} stale={t.stale} />
           </div>
         </section>
       )}
       {t.address && (
         <section className="stack" aria-label={tr("Risk and holders")}>
           <div className="section-label">{tr('Risk & holder intelligence')}</div>
-          <RiskPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith('Refresh failed')} safetyLoading={safety.loading}
+          <RiskPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={safety.loading}
             onRefresh={() => { void t.refresh(); recheck(); }} />
           {safetyPanel}
           {holderPanel}
         </section>
       )}
-      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.error.startsWith("Refresh failed")} loading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
-      <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
-      <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
-      <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
+      <WalletCopyPanel pair={pair} updated={t.updated} stale={t.stale} loading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
+      <WatchPanel pair={pair} marketUpdated={t.updated} marketStale={t.stale} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
+      <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} marketLoading={t.loading} safetyLoading={safety.loading} />
+      <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.stale} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <footer className="terminal-footer">
         <span>DexScreener · RugCheck · GeckoTerminal · CoinGecko</span>
         <span>{tr("Source-backed data, not guaranteed outcomes or financial advice.")}</span>

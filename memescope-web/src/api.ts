@@ -1,4 +1,4 @@
-export const API = 'https://memescope-api.8484984aungzayyatue.workers.dev/';
+export const API = '/api/market';
 const TIMEOUT_MS = 15000;
 
 type Frames = { m5?: number; h1?: number; h6?: number; h24?: number };
@@ -19,8 +19,10 @@ export interface Pair {
   txns?: Partial<Record<keyof Frames, { buys?: number; sells?: number }>>;
 }
 
-export const num = (v: unknown): number | null =>
-  v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
+export function num(v: unknown): number | null {
+  if (typeof v !== 'number' && (typeof v !== 'string' || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()))) return null;
+  return Number.isFinite(Number(v)) ? Number(v) : null;
+}
 
 export function isSolanaAddress(s: string): boolean {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s)) return false;
@@ -37,8 +39,17 @@ export function isSolanaAddress(s: string): boolean {
 
 /** Keeps only pairs where the token is the base token, highest USD liquidity first. */
 export function selectPairs(data: unknown[], token: string) {
-  const all = (data as Pair[]).filter((p) => p && p.chainId === 'solana' && p.pairAddress);
-  const pairs = all.filter((p) => p.baseToken?.address === token);
+  const available = new Map<string, Pair>();
+  for (const value of data) {
+    const p = value as Pair;
+    if (p?.chainId !== 'solana' || typeof p.pairAddress !== 'string' || !isSolanaAddress(p.pairAddress)) continue;
+    if (typeof p.baseToken?.address !== 'string' || !isSolanaAddress(p.baseToken.address)) continue;
+    if ([p.dexId, p.baseToken.name, p.baseToken.symbol, p.quoteToken?.symbol].some(x => x != null && typeof x !== 'string')) continue;
+    if (p.labels != null && (!Array.isArray(p.labels) || p.labels.some(label => typeof label !== 'string'))) continue;
+    if (!available.has(p.pairAddress)) available.set(p.pairAddress,p);
+  }
+  const all = [...available.values()];
+  const pairs = all.filter(p => p.baseToken.address === token);
   const liq = (p: Pair) => num(p.liquidity?.usd) ?? -1;
   pairs.sort((a, b) => liq(b) - liq(a));
   return { pairs, excluded: all.length - pairs.length };
@@ -46,85 +57,38 @@ export function selectPairs(data: unknown[], token: string) {
 
 export const requestUrl = (token: string) => API + '?address=' + encodeURIComponent(token);
 
-class HttpError extends Error {
-  constructor(message: string, readonly status: number) {
+export class MarketError extends Error {
+  constructor(message: string, readonly status = 0, readonly retryAt = 0) {
     super(message);
   }
 }
 
-export async function getPairs(token: string): Promise<unknown[]> {
-  let timer: number | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = window.setTimeout(() => reject(new Error('The request timed out.')), TIMEOUT_MS);
+export function retryDeadline(res: Response, body: unknown, now = Date.now()) {
+  const header = res.headers.get('Retry-After')?.trim() ?? '';
+  const time = /^\d+$/.test(header) ? now + Number(header) * 1000 : Date.parse(header);
+  const valid = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x > now && x <= 8.64e15;
+  return Math.max(valid(time) ? time : 0, valid(body) ? body : 0) || now + 60_000;
+}
+
+export async function getPairs(token: string, signal: AbortSignal) {
+  const res = await fetch(requestUrl(token), {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
+    cache: 'no-store'
   });
-  const request = (async () => {
-    const res = await fetch(requestUrl(token), { method: 'GET', mode: 'cors' });
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      const detail =
-        (typeof body?.error === 'string' ? ' ' + body.error : '') +
-        (body?.upstreamStatus ? ` (DexScreener HTTP ${body.upstreamStatus})` : '');
-      throw new HttpError(
-        res.status === 429
-          ? 'Rate limit reached (HTTP 429). Wait a minute and refresh.'
-          : `Your Worker returned HTTP ${res.status}.${detail}`,
-        res.status,
-      );
-    }
-    const data: unknown = await res.json();
-    if (!Array.isArray(data)) throw new Error('The Worker returned an unexpected response.');
-    return data;
-  })();
-  try {
-    return await Promise.race([request, timeout]);
-  } finally {
-    window.clearTimeout(timer);
+  const data = await res.json().catch(() => null);
+  const limited = res.status === 429 || data?.upstreamStatus === 429;
+  const retryAt = limited ? retryDeadline(res, data?.retryAt) : 0;
+  const message = limited ? 'DexScreener rate limit reached.' : 'Market data unavailable.';
+  if (!res.ok) throw new MarketError(message, res.status, retryAt);
+  const now = Date.now();
+  if (data?.mint !== token || !Array.isArray(data.pairs) || !Number.isSafeInteger(data.fetchedAt)
+      || data.fetchedAt > now + 5000 || now - data.fetchedAt > 600_000) {
+    throw new MarketError(message, res.status, retryAt);
   }
-}
-
-export function errorText(e: unknown): string {
-  if (e instanceof TypeError) return 'Could not load data from your Worker. See the details below.';
-  if (e instanceof SyntaxError) return 'The Worker sent a response that is not valid JSON.';
-  return e instanceof Error ? e.message : String(e);
-}
-
-let cspBlocked: string | null = null;
-document.addEventListener('securitypolicyviolation', (e) => {
-  if (String(e.blockedURI).startsWith(new URL(API).origin)) cspBlocked = e.effectiveDirective;
-});
-
-export async function diagnose(url: string, e: unknown): Promise<[string, string][]> {
-  const err = e as Error & { status?: number };
-  await new Promise((r) => setTimeout(r, 100));
-  let cause: string;
-  if (err.status) cause = 'The Worker answered with an error. This is not a CORS or sandbox block.';
-  else if (cspBlocked) cause = `Blocked by this page's security policy (${cspBlocked}).`;
-  else if (err.message === 'The request timed out.') cause = 'No answer within 15 seconds.';
-  else if (e instanceof SyntaxError) cause = 'The response was not valid JSON.';
-  else {
-    // A no-cors request hides the response but shows whether the server can be reached.
-    let reached = false;
-    try {
-      const r = await Promise.race([
-        fetch(url, { method: 'GET', mode: 'no-cors' }),
-        new Promise<never>((_, no) => setTimeout(no, 8000)),
-      ]);
-      reached = r.type === 'opaque';
-    } catch {
-      reached = false;
-    }
-    cause = reached
-      ? 'The server is reachable but the page could not read the reply. A missing or wrong CORS header on the Worker is the most likely reason.'
-      : 'Not identified. It could be the network, DNS or a browser extension. There is no evidence that it is CORS.';
+  const result = selectPairs(data.pairs, token);
+  if (!result.pairs.length) {
+    throw new MarketError(limited ? message : 'No Solana pairs found with this token as the base token. Check the address, or the token may not be trading yet.',res.status,retryAt);
   }
-  const framed = window.self !== window.top ? ', inside a frame' : '';
-  return [
-    ['Request URL', url],
-    ['Request status', err.status ? 'Response received, but it was an error' : 'Failed before the page received a readable response'],
-    ['HTTP status', err.status ? String(err.status) : 'Not available'],
-    ['Error name', err.name || 'N/A'],
-    ['Error message', err.message || String(e)],
-    ['Likely cause', cause],
-    ['Page opened as', `${location.protocol}//${location.host}${framed}`],
-  ];
+  return { ...result, updated: new Date(Math.min(data.fetchedAt, now)), retryAt,
+    stale: data.stale === true || limited || now - data.fetchedAt > 90_000 };
 }
