@@ -244,15 +244,18 @@ async function rugcheck(url,address,type,ctx){
  }catch(err){return json({error:err?.name==='TimeoutError'?'RugCheck timed out.':'Could not reach RugCheck.'},err?.name==='TimeoutError'?504:502);}
 }
 
-// Public, fixed SOL/USD market quote. No account or API key required.
-const SOL_STATS='https://api.exchange.coinbase.com/products/SOL-USD/stats';
+// Public SOL/USD estimate from the highest-liquidity canonical SOL/USDC pool.
+const SOL_MINT='So11111111111111111111111111111111111111112';
+const USDC_MINT='EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const SOL_STATS='https://api.dexscreener.com/token-pairs/v1/solana/'+SOL_MINT;
 const SOL_FRESH_MS=60_000;
 let solMemo,solInFlight,solRetryAt=0,solFailures=0;
 export function parseSolQuote(raw, now=Date.now()) {
-  const price=amount(record(raw).last), open=amount(record(raw).open);
-  if(price===null||price<=0)throw new Error('Invalid SOL price.');
-  const change=open!==null&&open>0?100*(price/open-1):null;
-  return {source:'Coinbase',pair:'SOL/USD',price,change24h:Number.isFinite(change)?change:null,fetchedAt:new Date(now).toISOString()};
+  if(!Array.isArray(raw))throw new Error('Invalid SOL markets.');
+  const eligible=raw.map(record).filter(p=>p.chainId==='solana'&&record(p.baseToken).address===SOL_MINT&&record(p.quoteToken).address===USDC_MINT&&validAddress(p.pairAddress??'')&&(amount(p.priceUsd)??0)>0&&(amount(record(p.liquidity).usd)??0)>=100_000&&(amount(record(p.volume).h24)??0)>0);
+  eligible.sort((a,b)=>amount(record(b.liquidity).usd)-amount(record(a.liquidity).usd));
+  const best=eligible[0];if(!best)throw new Error('No usable SOL/USDC quote.');
+  return {source:'DexScreener',pair:'SOL/USDC',dex:typeof best.dexId==='string'?best.dexId.slice(0,60):'Unknown',price:amount(best.priceUsd),change24h:amount(record(best.priceChange).h24,true),fetchedAt:new Date(now).toISOString()};
 }
 async function solQuote(url,ctx){
   const now=Date.now(),key=new Request(url.origin+'/api/sol-price');

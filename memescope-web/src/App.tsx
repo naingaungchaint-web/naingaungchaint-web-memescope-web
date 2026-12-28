@@ -130,7 +130,7 @@ export default function App() {
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <footer className="terminal-footer">
-        <span>DexScreener · RugCheck · GeckoTerminal · CoinGecko · Coinbase</span>
+        <span>DexScreener · RugCheck · GeckoTerminal · CoinGecko</span>
         <span>{tr("Source-backed data, not guaranteed outcomes or financial advice.")}</span>
       </footer>
     </main>
