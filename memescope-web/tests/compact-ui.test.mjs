@@ -80,3 +80,20 @@ test('pool liquidity colors the value and keeps stale or insufficient warnings v
  assert.match(source,/flag==="Stale or paused data"\|\|flag==="Insufficient data"/);
  assert.match(source,/className="row liquidity-legend"/);
 });
+
+test('holder numbers only apply risk color to non-pool top ten and largest wallet',async()=>{
+ const source=await read('HolderPanel');
+ assert.match(source,/value=\{percent\(h.excludingPools\)\} band=\{holderShareBand\(h.excludingPools, 'top10'\)\}/);
+ assert.match(source,/value=\{percent\(h.largestWallet\)\} band=\{holderShareBand\(h.largestWallet, 'single'\)\}/);
+ assert.match(source,/value=\{percent\(h.includingPools\)\} \/>/);
+ assert.match(source,/value=\{percent\(h.top20IncludingPools\)\} \/>/);
+ assert.match(source,/value=\{percent\(h.top20ExcludingPools\)\} \/>/);
+});
+
+test('RugCheck panels share the countdown and enable manual retry at zero',async()=>{
+ for(const name of ['SafetyPanel','HolderPanel']){const source=await read(name);assert.match(source,/disabled=\{loading\|\|retrySeconds>0\}/);assert.match(source,/rugCooldownMessage\(lang,retrySeconds\)/);assert.doesNotMatch(source,/new Date\(retryAt\)/);}
+ const source=await readFile(new URL('../src/safety.ts',import.meta.url),'utf8');assert.match(source,/window.setInterval/);assert.match(source,/rugCooldownSeconds\(retryAt\)/);
+});
+test('header puts Solana before the accessible language selector without redundant label',async()=>{
+ const source=await read('App');assert.match(source,/<span className="chip cyan">Solana<\/span>\s*<label className="locale-switch"><select aria-label=\{tr\("Language"\)\}/);assert.doesNotMatch(source,/<span>\{tr\("Language"\)\}<\/span>/);
+});

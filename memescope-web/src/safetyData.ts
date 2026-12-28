@@ -147,3 +147,19 @@ export function parseSafety(summary: Obj | null, report: Obj | null, problems: s
   };
 }
 
+
+/** Provider retry deadline in seconds; never enable a retry before it expires. */
+export function rugCooldownSeconds(retryAt:number|null, now=Date.now()):number {
+  return retryAt !== null && Number.isFinite(retryAt) ? Math.max(0, Math.ceil((retryAt-now)/1000)) : 0;
+}
+export const RUG_LIMIT_MESSAGE='RugCheck rate limit reached.';
+export function rugCooldownMessage(lang:string, seconds:number):string {
+  if(seconds>0){
+    if(lang==='my')return `RugCheck ခဏမရနိုင်ပါ။ ${seconds} စက္ကန့်အကြာ ပြန်စစ်နိုင်ပါမယ်။`;
+    if(lang==='th')return `RugCheck ไม่พร้อมใช้งานชั่วคราว ลองอีกครั้งใน ${seconds} วินาที`;
+    return `RugCheck is temporarily unavailable. Try again in ${seconds}s.`;
+  }
+  if(lang==='my')return 'RugCheck ပြန်စစ်နိုင်ပါပြီ။ Check again ကို နှိပ်ပါ။';
+  if(lang==='th')return 'ลองตรวจสอบ RugCheck อีกครั้งได้แล้ว';
+  return 'RugCheck can be retried now. Check again to update data.';
+}

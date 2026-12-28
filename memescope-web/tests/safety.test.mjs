@@ -6,7 +6,7 @@ const transpile = (s) => ts.transpileModule(s,{compilerOptions:{target:ts.Script
 const asModule = (s) => 'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const holders = asModule(transpile(await readFile(new URL('../src/holders.ts',import.meta.url),'utf8')));
 const parser = transpile(await readFile(new URL('../src/safetyData.ts',import.meta.url),'utf8')).replace(/from ['"]\.\/holders['"]/, 'from '+JSON.stringify(holders));
-const {parseSafety,validAddress} = await import(asModule(parser));
+const {parseSafety,validAddress,rugCooldownSeconds,rugCooldownMessage} = await import(asModule(parser));
 const mint='2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump';
 test('invalid or missing values remain unknown',()=>{
  const d=parseSafety({score_normalised:true,lpLockedPct:101},{score_normalised:-1,risks:[null],totalMarketLiquidity:-20,token:{mintAuthority:'wrong',freezeAuthority:null}},[]);
@@ -29,3 +29,8 @@ test('unsafe numeric supply and malformed pool excluded',()=>{
  assert.equal(d.supply,null);assert.equal(d.markets.length,1);assert.equal(d.markets[0].liquidityUsd,3);assert.equal(d.markets[0].lockedPct,null);
 });
 test('valid Solana pubkey exact bytes',()=>{assert.equal(validAddress(mint),true);assert.equal(validAddress('z'.repeat(44)),false);assert.equal(validAddress('11111111111111111111111111111111'),true);});
+
+test('RugCheck countdown rounds up, reaches zero, and uses friendly localized copy',()=>{
+ assert.equal(rugCooldownSeconds(61000,1000),60);assert.equal(rugCooldownSeconds(61000,2001),59);assert.equal(rugCooldownSeconds(61000,60999),1);assert.equal(rugCooldownSeconds(61000,61000),0);assert.equal(rugCooldownSeconds(null,1),0);
+ assert.match(rugCooldownMessage('en',59),/Try again in 59s/);assert.match(rugCooldownMessage('my',59),/59 စက္ကန့်/);assert.match(rugCooldownMessage('th',59),/59 วินาที/);assert.match(rugCooldownMessage('en',0),/retried now/);
+});

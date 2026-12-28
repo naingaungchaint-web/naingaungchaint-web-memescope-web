@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { bondingCurveAddress } from './holders';
-import { parseSafety, type Safety } from './safetyData';
+import { parseSafety, rugCooldownSeconds, RUG_LIMIT_MESSAGE, type Safety } from './safetyData';
 export { parseSafety } from './safetyData';
 export type { Authority, Safety } from './safetyData';
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Obj : null);
 
 let rugRetryAt=0;
-const limitMessage='RugCheck rate limit reached.';
+const limitMessage=RUG_LIMIT_MESSAGE;
 async function get(address: string, type: 'summary' | 'report', parent: AbortSignal): Promise<Obj> {
   if(rugRetryAt>Date.now())throw new Error(limitMessage);
   const controller = new AbortController();
@@ -61,6 +61,16 @@ export function useSafety(address: string | null, nonce: number) {
     return () => { live = false; controller.abort(); };
   }, [address, key]);
 
+  const retryAt = rugRetryAt || null;
+  const [,setCooldownTick] = useState(0);
+  useEffect(() => {
+    if (!rugCooldownSeconds(retryAt)) return;
+    const timer = window.setInterval(() => {
+      setCooldownTick(n=>n+1);
+      if (!rugCooldownSeconds(retryAt)) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
   const current = result.key === key;
-  return { loading: !!address && !current, data: current ? result.data : null, error: current ? result.error : '', retryAt: rugRetryAt>Date.now()?rugRetryAt:null };
+  return { loading: !!address && !current, data: current ? result.data : null, error: current ? result.error : '', retrySeconds: rugCooldownSeconds(retryAt) };
 }

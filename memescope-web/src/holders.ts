@@ -4,6 +4,15 @@ const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 /** Rule-of-thumb limits for wallets other than known pools. Not an official rating. */
 export const THRESHOLDS = { highTop10: 30, highSingle: 10, moderateTop10: 15, moderateSingle: 5 };
 
+/** Individual reported non-pool shares use the same heuristic bands as dominance. */
+export function holderShareBand(value: number | null, metric: 'top10' | 'single'): 'High' | 'Moderate' | 'Lower' | 'Unknown' {
+  if (value === null || !Number.isFinite(value) || value < 0 || value > 100) return 'Unknown';
+  const high = metric === 'top10' ? THRESHOLDS.highTop10 : THRESHOLDS.highSingle;
+  const moderate = metric === 'top10' ? THRESHOLDS.moderateTop10 : THRESHOLDS.moderateSingle;
+  return value >= high ? 'High' : value >= moderate ? 'Moderate' : 'Lower';
+}
+
+
 export interface Holder { wallet: string; pct: number | null; insider: boolean; label: string; isPool: boolean }
 export interface Holding { address: string | null; pct: number | null; note: string }
 export interface HolderInfo {
