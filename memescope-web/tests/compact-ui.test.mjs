@@ -20,3 +20,11 @@ test('wallet copy preserves every workflow stage while removing redundant top sh
  assert.match(source,/Confirm virtual copy buy/);
  assert.match(source,/Confirm virtual copy sell/);
 });
+test('flat header removes redundant decoration but preserves language and source attribution',async()=>{
+ const source=await read('App');
+ assert.doesNotMatch(source,/SOLANA RESEARCH TERMINAL|Market intelligence · Token safety · Holder analysis|<span>0[123]<\/span>/);
+ assert.match(source,/className="locale-switch"/);
+ assert.match(source,/DexScreener · RugCheck · GeckoTerminal · CoinGecko/);
+ assert.match(source,/Market refreshes every 30s/);
+ assert.match(source,/Source-backed data, not guaranteed outcomes or financial advice/);
+});

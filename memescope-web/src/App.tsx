@@ -40,22 +40,18 @@ export default function App() {
         <div className="brand">
           <div className="logo"><Icon name="logo" /></div>
           <div>
-            <span className="eyebrow">{tr("SOLANA RESEARCH TERMINAL")}</span>
             <h1>MEMESCOPE <em>AI</em> <span className="version">V3</span></h1>
-            <p className="mut">{tr("Market intelligence · Token safety · Holder analysis")}</p>
           </div>
         </div>
         <div className="chips">
           <label className="locale-switch"><span>{tr("Language")}</span><select aria-label={tr("Language")} value={lang} onChange={e=>setLang(normalizeLocale(e.target.value))}>{LANGUAGES.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
           <span className="chip cyan">Solana</span>
-          <span className="chip"><span className="source-dot" /> DexScreener</span>
-          <span className="chip">RugCheck</span>
         </div>
       </header>
       <SectionNavigation hasPair={!!pair} hasPairs={t.pairs.length>0} hasToken={!!t.address} />
       <section id="scanner" className="scan-area panel section-anchor" aria-label={tr("Token scanner")}>
         <div className="scan-caption">
-          <div><p className="eyebrow">{tr("TOKEN SCANNER")}</p><h2>{tr("Analyze a Solana token")}</h2></div>
+          <h2>{tr("Token scanner")}</h2>
           <span className="mut scan-hint">{tr("Market refreshes every 30s · not tick-by-tick")}</span>
         </div>
         <form className="scan-form" onSubmit={(e) => { e.preventDefault(); t.scan(input); recheck(); }}>
@@ -79,7 +75,7 @@ export default function App() {
       )}
       <DiscoveryPanel onScan={(mint,pool) => { setInput(mint); t.scan(mint,pool); recheck(); document.getElementById("overview")?.scrollIntoView({behavior:"smooth",block:"start"}); }} />
       <section id="overview" className="stack section-anchor" aria-label={tr("Market overview")}>
-        <div className="section-label"><span>01</span> {tr('Market overview')}</div>
+        <div className="section-label">{tr('Market overview')}</div>
         {pair ? (
           <>
             <PriceHeader pair={pair} />
@@ -96,7 +92,7 @@ export default function App() {
       {t.pairs.length > 0 && (
         <section id="pairs" className="stack section-anchor" aria-label={tr("DEX pair selection")}>
           <div className="pair-picker panel">
-            <label htmlFor="selected-pair"><span className="eyebrow">{tr("ACTIVE MARKET")}</span><span>{tr("DEX trading pair")}</span></label>
+            <label htmlFor="selected-pair"><span>{tr("DEX trading pair")}</span></label>
             <select id="selected-pair" value={t.selected ?? ''} onChange={(e) => t.select(e.target.value)}>
               {!t.selected && <option value="" disabled>{tr("Choose a pair")}</option>}
               {t.pairs.map(p => <option value={p.pairAddress} key={p.pairAddress}>
@@ -105,14 +101,14 @@ export default function App() {
             </select>
           </div>
           <details className="pair-details panel">
-            <summary>{tr('Compare all {count} DEX pairs',{count:t.pairs.length})} <span className="mut">{tr("Liquidity and volume")}</span></summary>
+            <summary>{tr('Compare all {count} DEX pairs',{count:t.pairs.length})}</summary>
             <PairSelector pairs={t.pairs} selected={t.selected} excluded={t.excluded} onSelect={t.select} />
           </details>
         </section>
       )}
       {pair && (
         <section id="chart" className="stack section-anchor" aria-label={tr("Market activity")}>
-          <div className="section-label"><span>02</span> {tr('Market activity')}</div>
+          <div className="section-label">{tr('Market activity')}</div>
           <div className="chart-layout">
             <Chart pair={pair} />
             <Activity pair={pair} />
@@ -121,7 +117,7 @@ export default function App() {
       )}
       {t.address && (
         <section className="stack" aria-label={tr("Risk and holders")}>
-          <div className="section-label"><span>03</span> {tr('Risk & holder intelligence')}</div>
+          <div className="section-label">{tr('Risk & holder intelligence')}</div>
           <RiskPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith('Refresh failed')} safetyLoading={safety.loading}
             onRefresh={() => { void t.refresh(); recheck(); }} />
           {safetyPanel}
@@ -133,7 +129,7 @@ export default function App() {
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <footer className="terminal-footer">
-        <span>{tr("MemeScope AI V3 · Solana research")}</span>
+        <span>DexScreener · RugCheck · GeckoTerminal · CoinGecko</span>
         <span>{tr("Source-backed data, not guaranteed outcomes or financial advice.")}</span>
       </footer>
     </main>
