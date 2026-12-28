@@ -43,9 +43,6 @@ export function WalletCopyPanel({pair,updated,stale,loading,onScan}:{pair?:Pair;
  const signals=active?.trades.filter(x=>x.wallet===selected&&(!buyOnly||x.side==='buy')).slice().reverse().slice(0,20)??[];
  const hasCopyPosition=(w:string)=>ledger.open.some(x=>x.pair===pool&&x.mint===mint&&v.records.some(y=>y.id===x.id&&y.wallet===w&&y.side==='buy'));
  const signalReason=(t:Trade)=>!v.wallets.includes(t.wallet)?'Follow this wallet first.':v.records.some(x=>x.sig===t.sig)?'Already copied.':!withinPaperLookback(t.time,current,lookback)?'Outside selected lookback.':!active||!freshTradeSample(active.fetchedAt,current)?'Reload recent pool trades.':t.side==='sell'&&!hasCopyPosition(t.wallet)?'No matching virtual copy position.':t.side==='buy'&&hasCopyPosition(t.wallet)?'One open copy position per wallet and pool.':null;
- const step=signal?4:message==='Paper copy recorded.'?5:active&&selected?3:active?2:1;
- const stepLabels=['Connect & load trades','Choose a wallet','Choose a trade','Confirm paper copy','View your results'];
- const stepRefs=['wallet-connect','wallet-list','wallet-trades','wallet-confirm','wallet-results'];
  const nextText=signal?'Review the amount and confirm the virtual action.':message==='Paper copy recorded.'?'Your virtual position was recorded below.':active&&selected?'Choose a Buy trade to open a virtual position.':'Choose a wallet from the list or enter its public address.';
  const open=signal&&ledger.open.find(x=>x.pair===pool&&x.mint===mint&&v.records.some(y=>y.id===x.id&&y.wallet===signal.wallet&&y.side==='buy'));
  const usable=!!signal&&!!active&&v.wallets.includes(signal.wallet)&&active.trades.some(t=>t.sig===signal.sig)&&!v.records.some(x=>x.sig===signal.sig)&&withinPaperLookback(signal.time,current,lookback)&&freshTradeSample(active.fetchedAt,current)&&validQuote(q,current)&&!state.invalid;
@@ -56,7 +53,6 @@ export function WalletCopyPanel({pair,updated,stale,loading,onScan}:{pair?:Pair;
  }catch(e){setMessage(e instanceof Error?e.message:'Paper trading error.');}};
  return <section id="wallet-copy" className="panel section-anchor stack" aria-label={tr('Wallet tracker & paper copy')}>
  <div className="row between"><h2>{tr('Wallet tracker & paper copy')}</h2><div className="row"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer">Powered by CoinGecko API</a><span className="chip cyan">{tr('Simulation only')}</span></div></div>
- <div className="copy-workflow" aria-label={tr('Paper copy workflow')}>{stepLabels.map((label,i)=><button type="button" key={label} className={'copy-step-tab '+(step===i+1?'current':'')} aria-current={step===i+1?'step':undefined} disabled={(i===2&&!selected)||(i===3&&!signal)} onClick={()=>document.getElementById(stepRefs[i])?.scrollIntoView({behavior:'smooth',block:'start'})}><span>{i+1}</span>{tr(label)}</button>)}</div>
  <div className="copy-next"><strong>{tr('Next step')}</strong><span>{tr(!active?'Enter your private access code and load recent pool trades.':nextText)}</span></div>
  {message&&message!=='Paper copy recorded.'&&message!=='Virtual position closed.'&&<div className="copy-feedback msg" role="status">{tr(message)}{details&&<div className="mut">{details}</div>}</div>}
  <details className="copy-method"><summary>{tr('Data limits & safety information')}</summary><p className="note">{tr('Free recent trades from the selected Pump.fun or PumpSwap pool, not wallet-wide history. Matched sample return excludes unobserved trades, transfers and fees; it is not actual wallet profit or a buy signal.')}</p></details>

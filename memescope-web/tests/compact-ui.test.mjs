@@ -13,3 +13,10 @@ test('market overview renders one metric strip and keeps all detailed metrics',a
  assert.match(css,/\.market-strip\{[^}]*grid-template-columns:repeat\(4/);
  assert.match(css,/\.market-strip\{[^}]*overflow-x:auto/);
 });
+test('wallet copy preserves every workflow stage while removing redundant top shortcuts',async()=>{
+ const source=await read('WalletCopyPanel');
+ assert.doesNotMatch(source,/className="copy-workflow"/);
+ for(const id of ['wallet-connect','wallet-list','wallet-trades','wallet-confirm','wallet-results'])assert.ok(source.includes('id="'+id+'"'),id);
+ assert.match(source,/Confirm virtual copy buy/);
+ assert.match(source,/Confirm virtual copy sell/);
+});
