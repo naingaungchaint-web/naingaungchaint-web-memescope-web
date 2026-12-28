@@ -1,5 +1,5 @@
 import { useLocale } from './LocaleContext';
-import { THRESHOLDS as T, type Holding } from './holders';
+import { THRESHOLDS as T, holderShareBand, type Holding } from './holders';
 import { NA, count } from './format';
 import type { Safety } from './safety';
 import { Icon } from './icons';
@@ -16,12 +16,12 @@ function Wallet({ address }: { address: string }) {
   );
 }
 
-function Item({ label, value, className = '' }: { label: string; value: string; className?: string }) {
+function Item({ label, value, band }: { label: string; value: string; band?: ReturnType<typeof holderShareBand> }) {
   const {tr}=useLocale();
   return (
     <div className="tile">
       <h2>{tr(label)}</h2>
-      <div className={`val ${className}`}>{tr(value)}</div>
+      <div className={`val ${band === 'High' ? 'down' : band === 'Moderate' ? 'warn' : band === 'Unknown' || value === NA ? 'mut' : ''}`} title={band ? tr(band) : undefined}>{tr(value)}{band && <span className="sr-only"> · {tr(band)}</span>}</div>
     </div>
   );
 }
@@ -64,10 +64,10 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
           <div className="grid">
             <Item label={tr("Total holders")} value={count(h.total)} />
             <Item label={tr("Top 10, including pools")} value={percent(h.includingPools)} />
-            <Item label={tr("Top 10, excluding known pools/burn")} value={percent(h.excludingPools)} />
+            <Item label={tr("Top 10, excluding known pools/burn")} value={percent(h.excludingPools)} band={holderShareBand(h.excludingPools, 'top10')} />
             <Item label={tr("Top 20, including pools")} value={percent(h.top20IncludingPools)} />
             <Item label={tr("Top 20, excluding known pools/burn")} value={percent(h.top20ExcludingPools)} />
-            <Item label={tr("Largest reported non-pool wallet")} value={percent(h.largestWallet)} />
+            <Item label={tr("Largest reported non-pool wallet")} value={percent(h.largestWallet)} band={holderShareBand(h.largestWallet, 'single')} />
           </div>
           <details className="compact-details explanation"><summary>{tr("Whale dominance is a screening heuristic, not a safety rating.")}</summary><p><strong>{tr("Whale dominance methodology")}</strong></p><p>{tr("Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.",{highTop:T.highTop10,highSingle:T.highSingle,modTop:T.moderateTop10,modSingle:T.moderateSingle})}</p>
           </details>

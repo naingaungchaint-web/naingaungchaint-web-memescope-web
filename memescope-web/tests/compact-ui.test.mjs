@@ -80,3 +80,12 @@ test('pool liquidity colors the value and keeps stale or insufficient warnings v
  assert.match(source,/flag==="Stale or paused data"\|\|flag==="Insufficient data"/);
  assert.match(source,/className="row liquidity-legend"/);
 });
+
+test('holder numbers only apply risk color to non-pool top ten and largest wallet',async()=>{
+ const source=await read('HolderPanel');
+ assert.match(source,/value=\{percent\(h.excludingPools\)\} band=\{holderShareBand\(h.excludingPools, 'top10'\)\}/);
+ assert.match(source,/value=\{percent\(h.largestWallet\)\} band=\{holderShareBand\(h.largestWallet, 'single'\)\}/);
+ assert.match(source,/value=\{percent\(h.includingPools\)\} \/>/);
+ assert.match(source,/value=\{percent\(h.top20IncludingPools\)\} \/>/);
+ assert.match(source,/value=\{percent\(h.top20ExcludingPools\)\} \/>/);
+});

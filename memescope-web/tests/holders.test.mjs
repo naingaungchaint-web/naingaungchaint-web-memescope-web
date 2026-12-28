@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const source = await readFile(new URL('../src/holders.ts', import.meta.url), 'utf8');
 const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } });
-const { parseHolders } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
+const { parseHolders, holderShareBand } = await import('data:text/javascript;base64,' + Buffer.from(outputText).toString('base64'));
 const rows = (n) => Array.from({length: n}, (_, i) => ({owner: 'wallet'+i, address: 'account'+i, pct: 2}));
 const report = (topHolders, totalHolders = 100) => ({topHolders, totalHolders, knownAccounts: {}, markets: []});
 
@@ -55,4 +55,9 @@ test('creator share conflict remains unknown', () => {
   const h = parseHolders({...report(rows(25)), creator:'wallet0', knownAccounts:{wallet0:{type:'CREATOR'}}, token:{supply:1000}, creatorBalance:100}, null);
   assert.equal(h.creator.pct,null);
   assert.equal(h.creator.note,'RugCheck data conflicts');
+});
+
+test('holder share colors match non-pool concentration thresholds and preserve unknown', () => {
+  for (const [v, band] of [[null,'Unknown'],[NaN,'Unknown'],[101,'Unknown'],[-1,'Unknown'],[0,'Lower'],[14.99,'Lower'],[15,'Moderate'],[29.99,'Moderate'],[30,'High']]) assert.equal(holderShareBand(v,'top10'),band);
+  for (const [v, band] of [[4.99,'Lower'],[5,'Moderate'],[9.99,'Moderate'],[10,'High']]) assert.equal(holderShareBand(v,'single'),band);
 });
