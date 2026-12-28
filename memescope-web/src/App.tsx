@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SectionNavigation } from './SectionNavigation';
 import { Activity, Chart, MarketStats, PairSelector, PriceHeader } from './components';
 import { useToken } from './useToken';
+import { SolPrice } from './SolPrice';
 import { SafetyPanel } from './SafetyPanel';
 import { useSafety } from './safety';
 import { HolderPanel } from './HolderPanel';
@@ -37,15 +38,14 @@ export default function App() {
   return (
     <main className="terminal">
       <header className="top">
-        <div className="brand">
+        <div className="header-left"><div className="brand">
           <div className="logo"><Icon name="logo" /></div>
           <div>
             <h1>MEMESCOPE <em>AI</em> <span className="version">V3</span></h1>
             <p className="mut">{tr("Solana Market Research & Risk Analysis")}</p>
           </div>
-        </div>
+        </div><SolPrice /></div>
         <div className="chips">
-          <span className="chip cyan">Solana</span>
           <label className="locale-switch"><select aria-label={tr("Language")} value={lang} onChange={e=>setLang(normalizeLocale(e.target.value))}>{LANGUAGES.map(x=><option key={x.value} value={x.value}>{x.label}</option>)}</select></label>
         </div>
       </header>
@@ -130,7 +130,7 @@ export default function App() {
       <ResearchPanel pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} safetyLoading={safety.loading} />
       <PaperPanel pair={pair} marketUpdated={t.updated} marketStale={t.error.startsWith("Refresh failed")} marketLoading={t.loading} onScan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();}} />
       <footer className="terminal-footer">
-        <span>DexScreener · RugCheck · GeckoTerminal · CoinGecko</span>
+        <span>DexScreener · RugCheck · GeckoTerminal · CoinGecko · Coinbase</span>
         <span>{tr("Source-backed data, not guaranteed outcomes or financial advice.")}</span>
       </footer>
     </main>

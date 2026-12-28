@@ -244,11 +244,42 @@ async function rugcheck(url,address,type,ctx){
  }catch(err){return json({error:err?.name==='TimeoutError'?'RugCheck timed out.':'Could not reach RugCheck.'},err?.name==='TimeoutError'?504:502);}
 }
 
+// Public, fixed SOL/USD market quote. No account or API key required.
+const SOL_STATS='https://api.exchange.coinbase.com/products/SOL-USD/stats';
+const SOL_FRESH_MS=60_000;
+let solMemo,solInFlight,solRetryAt=0,solFailures=0;
+export function parseSolQuote(raw, now=Date.now()) {
+  const price=amount(record(raw).last), open=amount(record(raw).open);
+  if(price===null||price<=0)throw new Error('Invalid SOL price.');
+  const change=open!==null&&open>0?100*(price/open-1):null;
+  return {source:'Coinbase',pair:'SOL/USD',price,change24h:Number.isFinite(change)?change:null,fetchedAt:new Date(now).toISOString()};
+}
+async function solQuote(url,ctx){
+  const now=Date.now(),key=new Request(url.origin+'/api/sol-price');
+  const cache=globalThis.caches?.default;
+  try{const stored=await cache?.match(key);if(stored)return stored;}catch{/* continue with in-memory cache */}
+  if(solMemo&&solMemo.until>now)return cacheResponse(solMemo.body,Math.ceil((solMemo.until-now)/1000));
+  if(solRetryAt>now)return json({error:'SOL price temporarily unavailable.',retryAt:solRetryAt},503);
+  if(!solInFlight){solInFlight=(async()=>{
+    try{
+      const u=await fetch(SOL_STATS,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
+      if(!u.ok){solFailures++;solRetryAt=Date.now()+retryDelaySeconds(u.headers.get('Retry-After'),Date.now(),solFailures)*1000;return null;}
+      const body=parseSolQuote(await u.json());solMemo={body,until:Date.now()+SOL_FRESH_MS};solFailures=0;solRetryAt=0;return solMemo;
+    }catch{solFailures++;solRetryAt=Date.now()+retryDelaySeconds(null,Date.now(),solFailures)*1000;return null;}
+  })().finally(()=>{solInFlight=undefined;});}
+  const result=await solInFlight;
+  if(!result)return json({error:'SOL price temporarily unavailable.',retryAt:solRetryAt},503);
+  const response=cacheResponse(result.body,Math.ceil((result.until-Date.now())/1000));
+  if(cache&&ctx)ctx.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
+  return response;
+}
+
 export default {
   async fetch(request, _env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname !== '/api/rugcheck' && url.pathname !== '/api/new-pools' && url.pathname !== '/api/pool-trades') return new Response('Not found', { status: 404 });
+    if (url.pathname !== '/api/rugcheck' && url.pathname !== '/api/new-pools' && url.pathname !== '/api/pool-trades' && url.pathname !== '/api/sol-price') return new Response('Not found', { status: 404 });
     if (request.method !== 'GET') return json({ error: 'Only GET is allowed.' }, 405);
+    if (url.pathname === '/api/sol-price') return solQuote(url,ctx);
     if (url.pathname === '/api/pool-trades') return poolTrades(request,url,_env,ctx);
     if (url.pathname === '/api/new-pools') return discovery(request,ctx);
 
