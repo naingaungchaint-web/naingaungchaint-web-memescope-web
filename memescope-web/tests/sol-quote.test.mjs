@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import ts from 'typescript';
+const src=await readFile(new URL('../src/solQuote.ts',import.meta.url),'utf8');const compiled=ts.transpileModule(src,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
+const {SOL_MINT,USDC_MINT,SOL_QUOTE_URL,parseSolMarketQuote,freshSolQuote,solRetryDelay}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+const pool=(priceUsd='59.06',liquidity=1000000,change=-3.36)=>({chainId:'solana',baseToken:{address:SOL_MINT},quoteToken:{address:USDC_MINT},pairAddress:'Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE',dexId:'orca',priceUsd,priceChange:{h24:change},liquidity:{usd:liquidity},volume:{h24:5000000}});
+test('SOL quote selects highest-liquidity canonical SOL/USDC pair and preserves missing change',()=>{
+ const q=parseSolMarketQuote([pool('60',200000),pool(),{...pool('900',100000000),quoteToken:{address:'fake'}}],10000);assert.equal(q.source,'DexScreener');assert.equal(q.pair,'SOL/USDC');assert.equal(q.price,59.06);assert.equal(q.change24h,-3.36);assert.equal(q.fetchedAt,'1970-01-01T00:00:10.000Z');
+ assert.equal(parseSolMarketQuote([pool('60',1000000,null)]).change24h,null);for(const v of [null,0,-1,Infinity,true,'invalid'])assert.equal(parseSolMarketQuote([pool(v)]),null);assert.equal(parseSolMarketQuote([pool('59',1)]),null);assert.equal(SOL_QUOTE_URL,'https://api.dexscreener.com/token-pairs/v1/solana/'+SOL_MINT);
+});
+test('SOL quote rejects stale data and honors provider cooldown',()=>{const q=parseSolMarketQuote([pool()],10000);assert.equal(freshSolQuote(q,130000),q);assert.equal(freshSolQuote(q,130001),null);assert.equal(solRetryDelay('180',1,0),180000);assert.equal(solRetryDelay(null,2,0),120000);assert.equal(solRetryDelay(null,100,0),900000);});

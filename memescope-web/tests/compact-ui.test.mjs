@@ -100,6 +100,6 @@ test('header puts Solana before the accessible language selector without redunda
 
 test('SOL quote is left-aligned with branding; language stays right and fetch is cached',async()=>{
  const source=await read('App');assert.match(source,/<div className="header-left"><div className="brand">/);assert.match(source,/<SolPrice \/><\/div>\s*<div className="chips">/);
- const sol=await read('SolPrice');assert.match(sol,/const POLL_MS=60_000/);assert.match(sol,/fetch\('\/api\/sol-price'/);assert.match(sol,/document.hidden/);assert.match(sol,/change>0\?'up':change<0\?'down'/);assert.match(sol,/now-t>120_000/);
+ const sol=await read('SolPrice');assert.match(sol,/const POLL_MS=60_000/);assert.match(sol,/fetch\(SOL_QUOTE_URL/);assert.match(sol,/document.hidden/);assert.match(sol,/change>0\?'up':change<0\?'down'/);assert.match(sol,/freshSolQuote/);
  const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8');assert.match(css,/\.top\{display:grid;grid-template-columns:minmax\(0,1fr\) auto/);assert.match(css,/\.top>\.chips\{justify-self:end\}/);
 });
