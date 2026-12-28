@@ -44,7 +44,7 @@ export function PriceHeader({ pair: p }: { pair: Pair }) {
         </div>
         <div className="market-links"><a className="link" href={`https://dexscreener.com/solana/${encodeURIComponent(p.pairAddress)}`} target="_blank" rel="noopener">
           {tr('Open on DexScreener ↗')}
-        </a><a className="link" href={xMintSearch(p.baseToken.address)} target="_blank" rel="noopener noreferrer">{tr('Search X ↗')}</a><small className="mut">{tr('X search only; live news not connected.')}</small></div>
+        </a><a className="link" href={xMintSearch(p.baseToken.address)} target="_blank" rel="noopener noreferrer">{tr('Search X ↗')}</a><small className="mut market-link-note">{tr('X search only; live news not connected.')}</small></div>
       </div>
       <details className="compact-details"><summary>{tr("Token and pair addresses")}</summary><dl className="addresses">
         <div><dt>{tr("Pair")}</dt><dd>{p.pairAddress}</dd></div>

@@ -89,7 +89,7 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string,pool:string)=>void}
     matchesPoolAge(p.createdAt,windowM,Date.now()))??[];
   return <section className="panel discovery section-anchor" id="discover" aria-label={tr("New Solana pool scanner")} aria-busy={loading}>
     <div className="row between"><div><h2 className="discovery-title"><Icon name="search"/>{tr("New Solana pools")}</h2>
-      <div className="mut">{tr("Discover newly created trading pools · GeckoTerminal")}</div></div>
+      <small className="mut">GeckoTerminal</small></div>
       <button type="button" className={active?'ghost':''} onClick={()=>setActive(v=>!v)}>{tr(active?'Pause scanner':'Start scanner')}</button></div>
     <details className="compact-details"><summary>{tr("New pool age is not token age.")}</summary><div className="note">{tr("New pool age is not token launch age. A pool may contain an older token, and the feed does not establish whether a token is a meme coin or safe. No buy signal is implied.")}</div></details>
     {(active||result)&&<div className="stack">
