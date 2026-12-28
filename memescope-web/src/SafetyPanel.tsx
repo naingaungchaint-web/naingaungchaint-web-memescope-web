@@ -63,7 +63,7 @@ export function SafetyPanel({ loading, data, error, onRetry, selectedPair, retry
                 <li key={i}>
                   <strong className={r.level === 'danger' || r.level === 'critical' ? 'down' : 'warn'}>{(r.level || 'risk').toUpperCase()}</strong>{' '}
                   {r.name}{r.value && ` (${r.value})`}
-                  {r.description && <div className="mut">{r.description}</div>}
+                  {r.description && ((r.level === 'danger' || r.level === 'critical') ? <div className="mut">{r.description}</div> : <details className="explanation inline-explanation"><summary>{tr("Warning details")}</summary><p>{r.description}</p></details>)}
                 </li>
               ))}
             </ul>

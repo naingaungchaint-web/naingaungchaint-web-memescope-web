@@ -67,8 +67,7 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
             <Item label={tr("Largest reported non-pool wallet")} value={percent(h.largestWallet)} />
             <Item label={tr("Whale dominance")} value={h.dominance ?? NA} className={h.dominance ? `badge ${tone || 'mut'}` : ''} />
           </div>
-          <p className="mut">{tr("Whale dominance is a screening heuristic, not a safety rating.")}</p>
-          <details className="compact-details"><summary>{tr("Whale dominance methodology")}</summary><p>{tr("Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.",{highTop:T.highTop10,highSingle:T.highSingle,modTop:T.moderateTop10,modSingle:T.moderateSingle})}</p>
+          <details className="compact-details explanation"><summary>{tr("Whale dominance is a screening heuristic, not a safety rating.")}</summary><p><strong>{tr("Whale dominance methodology")}</strong></p><p>{tr("Whale dominance ignores identified pool, bonding curve and burn accounts. High: top 10 wallets hold {highTop}% or more, or one wallet holds {highSingle}% or more. Moderate: top 10 hold {modTop}% or more, or one holds {modSingle}% or more. Lower: below both. This is this app's rule of thumb, not an official rating, and \"Lower\" does not mean safe.",{highTop:T.highTop10,highSingle:T.highSingle,modTop:T.moderateTop10,modSingle:T.moderateSingle})}</p>
           </details>
           <div className="grid three">
             <Special title={tr("Creator holdings")} holding={h.creator} />
@@ -76,7 +75,7 @@ export function HolderPanel({ loading, data, error, onRetry, retryAt }: {
             <div className="tile">
               <h2>{tr("Linked insiders (estimate)")}</h2>
               <div className="val">{tr(count(h.insiderCount))}</div>
-              <div className="mut">{tr("RugCheck's estimated linked insider count. It is not confirmed wrongdoing.")}</div>
+              <details className="explanation inline-explanation"><summary>{tr("Estimate details")}</summary><p>{tr("RugCheck's estimated linked insider count. It is not confirmed wrongdoing.")}</p></details>
             </div>
           </div>
           <details className="compact-details">

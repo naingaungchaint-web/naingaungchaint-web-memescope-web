@@ -109,7 +109,12 @@ export function MarketStats({ pair: p }: { pair: Pair }) {
           <dt>{label} {tr('price change')}</dt><dd className={tone(p.priceChange?.[k])}>{tr(pct(p.priceChange?.[k]))}</dd>
         </div>)}
       </dl>
-      <details className="compact-details panel"><summary>{tr("More market metrics")}</summary><div className="grid"><Stat icon="layers" title={tr("FDV")} value={usd(p.fdv)} /><Stat icon="bars" title={tr("24h volume")} value={usd(p.volume?.h24)} />{FRAMES.slice(2).map(([k,label])=><section className={`panel change ${tone(p.priceChange?.[k])}`} key={k}><h2>{label} {tr('price change')}</h2><div className="val">{tr(pct(p.priceChange?.[k]))}</div></section>)}</div></details>
+      <div className="metric-disclosures"><details className="compact-details explanation"><summary>{tr("Metric guide")}</summary><ul className="explanation-list">
+        <li>{tr("Market cap: estimated circulating token value (price × circulating supply), when the provider reports it.")}</li>
+        <li>{tr("Liquidity: reported value of assets in the selected trading pool. It is not a guarantee that a trade can execute at the displayed price.")}</li>
+        <li>{tr("Price change: percentage movement over the indicated period. Green means up; red means down, not a buy or sell signal.")}</li>
+      </ul></details>
+      <details className="compact-details panel"><summary>{tr("More market metrics")}</summary><div className="grid"><Stat icon="layers" title={tr("FDV")} value={usd(p.fdv)} /><Stat icon="bars" title={tr("24h volume")} value={usd(p.volume?.h24)} />{FRAMES.slice(2).map(([k,label])=><section className={`panel change ${tone(p.priceChange?.[k])}`} key={k}><h2>{label} {tr('price change')}</h2><div className="val">{tr(pct(p.priceChange?.[k]))}</div></section>)}</div></details></div>
     </>
   );
 }
@@ -164,6 +169,7 @@ export function Activity({ pair: p }: { pair: Pair }) {
           </tbody>
         </table>
       </div>
+      <details className="compact-details explanation"><summary>{tr("Volume and transactions guide")}</summary><p>{tr("Volume is reported trading value. Buys and sells are transaction counts, not unique wallets; buy share is the fraction of transactions classified as buys.")}</p></details>
     </Panel>
   );
 }
