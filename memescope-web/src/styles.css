@@ -400,3 +400,14 @@ tr[aria-selected=true],tr[aria-selected=true]:hover{background:#14251c;box-shado
 @media(max-width:600px){.wallet-code-hint{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}.wallet-code-label input::placeholder{color:transparent}}
 
 .liquidity-legend{margin:4px 0 4px 16px;font-size:12px;gap:6px 14px}
+
+/* Brand and SOL quote stay on the left; language control anchors to the right. */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+.header-left{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;min-width:0}
+.header-left .brand{min-width:0}
+.header-left .brand>div:nth-child(2){min-width:0}
+.header-left .brand .logo{flex:none}
+.top>.chips{justify-self:end}
+.sol-quote{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.sol-quote strong{font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:600px){.top{align-items:start;gap:6px 8px}.header-left{gap:5px 8px}.locale-switch select{min-width:80px;max-width:100px}.brand h1{font-size:17px}}
