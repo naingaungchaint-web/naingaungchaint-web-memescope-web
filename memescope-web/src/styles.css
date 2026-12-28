@@ -356,3 +356,8 @@ tr[aria-selected=true],tr[aria-selected=true]:hover{background:#14251c;box-shado
  .scan-form button{min-height:40px}
  .copy-stage{padding:9px}
 }
+/* Wallet and simulation form fields need visible outlines on black. */
+.paper-inputs input:not([type="checkbox"]){border:1px solid var(--line-hi);border-radius:4px;background:var(--panel);padding:8px;min-height:36px}
+.paper-inputs input:not([type="checkbox"]):focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.paper-inputs input[type="checkbox"]{width:16px;height:16px;flex:none;accent-color:var(--cyan);padding:0}
+.paper-inputs label:has(>input[type="checkbox"]){flex-direction:row;align-items:center;gap:7px}
