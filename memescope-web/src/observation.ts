@@ -69,3 +69,42 @@ export function observationCSV(rows:Observation[]) {
       return typeof value==='number'||/^[a-z0-9]+$/i.test(value) ? String(value) : '';
     }).join(','))].join('\r\n')+'\r\n';
 }
+
+// A signal uses only the current snapshot. Entry is the next distinct quote.
+export function replay(rows:Observation[],minutes:number,cost:number,filter:Flag|'all',threshold:number){
+  if(![5,15,60,360,1440].includes(minutes)||![0,0.5,1,2,5].includes(cost)||![50,60,70,80].includes(threshold)) throw Error('Invalid simulation');
+  let completed=0,missing=0,wins=0,total=0,worst=Infinity,pending=false;
+  const start=rows[0];
+  if(rows.some((r,i)=>r.pool!==start.pool||r.mint!==start.mint||!Number.isSafeInteger(r.at)||(i>0&&r.at<=rows[i-1].at)||!Number.isFinite(r.price)||r.price<=0))throw Error('Invalid series');
+  for(let i=0;i<rows.length;i++){
+    const s=rows[i],b=count(s.buys),a=count(s.sells);
+    if((filter!=='all'&&s.poolFlag!==filter)||b===null||a===null||b+a<20||100*b<threshold*(b+a))continue;
+    const entry=rows[i+1];
+    if(!entry){pending=true;break;}
+    if(entry.at-s.at>minute){missing++;continue;}
+    const target=entry.at+minutes*minute;
+    let j=i+2;
+    while(j<rows.length&&rows[j].at<target)j++;
+    if(j===rows.length){pending=true;break;}
+    const ret=(rows[j].price/entry.price-1)*100-cost;
+    if(rows[j].at-target>minute||!Number.isFinite(ret)){missing++;i=j-1;continue;}
+    completed++;total+=ret;worst=Math.min(worst,ret);if(ret>0)wins++;
+    i=j-1;
+  }
+  return {completed,missing,pending,mean:completed?total/completed:null,worst:completed?worst:null,win:completed?wins*100/completed:null};
+}
+
+export function walletFlow(trades:Trade[],creator:string|null){
+  const net=new Map<string,number>();
+  let sales=0,amount=0;
+  for(const t of trades){
+    net.set(t.wallet,(net.get(t.wallet)??0)+(t.side==='buy'?t.usd:-t.usd));
+    if(creator&&creator===t.wallet&&t.side==='sell'){sales++;amount+=t.usd;}
+  }
+  return {sales,amount,leaders:[...net].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,5)};
+}
+
+export function unusualMove(change:unknown,pulse:number|null,total:number|null,stale:boolean){
+  if(stale||typeof change!=='number'||!Number.isFinite(change)||change< -100||pulse===null||!Number.isFinite(pulse)||total===null||total<20)return null;
+  return pulse>=100 && Math.abs(change)>=10 ? (change>0?'up':'down'):null;
+}

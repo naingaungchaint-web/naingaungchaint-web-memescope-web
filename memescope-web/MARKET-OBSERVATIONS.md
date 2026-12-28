@@ -20,3 +20,9 @@ Expand Pool history and press Record this pool. Only fresh prices already retrie
 Holder changes require two distinct safety observations. Use the safety refresh when appropriate. Figures from a later check are never applied to an earlier price.
 
 For each mature observation, the outcome table uses the first same-pool quote at or after the specified horizon within a 60-second tolerance. Matched / eligible exposes missing outcomes. A filter uses only the pool flag available at the start. Positive changes count strictly higher prices. Observations can overlap, omit failed pools and exclude costs. This tool measures changes in observed prices. It cannot validate a trading strategy or estimate a probability of profit.
+
+## Activity and simulation
+
+Rapid moves require a fresh five-minute change of at least 10% in either direction, 20 trades and twice the prior five-minute volume baseline. These thresholds are illustrative. The wallet table ranks the five largest absolute net flows from the loaded sample. Creator sales match only the reported address.
+
+The local backtest applies the pool flag filter and minimum buy share at signal time. Entry uses the next snapshot within 60 seconds. The first price within 60 seconds after the holding period closes the simulated position. Positions never overlap. Missing prices count separately. The arithmetic mean, worst return and positive fraction deduct an illustrative round-trip cost from each percentage return. Results exclude missing trades, assume fills and may be biased by gaps, filtering and short samples.
