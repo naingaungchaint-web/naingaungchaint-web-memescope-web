@@ -1,3 +1,4 @@
+import {Trends} from './Series';
 import {Replay} from './Replay';
 import {useEffect,useMemo,useState} from 'react';
 import type {Pair} from './api';
@@ -46,7 +47,7 @@ export function HistoryPanel({pair,updated,stale,safety}:{pair:Pair;updated:Date
   const latest=rows.at(-1);
   const withSafety=useMemo(()=>rows.filter(x=>x.safetyAt!==null),[rows]);
   const first=withSafety[0], last=withSafety.at(-1);
-  return <details className="compact-details panel history-panel observations">
+  return <details id="trends" className="compact-details panel history-panel observations section-anchor">
     <summary>{tr('Pool history')} · {rows.length}{recording && ' · '+tr(stale?'Paused':'Recording')}</summary>
     <div className="stack">
       <p className="mut">{tr('Record fresh quotes for this pool in this browser while this tab is visible. Switching pools or reloading stops recording. Up to 7 days or 12,000 observations across pools.')}</p>
@@ -57,6 +58,7 @@ export function HistoryPanel({pair,updated,stale,safety}:{pair:Pair;updated:Date
         {clear && <button type="button" className="ghost" onClick={()=>void erase()}>{tr('Confirm clear history')}</button>}
       </div>
       {failed&&<p className="warn" role="alert">{tr('History storage unavailable in this browser.')}</p>}
+      <Trends rows={rows}/>
       {latest && <>
         <div className="mut">{new Date(rows[0].at).toLocaleString()} → {new Date(latest.at).toLocaleString()} · {price(latest.price)} · {tr('Liquidity')} {tr(usd(latest.liquidity))}</div>
         {first && last && first.safetyAt!==last.safetyAt && <div className="scroll">

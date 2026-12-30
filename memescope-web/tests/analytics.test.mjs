@@ -123,3 +123,32 @@ test('pool lock is scoped and expired safety is removed',()=>{
  assert.equal(read({safetyLoading:true}).rugCheck,null);
  assert.equal(read({now:t+300001}).rugCheck,null);
 });
+
+const {seriesStats,performanceSeries,alertHits,drawdown}=await load('metrics');
+test('sample statistics exclude overlapping observations and long gaps',()=>{
+ const s=seriesStats([event(0,1),event(270,1),event(300,2),event(600,1),event(1500,1)]);
+ assert.equal(s.n,2);assert.equal(s.median,25);assert.equal(s.dd,-50);
+ assert.equal(s.z,null);assert.equal(s.correlation,null);assert.equal(s.sma,null);
+});
+test('returns, sample deviation, volume z-score and rolling average',()=>{
+ const seq=Array.from({length:10},(_,i)=>event(i*300,100+i,{volume5m:i+1}));
+ const s=seriesStats(seq);
+ assert.equal(s.sma,104.5);assert.equal(s.prior,9);assert.equal(s.pairs,9);
+ assert.ok(s.sd>0&&s.z>1&&s.correlation< -0.99);
+ assert.equal(seriesStats(seq.map(r=>({...r,volume5m:0}))).z,null);
+ assert.equal(drawdown([]),null);assert.equal(drawdown([100,200,50,90]),-75);
+});
+test('simulated equity and Monday UTC buckets use only closed positions',()=>{
+ const closed=[{closedAt:Date.parse('2026-12-28T00:01Z'),pnl:-110},{closedAt:Date.parse('2026-12-27T23:59Z'),pnl:100}];
+ const stats=performanceSeries(closed,'week',1000);
+ assert.equal(stats.equity,990);assert.deepEqual(stats.groups.map(x=>x[0]),['2026-12-28','2026-12-21']);
+ assert.equal(stats.dd.toFixed(2),'-10.00');
+ assert.equal(performanceSeries(closed,'month',1000).groups[0][1].pnl,-10);
+ assert.equal(performanceSeries([],'day',1000).dd,null);
+});
+test('alerts support both price directions, zero disables and missing liquidity is unknown',()=>{
+ const limits={price:10,volume:100,liquidity:20};
+ assert.equal(alertHits(limits,-10,100,80,100).length,3);
+ assert.equal(alertHits(limits,10,null,null,null).length,1);
+ assert.deepEqual(alertHits({price:0,volume:0,liquidity:0},50,400,1,200),[]);
+});

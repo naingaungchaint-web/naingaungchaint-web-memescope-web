@@ -1,3 +1,4 @@
+import {Compare,Alerts} from './Tools';
 import {Analysis} from './Analysis';
 import { useLocale } from './LocaleContext';
 import { useState } from 'react';
@@ -112,6 +113,12 @@ export default function App() {
             <p>{tr(t.loading ? 'Fetching available Solana markets…' : 'Scan a mint address or select an available DEX pair below.')}</p>
           </section>
         )}
+      </section>
+      <section id="tools" className="stack section-anchor">
+        <div className="section-label">{tr('Compare & alerts')}</div>
+        <Compare pair={pair} safety={safety.data} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={safety.loading}
+          scan={(mint,pool)=>{setInput(mint);t.scan(mint,pool);recheck();document.getElementById('overview')?.scrollIntoView();}} />
+        <Alerts key={pair?.pairAddress} pair={pair} safety={null} marketUpdated={t.updated} marketStale={t.stale} safetyLoading={false}/>
       </section>
       {t.pairs.length > 0 && (
         <section id="pairs" className="stack section-anchor" aria-label={tr("DEX pair selection")}>

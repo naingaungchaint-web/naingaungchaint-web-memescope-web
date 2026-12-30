@@ -16,6 +16,10 @@ export function RiskPanel({pair,safety,marketUpdated,marketStale,safetyLoading,o
  const [now,setNow]=useState(Date.now);
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),15000);return()=>clearInterval(timer);},[]);
  const report=assessRisk({pair,safety,marketUpdated,marketStale,safetyLoading,now:Math.max(now,Date.now())});
+ const safetyCurrent=report.safetyAge!==null&&report.safetyAge<=SCREEN.safetyFreshMs&&!safetyLoading;
+ const marketCurrent=report.marketAge!==null&&report.marketAge<=SCREEN.marketFreshMs&&!marketStale;
+ const fresh=assessRisk({pair:marketCurrent?pair:undefined,safety:safetyCurrent?safety:null,marketUpdated,marketStale,safetyLoading,now:Math.max(now,Date.now())});
+ const scores=fresh.findings.map(f=>f.category==='Liquidity and pool lock'&&!marketCurrent?{...f,flag:'unknown' as const}:f);
  const seconds=(v:number|null)=>v===null?tr('Not fetched'):v<60000?tr('{n}s ago',{n:Math.floor(v/1000)}):tr('{n}m ago',{n:Math.floor(v/60000)});
  const assessed=report.findings.filter(f=>f.flag!=='unknown').length;
  const severity=report.overall==='High-risk flags'?'down':report.overall==='Caution flags'?'warn':'mut';
@@ -28,6 +32,18 @@ export function RiskPanel({pair,safety,marketUpdated,marketStale,safetyLoading,o
      <div className="risk-coverage"><span className="eyebrow">{tr("EVIDENCE COVERAGE")}</span><strong>{tr('{n} of {total} categories assessable',{n:assessed,total:report.findings.length})}</strong><div className="mut">{tr('Market fetched')} {seconds(report.marketAge)} · {tr('Safety fetched')} {seconds(report.safetyAge)}</div></div>
    </div>
    {!!report.gaps.length&&<div className="risk-gap" role="status"><strong>{tr("Data gaps – review before decisions")}</strong><ul>{report.gaps.map(g=><li key={g}>{tr(g)}</li>)}</ul></div>}
+   <section className="ms-box stack">
+    <strong>{tr('Current risk breakdown')}</strong>
+    <div className="ms-risks">{scores.map(f=>{
+     const n=({high:2,caution:1,none:0,unknown:null})[f.flag];
+     return <details key={f.category} className={'ms-grade '+f.flag}><summary>
+       <span>{tr(f.category)}</span><b className={tones[f.flag]}>{n===null?'—':n+' / 2'} · {tr(labels[f.flag])}</b>
+       <span aria-hidden="true" className="ms-band"><i/><i/></span></summary>
+       <p>{translateEvidence(lang,f.evidence)}</p><small>{tr(f.source)}</small>
+     </details>;
+    })}</div>
+    <small className="mut">{tr('Fresh evidence only. Expand a category for details. Missing inputs are unscored.')}</small>
+   </section>
    <div className="risk-quick-flags">{report.findings.filter(f=>f.flag==="high"||f.flag==="caution").map(f=><span key={f.category} className={'badge '+tones[f.flag]}>{tr(f.category)} · {tr(labels[f.flag])}</span>)}</div>
    <details className="compact-details"><summary>{tr("All risk evidence")}</summary><div className="risk-categories">{report.findings.map(f=>
      <article key={f.category} className="tile risk-category"><div className="row between"><h3>{tr(f.category)}</h3><span className={`badge ${tones[f.flag]}`}>{tr(labels[f.flag])}</span></div>

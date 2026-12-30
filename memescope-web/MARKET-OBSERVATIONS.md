@@ -32,3 +32,13 @@ The local backtest applies the pool flag filter and minimum buy share at signal 
 The overview uses a descriptive momentum index from −3 to +3. Add the direction of the five-minute price change and buy share relative to 50%. Repeat the price direction when volume exceeds its trailing baseline. This is an illustrative rule. Risk bands map existing flags to 0, 1 and 2. Coverage counts assessable categories from current inputs. Missing scores display a dash.
 
 Analyze with ChatGPT prepares a local prompt using public token and pool identifiers, numeric observations, times, rule flags and gaps. It omits private wallet samples, free-text token metadata, access codes and journals. Copy the preview and paste it into ChatGPT to request a separate analysis. No OpenAI key, background transmission or automatic submission is used.
+
+## Dashboard tools
+
+Use the section menu to compare up to five fixed snapshots. Scan a mint, select a pool and add it. Repeat for other tokens. Refresh a snapshot explicitly. Both market and safety times appear in the comparison. The table is local and does not poll providers.
+
+Alerts use the selected pool while the page is visible. Start alerts to evaluate the current snapshot and each fresh update. Price is absolute five-minute change, volume uses the prior 55-minute baseline, liquidity is relative to the starting value. Zero disables a rule. Each signal fires on entry into a condition. Up to ten events remain in the active panel. Optional browser notifications depend on permission and device support. Switching pools and reloading stop monitoring.
+
+History charts use actual observation times. Choose a metric and a trailing period ending at the latest stored observation. Price drawdown uses observed peaks. SMA uses ten quotes. Sample volatility and median use simple returns at spacing of five to six minutes, sampled backwards from the latest point. Pearson correlation pairs those returns with ending five-minute volumes. The latest volume Z-score uses up to twenty earlier non-overlapping volumes and sample standard deviation. Both require five usable samples and nonzero denominators. Unrecorded periods can bias estimates.
+
+Paper performance plots initial cash plus cumulative realized net P&L by closed trade. UTC groups show active periods only. The risk breakdown uses the existing category bands, with unavailable information shown separately. No paid data feeds are required.
