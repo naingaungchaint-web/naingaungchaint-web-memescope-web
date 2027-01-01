@@ -5,9 +5,10 @@ import { count, pct, price, tone, usd } from './format';
 import { Icon } from './icons';
 import { POOL_AGE_WINDOWS, matchesPoolAge } from './poolAge';
 import { poolFlag, xMintSearch } from './poolResearch';
+import { AutoDiscovery } from './AutoDiscovery';
+import type { DiscoveryPool } from './autoDiscovery';
 
-type Pool = { poolAddress:string; mint:string; quote:string; name:string; dex:string; createdAt:number|null; price:number|null;
-  liquidity:number|null; fdv:number|null; marketCap:number|null; change5m:number|null; volume5m:number|null; buys5m:number|null; sells5m:number|null };
+type Pool = DiscoveryPool;
 type Results = { pools:Pool[]; fetchedAt:string; stale:boolean; retryAt:number|null };
 const cooldown=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>Date.now()?v:null;
 const age = (timestamp:number|null) => {
@@ -27,14 +28,14 @@ function parse(data:unknown):Results {
     return [{
       poolAddress:x.poolAddress,mint:x.mint,quote:x.quote,name:typeof x.name==='string'?x.name:'Unnamed pool',dex:typeof x.dex==='string'?x.dex:'Unknown',
       createdAt:numeric(x.createdAt),price:numeric(x.price),liquidity:numeric(x.liquidity),fdv:numeric(x.fdv),marketCap:numeric(x.marketCap),
-      change5m:numeric(x.change5m,true),volume5m:numeric(x.volume5m),buys5m:numeric(x.buys5m),sells5m:numeric(x.sells5m)
+      change5m:numeric(x.change5m,true),volume5m:numeric(x.volume5m),buys5m:numeric(x.buys5m),sells5m:numeric(x.sells5m), buyers5m:numeric(x.buyers5m),sellers5m:numeric(x.sellers5m),uniqueTraders5m:numeric(x.uniqueTraders5m),volume1h:numeric(x.volume1h)
     }];
   });
   if (result.pools.length && !pools.length) throw new Error('No valid Solana pools in the response.');
   return {pools,fetchedAt:result.fetchedAt,stale:result.stale===true,retryAt:cooldown(result.retryAt)};
 }
 
-export function DiscoveryPanel({onScan}:{onScan:(mint:string,pool:string)=>void}) {
+export function DiscoveryPanel({onScan}:{onScan:(mint:string,pool?:string)=>void}) {
   const {tr}=useLocale();
   const [active,setActive]=useState(false);
   const [showMetrics,setShowMetrics]=useState(false);
@@ -96,7 +97,7 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string,pool:string)=>void}
   },[active,load]);
   const shown=result?.pools.filter(p=>(minLiquidity==='0'||(p.liquidity!==null&&p.liquidity>=Number(minLiquidity)))&&
     matchesPoolAge(p.createdAt,windowM,Date.now()))??[];
-  return <section className="panel discovery section-anchor" id="discover" aria-label={tr("New Solana pool scanner")} aria-busy={loading}>
+  return <><AutoDiscovery active={active} onToggle={()=>setActive(v=>!v)} pools={result?.pools??[]} fetchedAt={result?.fetchedAt??null} stale={!active||!!error||!!result?.stale} onScan={onScan}/><section className="panel discovery section-anchor" id="discover" aria-label={tr("New Solana pool scanner")} aria-busy={loading}>
     <div className="row between"><div><h2 className="discovery-title"><Icon name="search"/>{tr("New Solana pools")}</h2>
       <small className="mut">GeckoTerminal</small></div>
       <button type="button" className={active?'ghost':''} onClick={()=>setActive(v=>!v)}>{tr(active?'Pause scanner':'Start scanner')}</button></div>
@@ -121,5 +122,5 @@ export function DiscoveryPanel({onScan}:{onScan:(mint:string,pool:string)=>void}
         </tr>})}</tbody>
       </table></div></div>}
     </div>}
-  </section>;
+  </section></>;
 }

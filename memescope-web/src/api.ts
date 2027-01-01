@@ -11,6 +11,7 @@ export interface Pair {
   baseToken: { address: string; name?: string; symbol?: string };
   quoteToken?: { symbol?: string };
   priceUsd?: string;
+  info?: { socials?: {type?: string; url?: string}[] };
   marketCap?: number;
   fdv?: number;
   liquidity?: { usd?: number };

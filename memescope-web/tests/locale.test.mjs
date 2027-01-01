@@ -34,7 +34,7 @@ test('language changes display text, not numeric risk evidence',()=>{
  assert.match(translate('th','{n} of {total} categories assessable',{n:5,total:6}),/5.*6/);
 });
 test('static UI translation calls have both locale entries',async()=>{
- for(const file of ['App.tsx','Series.tsx','Tools.tsx','SectionNavigation.tsx','Analysis.tsx','MarketSummary.tsx','HistoryPanel.tsx','TradeFlow.tsx','ExitQuote.tsx','WatchPanel.tsx','DiscoveryPanel.tsx','RiskPanel.tsx','SafetyPanel.tsx','HolderPanel.tsx','components.tsx']){
+ for(const file of ['App.tsx','Series.tsx','Tools.tsx','SectionNavigation.tsx','Analysis.tsx','MarketSummary.tsx','HistoryPanel.tsx','TradeFlow.tsx','ExitQuote.tsx','WatchPanel.tsx','DiscoveryPanel.tsx','AutoDiscovery.tsx','RiskPanel.tsx','SafetyPanel.tsx','HolderPanel.tsx','components.tsx']){
    const text=await readFile(new URL('../src/'+file,import.meta.url),'utf8');
    for(const m of text.matchAll(/\btr\(("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*[,)]/g)){
      const raw=m[1];const key=raw[0]==='"'?JSON.parse(raw):raw.slice(1,-1).replace(/\\'/g,"'");

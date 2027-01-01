@@ -53,6 +53,8 @@ export function parseNewPools(raw, now = Date.now()) {
       change5m: amount(record(a.price_change_percentage).m5,true),
       volume5m: amount(record(a.volume_usd).m5),
       buys5m: count(m5.buys), sells5m: count(m5.sells),
+      buyers5m: count(m5.buyers), sellers5m: count(m5.sellers), uniqueTraders5m: count(m5.unique_traders),
+      volume1h: amount(record(a.volume_usd).h1),
     });
   }
   if (raw.data.length && found.size === 0) throw new Error('No valid Solana pool records.');
