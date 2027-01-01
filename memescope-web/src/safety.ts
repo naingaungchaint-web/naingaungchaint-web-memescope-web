@@ -9,7 +9,7 @@ const obj = (v: unknown): Obj | null => (v && typeof v === 'object' && !Array.is
 type Report = {body:Obj;fetchedAt:number};
 let rugRetryAt=0;
 const limitMessage=RUG_LIMIT_MESSAGE;
-async function get(address: string, type: 'summary' | 'report', parent: AbortSignal): Promise<Report> {
+async function get(address: string, type: 'summary' | 'report', parent: AbortSignal, requireTimestamp=false): Promise<Report> {
   if(rugRetryAt>Date.now())throw new Error(limitMessage);
   const controller = new AbortController();
   const abort = () => controller.abort(parent.reason);
@@ -29,11 +29,20 @@ async function get(address: string, type: 'summary' | 'report', parent: AbortSig
     if ('mint' in body && body.mint !== address) throw new Error('RugCheck returned a different or invalid token.');
     const timestamp = Number(res.headers.get('X-MemeScope-Fetched-At'));
     const now = Date.now();
+    if(requireTimestamp&&(!Number.isSafeInteger(timestamp)||timestamp<=0||timestamp>now||now-timestamp>300000))throw new Error('Safety report timestamp unavailable or stale.');
     return {body, fetchedAt:Number.isSafeInteger(timestamp) && timestamp>0 ? Math.min(now,timestamp) : now};
   } finally {
     clearTimeout(timer);
     parent.removeEventListener('abort', abort);
   }
+}
+/** One bounded report for discovery; shares manual scan cooldown. */
+export async function discoverSafety(address:string, signal:AbortSignal):Promise<Safety> {
+  const report=await get(address,'report',signal,true);
+  const curve=await bondingCurveAddress(address).catch(()=>null);
+  const safety=parseSafety(null,report.body,[],curve);
+  safety.checked=new Date(report.fetchedAt);
+  return safety;
 }
 /** Results are tagged with their request, so one token's data is never shown for another. */
 export function useSafety(address: string | null, nonce: number) {
